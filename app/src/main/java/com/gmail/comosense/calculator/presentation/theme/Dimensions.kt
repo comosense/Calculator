@@ -21,9 +21,10 @@ data class HistoryScreenDimensions(
 
 @Immutable
 data class CalculatorScreenDimensions(
-    val expressionMaxFontSize: TextUnit,
     val expressionMinFontSize: TextUnit,
-    val keyTextFontSize: TextUnit,
+    val expressionMaxFontSize: TextUnit,
+    val keyMinFontSize: TextUnit,
+    val keyMaxFontSize: TextUnit,
     val keyIconSize: Dp,
     val keyIconSizeLarge: Dp,
 )

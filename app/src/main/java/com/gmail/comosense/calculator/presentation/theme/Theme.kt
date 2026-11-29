@@ -118,9 +118,10 @@ fun AppTheme(
             buttonFontSize = 18.sp,
         )
         val calculatorScreenDimensions = CalculatorScreenDimensions(
-            expressionMaxFontSize = 32.sp,
             expressionMinFontSize = 16.sp,
-            keyTextFontSize = 18.sp,
+            expressionMaxFontSize = 32.sp,
+            keyMinFontSize = 8.sp,
+            keyMaxFontSize = 18.sp,
             keyIconSize = 20.dp,
             keyIconSizeLarge = 26.dp,
         )

@@ -62,7 +62,6 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.LocalTextStyle
 import androidx.wear.compose.material3.ScreenScaffold
-import androidx.wear.compose.material3.Text
 import com.gmail.comosense.calculator.R
 import com.gmail.comosense.calculator.domain.Symbol
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
@@ -92,7 +91,8 @@ private data class KeyState(
 private data class KeyAppearance(
     val containerColor: Color,
     val contentColor: Color,
-    val fontSize: TextUnit,
+    val minFontSize: TextUnit,
+    val maxFontSize: TextUnit,
     val iconSize: Dp,
 )
 
@@ -317,6 +317,7 @@ private fun ExpressionBox(
         val baseStyle: TextStyle =
             LocalTextStyle.current.copy(
                 fontWeight = FontWeight.Bold,
+                lineHeight = TextUnit.Unspecified,
             )
         val measureStyle: TextStyle =
             baseStyle.copy(
@@ -497,11 +498,20 @@ private fun KeyButton(
         ) {
             when (val display: Display = key.toDisplay(symbolFormatter)) {
                 is Display.Text ->
-                    Text(
+                    BasicText(
                         text = display.text,
-                        color = keyAppearance.contentColor,
-                        fontSize = keyAppearance.fontSize,
-                        textAlign = TextAlign.Center,
+                        style = LocalTextStyle.current.copy(
+                            color = keyAppearance.contentColor,
+                            fontSize = TextUnit.Unspecified,
+                            textAlign = TextAlign.Center,
+                            lineHeight = TextUnit.Unspecified,
+                        ),
+                        softWrap = false,
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = keyAppearance.minFontSize,
+                            maxFontSize = keyAppearance.maxFontSize,
+                        ),
                     )
 
                 is Display.Icon ->
@@ -640,7 +650,8 @@ private fun Key.toAppearance(): KeyAppearance =
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.digitKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.digitKeyContent,
-                fontSize = AppTheme.calculatorScreenDimensions.keyTextFontSize,
+                minFontSize = AppTheme.calculatorScreenDimensions.keyMinFontSize,
+                maxFontSize = AppTheme.calculatorScreenDimensions.keyMaxFontSize,
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
 
@@ -648,7 +659,8 @@ private fun Key.toAppearance(): KeyAppearance =
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.operatorKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.operatorKeyContent,
-                fontSize = AppTheme.calculatorScreenDimensions.keyTextFontSize,
+                minFontSize = AppTheme.calculatorScreenDimensions.keyMinFontSize,
+                maxFontSize = AppTheme.calculatorScreenDimensions.keyMaxFontSize,
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
 
@@ -656,7 +668,8 @@ private fun Key.toAppearance(): KeyAppearance =
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.commandKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.commandKeyContent,
-                fontSize = AppTheme.calculatorScreenDimensions.keyTextFontSize,
+                minFontSize = AppTheme.calculatorScreenDimensions.keyMinFontSize,
+                maxFontSize = AppTheme.calculatorScreenDimensions.keyMaxFontSize,
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
 
@@ -664,7 +677,8 @@ private fun Key.toAppearance(): KeyAppearance =
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.modeKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.modeKeyContent,
-                fontSize = AppTheme.calculatorScreenDimensions.keyTextFontSize,
+                minFontSize = AppTheme.calculatorScreenDimensions.keyMinFontSize,
+                maxFontSize = AppTheme.calculatorScreenDimensions.keyMaxFontSize,
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSizeLarge,
             )
     }
