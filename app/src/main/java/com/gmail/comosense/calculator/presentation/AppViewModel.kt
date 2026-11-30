@@ -78,8 +78,8 @@ class AppViewModel(
     }
 
     private data class AppStateTransition(
-        val appState: AppState,
-        val appEvent: AppEvent? = null,
+        val state: AppState,
+        val event: AppEvent? = null,
     )
 
     private val _appState: MutableStateFlow<AppState> = MutableStateFlow(AppState())
@@ -96,8 +96,8 @@ class AppViewModel(
 
         viewModelScope.launch {
             settingsRepository.settings.collect { settings ->
-                _appState.update { appState ->
-                    appState.copy(
+                _appState.update { state ->
+                    state.copy(
                         settings = settings,
                     )
                 }
@@ -106,8 +106,8 @@ class AppViewModel(
 
         viewModelScope.launch {
             historyRepository.histories.collect { histories ->
-                _appState.update { appState ->
-                    appState.copy(
+                _appState.update { state ->
+                    state.copy(
                         histories = histories,
                     )
                 }
@@ -167,10 +167,10 @@ class AppViewModel(
     private fun selectHistory(
         id: String,
     ) =
-        updateAppState { appState ->
+        updateAppState { state ->
             resolveAppStateUpdate(
-                appState = appState,
-                appStateUpdateResult = appState.applyHistory(id),
+                state = state,
+                appStateUpdateResult = state.applyHistory(id),
             )
         }
 
@@ -187,19 +187,19 @@ class AppViewModel(
         }
 
     private fun calculate() {
-        val state: AppState = _appState.value
+        val currentState: AppState = _appState.value
 
-        if (!state.hasInput() || state.isCalculating) {
+        if (!currentState.hasInput() || currentState.isCalculating) {
             return
         }
 
-        val settings: Settings = state.settings
-        val expression: List<Symbol> = state.expression
-        val isRadians: Boolean = state.isRadians
+        val settings: Settings = currentState.settings
+        val expression: List<Symbol> = currentState.expression
+        val isRadians: Boolean = currentState.isRadians
 
         if (!_appState.compareAndSet(
-                expect = state,
-                update = state.copy(
+                expect = currentState,
+                update = currentState.copy(
                     isCalculating = true,
                 ),
             )
@@ -227,19 +227,21 @@ class AppViewModel(
                         calculatedResult.value
 
                     is Result.Err -> {
-                        _appEvent.trySend(AppEvent.CalculatorError(calculatedResult.error))
+                        _appEvent.trySend(AppEvent.Error.CalculatorError(calculatedResult.error))
                         return@launch
                     }
                 }
 
-                updateAppState { appState ->
+                updateAppState { state ->
                     resolveAppStateUpdate(
-                        appState = appState,
-                        appStateUpdateResult = appState.applyResult(result),
+                        state = state,
+                        appStateUpdateResult = state.applyResult(result),
                     )
                 }
 
-                launchHistoryRepositoryAction {
+                launchHistoryRepositoryAction(
+                    successEvent = AppEvent.HistoryAdded,
+                ) {
                     historyRepository.addHistory(
                         expression = expression,
                         result = result,
@@ -264,8 +266,8 @@ class AppViewModel(
 
         calculateJob = null
 
-        _appState.update { appState ->
-            appState.copy(
+        _appState.update { state ->
+            state.copy(
                 isCalculating = false,
             )
         }
@@ -279,51 +281,51 @@ class AppViewModel(
     private fun inputMultiple(
         symbols: List<Symbol>,
     ) =
-        updateAppState { appState ->
+        updateAppState { state ->
             resolveAppStateUpdate(
-                appState = appState,
-                appStateUpdateResult = appState.appendExpression(symbols),
+                state = state,
+                appStateUpdateResult = state.appendExpression(symbols),
             )
         }
 
     private fun clear() =
-        updateAppState { appState ->
+        updateAppState { state ->
             resolveAppStateUpdate(
-                appState = appState,
-                appStateUpdateResult = appState.clearExpression(),
+                state = state,
+                appStateUpdateResult = state.clearExpression(),
             )
         }
 
     private fun backspace() =
-        updateAppState { appState ->
+        updateAppState { state ->
             resolveAppStateUpdate(
-                appState = appState,
-                appStateUpdateResult = appState.dropLastExpressionSymbol(),
+                state = state,
+                appStateUpdateResult = state.dropLastExpressionSymbol(),
             )
         }
 
     private fun toggleAngleMode() =
-        updateAppState { appState ->
+        updateAppState { state ->
             resolveAppStateUpdate(
-                appState = appState,
-                appStateUpdateResult = appState.toggleAngleMode(),
+                state = state,
+                appStateUpdateResult = state.toggleAngleMode(),
             )
         }
 
     private inline fun updateAppState(
-        crossinline appStateTransition: (AppState) -> AppStateTransition,
+        crossinline transition: (AppState) -> AppStateTransition,
     ) {
         while (true) {
-            val currentAppState: AppState = _appState.value
-            val nextAppStateTransition: AppStateTransition = appStateTransition(currentAppState)
+            val state: AppState = _appState.value
+            val nextTransition: AppStateTransition = transition(state)
 
             if (_appState.compareAndSet(
-                    expect = currentAppState,
-                    update = nextAppStateTransition.appState,
+                    expect = state,
+                    update = nextTransition.state,
                 )
             ) {
-                nextAppStateTransition.appEvent?.let { appEvent ->
-                    _appEvent.trySend(appEvent)
+                nextTransition.event?.let { event ->
+                    _appEvent.trySend(event)
                 }
 
                 return
@@ -332,73 +334,83 @@ class AppViewModel(
     }
 
     private fun resolveAppStateUpdate(
-        appState: AppState,
+        state: AppState,
         appStateUpdateResult: AppStateUpdateResult,
     ): AppStateTransition =
         when (appStateUpdateResult) {
             is AppStateUpdateResult.Success ->
                 AppStateTransition(
-                    appState = appStateUpdateResult.appState,
+                    state = appStateUpdateResult.state,
                 )
 
             is AppStateUpdateResult.ExpressionTooLarge ->
                 AppStateTransition(
-                    appState = appState,
-                    appEvent = AppEvent.AppViewModelError(
+                    state = state,
+                    event = AppEvent.Error.AppViewModelError(
                         AppViewModelError.ExpressionTooLarge,
                     ),
                 )
 
             is AppStateUpdateResult.InvalidSymbol ->
                 AppStateTransition(
-                    appState = appState,
-                    appEvent = AppEvent.AppViewModelError(
+                    state = state,
+                    event = AppEvent.Error.AppViewModelError(
                         AppViewModelError.InvalidSymbol,
                     ),
                 )
 
             is AppStateUpdateResult.ExpressionInsertionNotAllowed ->
                 AppStateTransition(
-                    appState = appState,
-                    appEvent = AppEvent.AppViewModelError(
+                    state = state,
+                    event = AppEvent.Error.AppViewModelError(
                         AppViewModelError.ExpressionInsertionNotAllowed,
                     ),
                 )
 
             is AppStateUpdateResult.HistoryNotFound ->
                 AppStateTransition(
-                    appState = appState,
-                    appEvent = AppEvent.AppViewModelError(
+                    state = state,
+                    event = AppEvent.Error.AppViewModelError(
                         AppViewModelError.HistoryNotFound,
                     ),
                 )
         }
 
     private fun launchSettingsRepositoryAction(
+        successEvent: AppEvent? = null,
         action: suspend () -> Result<Unit, SettingsRepositoryError>,
     ) =
-        launchRepositoryAction(action) { error ->
-            AppEvent.SettingsRepositoryError(error)
-        }
+        launchRepositoryAction(
+            action = action,
+            toAppEvent = { result ->
+                when (result) {
+                    is Result.Ok -> successEvent
+                    is Result.Err -> AppEvent.Error.SettingsRepositoryError(result.error)
+                }
+            },
+        )
 
     private fun launchHistoryRepositoryAction(
+        successEvent: AppEvent? = null,
         action: suspend () -> Result<Unit, HistoryRepositoryError>,
     ) =
-        launchRepositoryAction(action) { error ->
-            AppEvent.HistoryRepositoryError(error)
-        }
+        launchRepositoryAction(
+            action = action,
+            toAppEvent = { result ->
+                when (result) {
+                    is Result.Ok -> successEvent
+                    is Result.Err -> AppEvent.Error.HistoryRepositoryError(result.error)
+                }
+            },
+        )
 
     private fun <E> launchRepositoryAction(
         action: suspend () -> Result<Unit, E>,
-        toAppEvent: (E) -> AppEvent,
+        toAppEvent: (Result<Unit, E>) -> AppEvent?,
     ) =
         viewModelScope.launch {
-            when (val result: Result<Unit, E> = action()) {
-                is Result.Ok ->
-                    Unit
-
-                is Result.Err ->
-                    _appEvent.trySend(toAppEvent(result.error))
+            toAppEvent(action())?.let { event ->
+                _appEvent.trySend(event)
             }
         }
 }

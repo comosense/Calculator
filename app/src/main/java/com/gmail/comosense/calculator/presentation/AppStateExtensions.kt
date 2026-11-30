@@ -4,7 +4,7 @@ import com.gmail.comosense.calculator.common.Constraints
 import com.gmail.comosense.calculator.domain.Symbol
 
 sealed interface AppStateUpdateResult {
-    data class Success(val appState: AppState) : AppStateUpdateResult
+    data class Success(val state: AppState) : AppStateUpdateResult
     data object ExpressionTooLarge : AppStateUpdateResult
     data object InvalidSymbol : AppStateUpdateResult
     data object ExpressionInsertionNotAllowed : AppStateUpdateResult
@@ -58,29 +58,29 @@ fun AppState.appendExpression(
     )
     val symbolsToAppend: List<Symbol> = appendingAppState.symbolsToAppendOrNull(symbols)
         ?: return AppStateUpdateResult.InvalidSymbol
-    val nextAppState: AppState = appendingAppState.copy(
+    val nextState: AppState = appendingAppState.copy(
         input = baseInput + symbolsToAppend,
     )
 
-    if (nextAppState.expression.size > MAX_EXPRESSION_SIZE) {
+    if (nextState.expression.size > MAX_EXPRESSION_SIZE) {
         return AppStateUpdateResult.ExpressionTooLarge
     }
 
     return AppStateUpdateResult.Success(
-        appState = nextAppState,
+        state = nextState,
     )
 }
 
 fun AppState.applyResult(
-    result: List<Symbol>,
+    symbols: List<Symbol>,
 ): AppStateUpdateResult {
-    if (result.size > MAX_EXPRESSION_SIZE) {
+    if (symbols.size > MAX_EXPRESSION_SIZE) {
         return AppStateUpdateResult.ExpressionTooLarge
     }
 
     return AppStateUpdateResult.Success(
-        appState = copy(
-            result = result,
+        state = copy(
+            result = symbols,
             input = emptyList(),
         ),
     )
@@ -89,33 +89,33 @@ fun AppState.applyResult(
 fun AppState.applyHistory(
     id: String,
 ): AppStateUpdateResult {
-    val result: List<Symbol> = histories
+    val symbols: List<Symbol> = histories
         .firstOrNull { history -> history.id == id }
         ?.result
         ?: return AppStateUpdateResult.HistoryNotFound
 
     if (!hasInput()) {
-        return applyResult(result)
+        return applyResult(symbols)
     }
 
-    if (!canAppend(result)) {
+    if (!canAppend(symbols)) {
         return AppStateUpdateResult.ExpressionInsertionNotAllowed
     }
 
-    if (expression.size + result.size > MAX_EXPRESSION_SIZE) {
+    if (expression.size + symbols.size > MAX_EXPRESSION_SIZE) {
         return AppStateUpdateResult.ExpressionTooLarge
     }
 
     return AppStateUpdateResult.Success(
-        appState = copy(
-            input = input + result,
+        state = copy(
+            input = input + symbols,
         ),
     )
 }
 
 fun AppState.clearExpression(): AppStateUpdateResult =
     AppStateUpdateResult.Success(
-        appState = copy(
+        state = copy(
             result = emptyList(),
             input = emptyList(),
         ),
@@ -123,7 +123,7 @@ fun AppState.clearExpression(): AppStateUpdateResult =
 
 fun AppState.dropLastExpressionSymbol(): AppStateUpdateResult =
     AppStateUpdateResult.Success(
-        appState = if (hasInput()) {
+        state = if (hasInput()) {
             copy(
                 input = input.dropLast(1),
             )
@@ -134,7 +134,7 @@ fun AppState.dropLastExpressionSymbol(): AppStateUpdateResult =
 
 fun AppState.toggleAngleMode(): AppStateUpdateResult =
     AppStateUpdateResult.Success(
-        appState = copy(
+        state = copy(
             isRadians = !isRadians,
         ),
     )

@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,7 +40,11 @@ import com.gmail.comosense.calculator.domain.CalculatorError
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -57,6 +62,15 @@ fun WearApp(
     onAppAction: (AppAction) -> Unit,
     locale: Locale,
 ) {
+    val calculatorEventChannel: Channel<CalculatorEvent> = remember {
+        Channel(
+            capacity = Channel.BUFFERED,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
+    }
+    val calculatorEvent: Flow<CalculatorEvent> = remember(calculatorEventChannel) {
+        calculatorEventChannel.receiveAsFlow()
+    }
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
     val swipeToDismissBoxState: SwipeToDismissBoxState = rememberSwipeToDismissBoxState()
     val symbolFormatter: SymbolFormatter = remember(locale) { SymbolFormatter(locale) }
@@ -85,7 +99,12 @@ fun WearApp(
         }
     }
 
-    HandleEvent(appEvent)
+    HandleEvent(
+        appEvent = appEvent,
+        onCalculatorEvent = { event ->
+            calculatorEventChannel.trySend(event)
+        },
+    )
 
     LaunchedEffect(swipeToDismissBoxState.currentValue) {
         if (swipeToDismissBoxState.currentValue == SwipeToDismissValue.Dismissed) {
@@ -100,6 +119,7 @@ fun WearApp(
         AppScaffold {
             CalculatorScreen(
                 appState = appState,
+                calculatorEvent = calculatorEvent,
                 onAppAction = onAppAction,
                 onShow = { appScreen -> changeScreen(appScreen) },
                 symbolFormatter = symbolFormatter,
@@ -126,6 +146,7 @@ fun WearApp(
                     if (isBackground) {
                         CalculatorScreen(
                             appState = appState,
+                            calculatorEvent = emptyFlow(),
                             onAppAction = onAppAction,
                             onShow = {},
                             symbolFormatter = symbolFormatter,
@@ -164,10 +185,14 @@ fun WearApp(
 @Composable
 private fun HandleEvent(
     appEvent: Flow<AppEvent>,
+    onCalculatorEvent: (CalculatorEvent) -> Unit,
 ) {
     val context: Context = LocalContext.current
     val view: View = LocalView.current
     val lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current
+    val currentOnCalculatorEvent: (CalculatorEvent) -> Unit by rememberUpdatedState(
+        onCalculatorEvent
+    )
 
     var currentToast: Toast? by remember { mutableStateOf(null) }
 
@@ -177,40 +202,41 @@ private fun HandleEvent(
     ) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             withContext(Dispatchers.Main.immediate) {
-                appEvent.collect { appEvent ->
-                    view.performHapticFeedback(
-                        HapticFeedbackConstants.REJECT,
-                        HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING,
-                    )
+                appEvent.collect { event ->
+                    when (event) {
+                        is AppEvent.Error -> {
+                            view.performHapticFeedback(
+                                HapticFeedbackConstants.REJECT,
+                                HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING,
+                            )
 
-                    val messageResourceId: Int? = when (appEvent) {
-                        is AppEvent.AppViewModelError ->
-                            appEvent.appViewModelError.messageResourceId()
+                            event.messageResourceId()?.let { resId ->
+                                currentToast?.cancel()
 
-                        is AppEvent.SettingsRepositoryError ->
-                            appEvent.settingsRepositoryError.messageResourceId()
+                                currentToast = Toast.makeText(
+                                    context,
+                                    resId,
+                                    Toast.LENGTH_SHORT,
+                                ).apply { show() }
+                            }
+                        }
 
-                        is AppEvent.HistoryRepositoryError ->
-                            appEvent.historyRepositoryError.messageResourceId()
-
-                        is AppEvent.CalculatorError ->
-                            appEvent.calculatorError.messageResourceId()
-                    }
-
-                    messageResourceId?.let { resId ->
-                        currentToast?.cancel()
-
-                        currentToast = Toast.makeText(
-                            context,
-                            resId,
-                            Toast.LENGTH_SHORT,
-                        ).apply { show() }
+                        is AppEvent.HistoryAdded ->
+                            currentOnCalculatorEvent(CalculatorEvent.HistoryAdded)
                     }
                 }
             }
         }
     }
 }
+
+private fun AppEvent.Error.messageResourceId(): Int? =
+    when (this) {
+        is AppEvent.Error.AppViewModelError -> appViewModelError.messageResourceId()
+        is AppEvent.Error.SettingsRepositoryError -> settingsRepositoryError.messageResourceId()
+        is AppEvent.Error.HistoryRepositoryError -> historyRepositoryError.messageResourceId()
+        is AppEvent.Error.CalculatorError -> calculatorError.messageResourceId()
+    }
 
 private fun AppViewModelError.messageResourceId(): Int? =
     when (this) {

@@ -65,6 +65,9 @@ import androidx.wear.compose.material3.ScreenScaffold
 import com.gmail.comosense.calculator.R
 import com.gmail.comosense.calculator.domain.Symbol
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 // Ratios derived from the geometry of the display area and panels.
 // See doc/calculator-screen-constants.md for the derivation.
@@ -83,6 +86,10 @@ sealed interface CalculatorAction {
     data class Ui(val uiAction: UiAction) : CalculatorAction
 }
 
+sealed interface CalculatorEvent {
+    data object HistoryAdded : CalculatorEvent
+}
+
 private data class KeyState(
     val showFunctionKeyGrid: Boolean = false,
     val isInverseFunctionMode: Boolean = false,
@@ -99,6 +106,7 @@ private data class KeyAppearance(
 @Composable
 fun CalculatorScreen(
     appState: AppState,
+    calculatorEvent: Flow<CalculatorEvent>,
     onAppAction: (AppAction) -> Unit,
     onShow: (AppScreen) -> Unit,
     symbolFormatter: SymbolFormatter,
@@ -132,6 +140,7 @@ fun CalculatorScreen(
             },
             keyState = keyState,
             appState = appState,
+            calculatorEvent = calculatorEvent,
             symbolFormatter = symbolFormatter,
         )
     }
@@ -143,6 +152,7 @@ private fun MainPanel(
     onCalculatorAction: (CalculatorAction) -> Unit,
     keyState: KeyState,
     appState: AppState,
+    calculatorEvent: Flow<CalculatorEvent>,
     symbolFormatter: SymbolFormatter,
 ) {
     BoxWithConstraints(
@@ -170,6 +180,7 @@ private fun MainPanel(
                 ),
                 onCalculatorAction = onCalculatorAction,
                 appState = appState,
+                calculatorEvent = calculatorEvent,
                 symbolFormatter = symbolFormatter,
             )
 
@@ -229,6 +240,7 @@ private fun ExpressionBox(
     modifier: Modifier,
     onCalculatorAction: (CalculatorAction) -> Unit,
     appState: AppState,
+    calculatorEvent: Flow<CalculatorEvent>,
     symbolFormatter: SymbolFormatter,
 ) {
     val scrollState: ScrollState = rememberScrollState()
@@ -257,22 +269,34 @@ private fun ExpressionBox(
         }
     }
 
-    LaunchedEffect(appState.histories) {
-        repeat(2) {
-            blinkProgress.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(
-                    durationMillis = 180,
-                    easing = FastOutSlowInEasing,
-                ),
-            )
-            blinkProgress.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(
-                    durationMillis = 350,
-                    easing = FastOutSlowInEasing,
-                ),
-            )
+    LaunchedEffect(calculatorEvent) {
+        var blinkJob: Job? = null
+
+        calculatorEvent.collect { event ->
+            when (event) {
+                CalculatorEvent.HistoryAdded -> {
+                    blinkJob?.cancel()
+                    blinkJob = this@LaunchedEffect.launch {
+                        blinkProgress.snapTo(0f)
+                        repeat(2) {
+                            blinkProgress.animateTo(
+                                targetValue = 1f,
+                                animationSpec = tween(
+                                    durationMillis = 180,
+                                    easing = FastOutSlowInEasing,
+                                ),
+                            )
+                            blinkProgress.animateTo(
+                                targetValue = 0f,
+                                animationSpec = tween(
+                                    durationMillis = 350,
+                                    easing = FastOutSlowInEasing,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
