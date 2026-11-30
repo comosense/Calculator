@@ -149,11 +149,7 @@ class AppViewModel(
 
     private fun AppAction.isAllowedWhileCalculating(): Boolean =
         when (this) {
-            is AppAction.CancelCalculation,
-            is AppAction.DeleteHistory,
-            is AppAction.DeleteAllHistory,
-            is AppAction.SetPrecision -> true
-
+            is AppAction.CancelCalculation -> true
             else -> false
         }
 

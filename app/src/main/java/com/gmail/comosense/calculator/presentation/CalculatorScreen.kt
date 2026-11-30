@@ -303,6 +303,7 @@ private fun ExpressionBox(
     BoxWithConstraints(
         modifier = modifier
             .combinedClickable(
+                enabled = !appState.isCalculating,
                 onClick = {
                     onCalculatorAction(CalculatorAction.Show(AppScreen.History))
                 },
