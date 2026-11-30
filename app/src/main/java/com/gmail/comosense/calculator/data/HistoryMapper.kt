@@ -4,7 +4,7 @@ import com.gmail.comosense.calculator.domain.Symbol
 import com.gmail.comosense.calculator.data.proto.History as ProtoHistory
 import com.gmail.comosense.calculator.data.proto.Symbol as ProtoSymbol
 
-fun ProtoSymbol.toSymbolOrNull(): Symbol? =
+internal fun ProtoSymbol.toSymbolOrNull(): Symbol? =
     when (valueCase) {
         ProtoSymbol.ValueCase.POSITIVE ->
             Symbol.Sign.Positive
@@ -86,7 +86,7 @@ fun ProtoSymbol.toSymbolOrNull(): Symbol? =
             null
     }
 
-fun Symbol.toProtoSymbol(): ProtoSymbol =
+internal fun Symbol.toProtoSymbol(): ProtoSymbol =
     when (this) {
         Symbol.Sign.Positive ->
             ProtoSymbol.newBuilder()
@@ -209,7 +209,7 @@ fun Symbol.toProtoSymbol(): ProtoSymbol =
                 .build()
     }
 
-fun ProtoHistory.toHistoryOrNull(): History? {
+internal fun ProtoHistory.toHistoryOrNull(): History? {
     if (id.isEmpty()) {
         return null
     }
@@ -239,7 +239,7 @@ fun ProtoHistory.toHistoryOrNull(): History? {
     )
 }
 
-fun History.toProtoHistory(): ProtoHistory =
+internal fun History.toProtoHistory(): ProtoHistory =
     ProtoHistory
         .newBuilder()
         .setId(id)

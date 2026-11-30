@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-enum class AppScreen {
+internal enum class AppScreen {
     Settings,
     History,
     Calculator,

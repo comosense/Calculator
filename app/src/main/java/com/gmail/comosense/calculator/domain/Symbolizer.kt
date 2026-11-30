@@ -3,12 +3,12 @@ package com.gmail.comosense.calculator.domain
 import com.gmail.comosense.calculator.common.Result
 import java.math.BigDecimal
 
-enum class SymbolizerError {
+internal enum class SymbolizerError {
     TooLarge,
     Unsupported,
 }
 
-fun BigDecimal.toSymbols(
+internal fun BigDecimal.toSymbols(
     maxLength: Long,
 ): Result<List<Symbol>, SymbolizerError> {
     require(maxLength >= 0L)

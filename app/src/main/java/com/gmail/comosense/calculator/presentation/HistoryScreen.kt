@@ -62,7 +62,7 @@ private data class HistoryItemAppearance(
 )
 
 @Composable
-fun HistoryScreen(
+internal fun HistoryScreen(
     histories: List<History>,
     onAppAction: (AppAction) -> Unit,
     onBack: () -> Unit,

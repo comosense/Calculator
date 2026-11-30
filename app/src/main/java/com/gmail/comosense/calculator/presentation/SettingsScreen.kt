@@ -46,7 +46,7 @@ private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
 
 @OptIn(FlowPreview::class)
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
     settings: Settings,
     onAppAction: (AppAction) -> Unit,
     onBack: () -> Unit,

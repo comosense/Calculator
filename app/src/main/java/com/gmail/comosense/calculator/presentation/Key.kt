@@ -1,6 +1,6 @@
 package com.gmail.comosense.calculator.presentation
 
-sealed interface Key {
+internal sealed interface Key {
     data object Positive : Key
     data object Negative : Key
     data class Digit(val value: Int) : Key

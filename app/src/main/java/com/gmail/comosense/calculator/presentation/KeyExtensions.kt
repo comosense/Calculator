@@ -3,14 +3,14 @@ package com.gmail.comosense.calculator.presentation
 import com.gmail.comosense.calculator.R
 import com.gmail.comosense.calculator.domain.Symbol
 
-enum class Style {
+internal enum class Style {
     Digit,
     Operator,
     Command,
     Mode,
 }
 
-sealed interface Display {
+internal sealed interface Display {
     data class Text(
         val text: String,
     ) : Display
@@ -31,7 +31,7 @@ private val POW10_SYMBOLS: List<Symbol> = listOf(
     Symbol.Operator.Power,
 )
 
-val Key.calculatorAction: CalculatorAction
+internal val Key.calculatorAction: CalculatorAction
     get() = when (this) {
         is Key.Positive ->
             CalculatorAction.App(AppAction.Input(Symbol.Sign.Positive))
@@ -127,7 +127,7 @@ val Key.calculatorAction: CalculatorAction
             CalculatorAction.App(AppAction.ToggleAngleMode)
     }
 
-val Key.altKeyOrNull: Key?
+internal val Key.altKeyOrNull: Key?
     get() = when (this) {
         is Key.ClosingParenthesis -> Key.OpeningParenthesis
         is Key.Backspace -> Key.Clear
@@ -146,7 +146,7 @@ val Key.altKeyOrNull: Key?
         else -> null
     }
 
-val Key.style: Style
+internal val Key.style: Style
     get() = when (this) {
         is Key.Digit,
         is Key.Point,
@@ -185,7 +185,7 @@ val Key.style: Style
         is Key.AngleMode -> Style.Mode
     }
 
-fun Key.toDisplay(
+internal fun Key.toDisplay(
     symbolFormatter: SymbolFormatter,
 ): Display =
     when (this) {

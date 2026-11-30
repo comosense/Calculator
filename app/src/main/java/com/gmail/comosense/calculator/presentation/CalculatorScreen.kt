@@ -75,18 +75,18 @@ private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
 private const val PANEL_WIDTH_RATIO: Float = 0.9055385f
 private const val KEY_SWITCHER_LENGTH_RATIO: Float = 0.14142136f
 
-enum class UiAction {
+internal enum class UiAction {
     ToggleKeyGrid,
     ToggleFunctionMode,
 }
 
-sealed interface CalculatorAction {
+internal sealed interface CalculatorAction {
     data class App(val appAction: AppAction) : CalculatorAction
     data class Show(val screen: AppScreen) : CalculatorAction
     data class Ui(val uiAction: UiAction) : CalculatorAction
 }
 
-sealed interface CalculatorEvent {
+internal sealed interface CalculatorEvent {
     data object HistoryAdded : CalculatorEvent
 }
 
@@ -104,7 +104,7 @@ private data class KeyAppearance(
 )
 
 @Composable
-fun CalculatorScreen(
+internal fun CalculatorScreen(
     appState: AppState,
     calculatorEvent: Flow<CalculatorEvent>,
     onAppAction: (AppAction) -> Unit,

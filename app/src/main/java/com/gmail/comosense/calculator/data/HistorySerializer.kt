@@ -7,7 +7,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.coroutines.cancellation.CancellationException
 
-object HistorySerializer : Serializer<HistoryStore> {
+internal object HistorySerializer : Serializer<HistoryStore> {
     override val defaultValue: HistoryStore =
         HistoryStore.getDefaultInstance()
 
