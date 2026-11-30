@@ -316,13 +316,16 @@ internal object BigDecimalMath {
         exponent: BigDecimal,
         mc: MathContext,
     ): BigDecimal {
-        require(base.signum() >= 0)
+        val baseSignum: Int = base.signum()
+        require(baseSignum >= 0)
 
-        if (exponent.signum() == 0) {
+        val exponentSignum: Int = exponent.signum()
+        if (exponentSignum == 0) {
             return ONE
         }
 
-        if (base.signum() == 0) {
+        if (baseSignum == 0) {
+            require(exponentSignum > 0)
             return ZERO
         }
 

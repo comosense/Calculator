@@ -78,14 +78,18 @@ internal suspend fun UnifiedValue.pow(
     exponent: UnifiedValue,
     mc: MathContext,
 ): UnifiedValue {
-    if (isZero()) {
-        if (exponent.signum(mc) > 0) {
+    val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+    val baseSignum: Int = signum(workingMc)
+    val exponentSignum: Int = exponent.signum(workingMc)
+
+    if (baseSignum == 0) {
+        if (exponentSignum > 0) {
             return ZERO
         }
         throw PowInvalidArgumentException()
     }
 
-    if (exponent.isZero()) {
+    if (exponentSignum == 0) {
         return ONE
     }
 

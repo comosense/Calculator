@@ -492,10 +492,8 @@ private fun KeyButton(
 
     Button(
         onClick = { onCalculatorAction(key.calculatorAction) },
-        onLongClick = {
-            key.altKeyOrNull?.let { altKey ->
-                onCalculatorAction(altKey.calculatorAction)
-            }
+        onLongClick = key.altKeyOrNull?.let { altKey ->
+            { onCalculatorAction(altKey.calculatorAction) }
         },
         modifier = modifier,
         colors = ButtonDefaults.buttonColors(

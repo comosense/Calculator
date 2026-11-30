@@ -6,9 +6,9 @@ import java.math.BigDecimal
 import java.math.MathContext
 import kotlin.coroutines.CoroutineContext
 
-class IllegalFactorException : IllegalArgumentException()
-class InvalidNumericFormatException : IllegalArgumentException()
-class MissingFactorException : IllegalArgumentException()
+internal class IllegalFactorException : IllegalArgumentException()
+internal class InvalidNumericFormatException : IllegalArgumentException()
+internal class MissingFactorException : IllegalArgumentException()
 
 internal class Parser(
     private val expression: List<Symbol>,
