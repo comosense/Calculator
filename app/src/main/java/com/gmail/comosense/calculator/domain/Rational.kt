@@ -261,10 +261,14 @@ class Rational private constructor(
     }
 
     fun negate(): Rational =
-        of(
-            numerator = numerator.negate(),
-            denominator = denominator,
-        )
+        if (isZero()) {
+            this
+        } else {
+            Rational(
+                numerator = numerator.negate(),
+                denominator = denominator,
+            )
+        }
 
     fun signum(): Int =
         numerator.signum()

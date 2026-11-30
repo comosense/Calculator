@@ -156,7 +156,7 @@ internal object BigDecimalMath {
                 value = TWO,
                 mc = mc,
             )
-            val lnTen: BigDecimal = calculateLnMain(
+            val lnTen: BigDecimal = calculateLnReduced(
                 value = TEN,
                 mc = mc,
                 sqrtTwo = sqrtTwo,
@@ -554,25 +554,52 @@ internal object BigDecimalMath {
             return ZERO
         }
 
-        return calculateLnMain(
-            value = value,
+        val sqrtTwo: BigDecimal = lnCache.get(
+            constant = LnConstant.SQRT_TWO,
             mc = mc,
-            sqrtTwo = lnCache.get(
-                constant = LnConstant.SQRT_TWO,
+        )
+        val inverseSqrtTwo: BigDecimal = lnCache.get(
+            constant = LnConstant.INVERSE_SQRT_TWO,
+            mc = mc,
+        )
+        val lnTwo: BigDecimal = lnCache.get(
+            constant = LnConstant.LN_TWO,
+            mc = mc,
+        )
+        val orderOfMagnitude: Long =
+            value.precision().toLong() - value.scale().toLong() - 1L
+
+        if (orderOfMagnitude == 0L || value in inverseSqrtTwo..sqrtTwo) {
+            return calculateLnReduced(
+                value = value,
                 mc = mc,
-            ),
-            inverseSqrtTwo = lnCache.get(
-                constant = LnConstant.INVERSE_SQRT_TWO,
-                mc = mc,
-            ),
-            lnTwo = lnCache.get(
-                constant = LnConstant.LN_TWO,
-                mc = mc,
-            ),
+                sqrtTwo = sqrtTwo,
+                inverseSqrtTwo = inverseSqrtTwo,
+                lnTwo = lnTwo,
+            )
+        }
+
+        val lnTen: BigDecimal = lnCache.get(
+            constant = LnConstant.LN_TEN,
+            mc = mc,
+        )
+        val mantissa =
+            BigDecimal(value.unscaledValue(), value.precision() - 1)
+
+        return calculateLnReduced(
+            value = mantissa,
+            mc = mc,
+            sqrtTwo = sqrtTwo,
+            inverseSqrtTwo = inverseSqrtTwo,
+            lnTwo = lnTwo,
+        ).add(
+            orderOfMagnitude.toBigDecimal()
+                .multiply(lnTen, mc),
+            mc,
         )
     }
 
-    private suspend fun calculateLnMain(
+    private suspend fun calculateLnReduced(
         value: BigDecimal,
         mc: MathContext,
         sqrtTwo: BigDecimal,

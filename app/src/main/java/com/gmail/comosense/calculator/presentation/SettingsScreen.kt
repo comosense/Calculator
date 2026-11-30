@@ -88,14 +88,6 @@ fun SettingsScreen(
             }
         }
 
-        LaunchedEffect(precisionPickerState) {
-            snapshotFlow { precisionPickerState.selectedOptionIndex }
-                .map { index -> SettingsConstraints.VALID_PRECISIONS[index] }
-                .distinctUntilChanged()
-                .debounce(500.milliseconds)
-                .collect { precision -> dispatchPrecisionIfChanged(precision) }
-        }
-
         DisposableEffect(precisionPickerState) {
             onDispose {
                 dispatchPrecisionIfChanged(
@@ -104,6 +96,14 @@ fun SettingsScreen(
                     ],
                 )
             }
+        }
+
+        LaunchedEffect(precisionPickerState) {
+            snapshotFlow { precisionPickerState.selectedOptionIndex }
+                .map { index -> SettingsConstraints.VALID_PRECISIONS[index] }
+                .distinctUntilChanged()
+                .debounce(500.milliseconds)
+                .collect { precision -> dispatchPrecisionIfChanged(precision) }
         }
 
         BoxWithConstraints(

@@ -332,36 +332,30 @@ private fun ExpressionBox(
             },
         contentAlignment = Alignment.Center,
     ) {
-        val density: Density =
-            LocalDensity.current
-        val minFontSize: TextUnit =
-            AppTheme.calculatorScreenDimensions.expressionMinFontSize
-        val maxFontSize: TextUnit =
-            AppTheme.calculatorScreenDimensions.expressionMaxFontSize
-        val baseStyle: TextStyle =
-            LocalTextStyle.current.copy(
-                fontWeight = FontWeight.Bold,
-                lineHeight = TextUnit.Unspecified,
+        val density: Density = LocalDensity.current
+        val minFontSize: TextUnit = AppTheme.calculatorScreenDimensions.expressionMinFontSize
+        val maxFontSize: TextUnit = AppTheme.calculatorScreenDimensions.expressionMaxFontSize
+        val baseStyle: TextStyle = LocalTextStyle.current.copy(
+            fontWeight = FontWeight.Bold,
+            lineHeight = TextUnit.Unspecified,
+        )
+        val measureStyle: TextStyle = baseStyle.copy(
+            fontSize = minFontSize,
+        )
+        val measured: TextLayoutResult = remember(
+            textMeasurer,
+            expression,
+            measureStyle,
+            density,
+        ) {
+            textMeasurer.measure(
+                text = expression,
+                style = measureStyle,
             )
-        val measureStyle: TextStyle =
-            baseStyle.copy(
-                fontSize = minFontSize,
-            )
-        val measured: TextLayoutResult =
-            remember(
-                expression,
-                measureStyle,
-                maxWidth,
-            ) {
-                textMeasurer.measure(
-                    text = expression,
-                    style = measureStyle,
-                )
-            }
-        val shouldScroll: Boolean =
-            with(density) {
-                measured.size.width > maxWidth.toPx()
-            }
+        }
+        val shouldScroll: Boolean = with(density) {
+            measured.size.width > maxWidth.toPx()
+        }
 
         LaunchedEffect(
             expression,
