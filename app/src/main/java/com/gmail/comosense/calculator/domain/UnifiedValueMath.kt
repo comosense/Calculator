@@ -17,8 +17,10 @@ internal class TanInvalidArgumentException : ArithmeticException()
 
 private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE
 private const val MAX_DECIMAL_BITS: Long = Constraints.MAX_DECIMAL_BITS
-private const val MAX_FACTORIAL_ARGUMENT: Int = Constraints.MAX_FACTORIAL_ARGUMENT
-private const val MAX_INTEGER_EXPONENT: Int = Constraints.MAX_INTEGER_EXPONENT
+private val MAX_FACTORIAL_ARGUMENT_BIG_INTEGER: BigInteger =
+    Constraints.MAX_FACTORIAL_ARGUMENT.toBigInteger()
+private val MAX_INTEGER_EXPONENT_BIG_INTEGER: BigInteger =
+    Constraints.MAX_INTEGER_EXPONENT.toBigInteger()
 private val MAX_NON_INTEGER_EXPONENT: BigDecimal =
     Constraints.MAX_NON_INTEGER_EXPONENT.toBigDecimal()
 private val MAX_EXPONENTIAL_ARGUMENT: BigDecimal =
@@ -38,13 +40,13 @@ private val RATIONAL_ONE: Rational = Rational.ONE
 private val RATIONAL_THREE_HALVES: Rational = Rational.ONE + Rational.HALF
 private val RATIONAL_TWO: Rational = 2.toRational()
 private val RATIONAL_ONE_HUNDRED_EIGHTY: Rational = 180.toRational()
-private val SIN_SPECIAL_ANGLES: List<Pair<Rational, UnifiedValue>> = listOf(
+private val SIN_SPECIAL_ANGLES: Map<Rational, UnifiedValue> = mapOf(
     RATIONAL_ZERO to ZERO,
     RATIONAL_ONE to ZERO,
     RATIONAL_HALF to ONE,
     RATIONAL_THREE_HALVES to NEGATIVE_ONE,
 )
-private val COS_SPECIAL_ANGLES: List<Pair<Rational, UnifiedValue>> = listOf(
+private val COS_SPECIAL_ANGLES: Map<Rational, UnifiedValue> = mapOf(
     RATIONAL_HALF to ZERO,
     RATIONAL_THREE_HALVES to ZERO,
     RATIONAL_ZERO to ONE,
@@ -184,14 +186,13 @@ internal suspend fun UnifiedValue.cos(
 private suspend fun UnifiedValue.trigonometricFunction(
     isRadians: Boolean,
     mc: MathContext,
-    specialAngles: List<Pair<Rational, UnifiedValue>>,
+    specialAngles: Map<Rational, UnifiedValue>,
     calculate: suspend (BigDecimal, MathContext) -> BigDecimal,
 ): UnifiedValue {
     toNormalizedPiMultipleOrNull(
         isRadians = isRadians,
-    )?.toSpecialValueOrNull(
-        specialAngles = specialAngles,
-    )?.let { value -> return value }
+    )?.let { piMultiple -> specialAngles[piMultiple] }
+        ?.let { value -> return value }
 
     return UnifiedValue.fromApproximateValue(
         approximateValue =
@@ -290,41 +291,29 @@ private suspend fun UnifiedValue.inverseTrigonometricFunction(
 }
 
 private fun UnifiedValue.toFactorialArgument(): Int {
-    val bigIntegerArgument: BigInteger = toBigIntegerExactOrNull()
+    val argument: BigInteger = toBigIntegerExactOrNull()
         ?: throw FactorialInvalidArgumentException()
 
-    if (bigIntegerArgument.signum() < 0) {
+    if (argument.signum() < 0) {
         throw FactorialInvalidArgumentException()
     }
 
-    val integerArgument: Int = try {
-        bigIntegerArgument.intValueExact()
-    } catch (_: ArithmeticException) {
+    if (argument > MAX_FACTORIAL_ARGUMENT_BIG_INTEGER) {
         throw FactorialArgumentTooLargeException()
     }
 
-    if (integerArgument > MAX_FACTORIAL_ARGUMENT) {
-        throw FactorialArgumentTooLargeException()
-    }
-
-    return integerArgument
+    return argument.toInt()
 }
 
 private fun UnifiedValue.toIntegerExponentOrNull(): Int? {
-    val bigIntegerExponent: BigInteger = toBigIntegerExactOrNull()
+    val exponent: BigInteger = toBigIntegerExactOrNull()
         ?: return null
 
-    val integerExponent: Int = try {
-        bigIntegerExponent.intValueExact()
-    } catch (_: ArithmeticException) {
+    if (exponent.abs() > MAX_INTEGER_EXPONENT_BIG_INTEGER) {
         throw PowLimitExceededException()
     }
 
-    if (integerExponent !in -MAX_INTEGER_EXPONENT..MAX_INTEGER_EXPONENT) {
-        throw PowLimitExceededException()
-    }
-
-    return integerExponent
+    return exponent.toInt()
 }
 
 private suspend fun UnifiedValue.powIntegerExponent(
@@ -334,20 +323,16 @@ private suspend fun UnifiedValue.powIntegerExponent(
     require(exponent != Int.MIN_VALUE)
 
     toBigIntegerExactOrNull()?.let { base ->
-        val result: UnifiedValue = base.powIntegerExponentOrNull(
+        return base.powIntegerExponentOrNull(
             exponent = exponent,
         ) ?: throw CalculationLimitExceededException()
-
-        return result
     }
 
-    toRationalOrNull()?.let { base ->
-        val result: UnifiedValue = base.powIntegerExponentOrNull(
+    toRationalOrNull()
+        ?.powIntegerExponentOrNull(
             exponent = exponent,
-        ) ?: return@let
-
-        return result
-    }
+        )
+        ?.let { result -> return result }
 
     val bigDecimalBase: BigDecimal =
         toBigDecimal(mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING))
@@ -473,13 +458,6 @@ private suspend fun UnifiedValue.toRadians(
             .multiply(BigDecimalMath.pi(workingMc))
             .divide(BIG_DECIMAL_ONE_HUNDRED_EIGHTY, mc)
     }
-
-private fun Rational.toSpecialValueOrNull(
-    specialAngles: List<Pair<Rational, UnifiedValue>>,
-): UnifiedValue? =
-    specialAngles
-        .firstOrNull { (key, _) -> this == key }
-        ?.second
 
 private fun BigDecimal.toSpecialAngleOrNull(
     isRadians: Boolean,

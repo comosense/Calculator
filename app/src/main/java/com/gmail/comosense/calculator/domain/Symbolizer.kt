@@ -17,16 +17,12 @@ internal fun BigDecimal.toSymbols(
         toDisplayStringOrNull(maxLength)
             ?: return Result.Err(SymbolizerError.TooLarge)
 
-    val symbols: List<Symbol> = buildList {
-        for (c in plainString) {
-            add(
-                when (c) {
-                    in '0'..'9' -> Symbol.Numeric.Digit(c.digitToInt())
-                    '.' -> Symbol.Numeric.Point
-                    '-' -> Symbol.Sign.Negative
-                    else -> return Result.Err(SymbolizerError.Unsupported)
-                }
-            )
+    val symbols: List<Symbol> = plainString.map { c ->
+        when (c) {
+            in '0'..'9' -> Symbol.Numeric.Digit(c.digitToInt())
+            '.' -> Symbol.Numeric.Point
+            '-' -> Symbol.Sign.Negative
+            else -> return Result.Err(SymbolizerError.Unsupported)
         }
     }
 

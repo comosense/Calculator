@@ -58,14 +58,9 @@ internal fun SettingsScreen(
     ScreenScaffold(timeText = {}) {
         val precisionIndex: Int = SettingsConstraints.VALID_PRECISIONS
             .indexOf(settings.precision)
-            .let { index ->
-                if (index >= 0) {
-                    index
-                } else {
-                    SettingsConstraints.VALID_PRECISIONS
-                        .indexOf(SettingsConstraints.DEFAULT_PRECISION)
-                }
-            }
+            .takeIf { index -> index >= 0 }
+            ?: SettingsConstraints.VALID_PRECISIONS
+                .indexOf(SettingsConstraints.DEFAULT_PRECISION)
         val precisionPickerState: PickerState = rememberPickerState(
             initialNumberOfOptions = SettingsConstraints.VALID_PRECISIONS.size,
             initiallySelectedIndex = precisionIndex,

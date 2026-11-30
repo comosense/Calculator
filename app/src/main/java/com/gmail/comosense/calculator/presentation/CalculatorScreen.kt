@@ -65,9 +65,9 @@ import androidx.wear.compose.material3.ScreenScaffold
 import com.gmail.comosense.calculator.R
 import com.gmail.comosense.calculator.domain.Symbol
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterIsInstance
 
 // Ratios derived from the geometry of the display area and panels.
 // See doc/calculator-screen-constants.md for the derivation.
@@ -270,34 +270,27 @@ private fun ExpressionBox(
     }
 
     LaunchedEffect(calculatorEvent) {
-        var blinkJob: Job? = null
-
-        calculatorEvent.collect { event ->
-            when (event) {
-                CalculatorEvent.HistoryAdded -> {
-                    blinkJob?.cancel()
-                    blinkJob = this@LaunchedEffect.launch {
-                        blinkProgress.snapTo(0f)
-                        repeat(2) {
-                            blinkProgress.animateTo(
-                                targetValue = 1f,
-                                animationSpec = tween(
-                                    durationMillis = 180,
-                                    easing = FastOutSlowInEasing,
-                                ),
-                            )
-                            blinkProgress.animateTo(
-                                targetValue = 0f,
-                                animationSpec = tween(
-                                    durationMillis = 350,
-                                    easing = FastOutSlowInEasing,
-                                ),
-                            )
-                        }
-                    }
+        calculatorEvent
+            .filterIsInstance<CalculatorEvent.HistoryAdded>()
+            .collectLatest {
+                blinkProgress.snapTo(0f)
+                repeat(2) {
+                    blinkProgress.animateTo(
+                        targetValue = 1f,
+                        animationSpec = tween(
+                            durationMillis = 180,
+                            easing = FastOutSlowInEasing,
+                        ),
+                    )
+                    blinkProgress.animateTo(
+                        targetValue = 0f,
+                        animationSpec = tween(
+                            durationMillis = 350,
+                            easing = FastOutSlowInEasing,
+                        ),
+                    )
                 }
             }
-        }
     }
 
     BoxWithConstraints(
