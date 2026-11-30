@@ -8,9 +8,9 @@ import kotlin.math.abs
 
 internal class RationalLimitExceededException : ArithmeticException()
 
-class Rational private constructor(
-    val numerator: BigInteger,
-    val denominator: BigInteger,
+internal class Rational private constructor(
+    private val numerator: BigInteger,
+    private val denominator: BigInteger,
 ) {
     init {
         require(denominator.signum() > 0)

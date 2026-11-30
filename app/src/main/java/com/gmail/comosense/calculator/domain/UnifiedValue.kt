@@ -10,10 +10,10 @@ import kotlin.math.abs
 internal class DivisionByZeroException : ArithmeticException()
 internal class CalculationLimitExceededException : ArithmeticException()
 
-class UnifiedValue private constructor(
-    val exactValue: BigDecimal = BigDecimal.ZERO,
-    val approximateValue: Rational = Rational.ZERO,
-    val piCoefficient: Rational = Rational.ZERO,
+internal class UnifiedValue private constructor(
+    private val exactValue: BigDecimal = BigDecimal.ZERO,
+    private val approximateValue: Rational = Rational.ZERO,
+    private val piCoefficient: Rational = Rational.ZERO,
 ) {
     companion object {
         private const val MAX_INTERMEDIATE_PRECISION: Int = Constraints.MAX_INTERMEDIATE_PRECISION
@@ -43,9 +43,11 @@ class UnifiedValue private constructor(
         fun fromApproximateValue(
             approximateValue: BigDecimal,
         ): UnifiedValue =
-            UnifiedValue(
-                approximateValue = approximateValue.toRational(),
-            )
+            withRational {
+                UnifiedValue(
+                    approximateValue = approximateValue.toRational(),
+                )
+            }
 
         fun fromApproximateValue(
             approximateValue: Rational,
@@ -74,6 +76,15 @@ class UnifiedValue private constructor(
                     mc = mc,
                 ),
             )
+
+        internal inline fun <T> withRational(
+            block: () -> T,
+        ): T =
+            try {
+                block()
+            } catch (_: RationalLimitExceededException) {
+                throw CalculationLimitExceededException()
+            }
     }
 
     fun add(
@@ -87,11 +98,13 @@ class UnifiedValue private constructor(
             return other
         }
 
-        return UnifiedValue(
-            exactValue = exactValue.add(other.exactValue),
-            approximateValue = approximateValue + other.approximateValue,
-            piCoefficient = piCoefficient + other.piCoefficient,
-        )
+        return withRational {
+            UnifiedValue(
+                exactValue = exactValue.add(other.exactValue),
+                approximateValue = approximateValue + other.approximateValue,
+                piCoefficient = piCoefficient + other.piCoefficient,
+            )
+        }
     }
 
     fun subtract(
@@ -128,34 +141,35 @@ class UnifiedValue private constructor(
                 product
             }
 
-        val piSquaredTerm: Rational =
-            if (hasPiCoefficient() && other.hasPiCoefficient()) {
-                val workingMc: MathContext =
-                    mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
-                val pi: BigDecimal = BigDecimalMath.pi(workingMc)
-                val piSquared: Rational = pi.multiply(pi, mc).toRational()
+        return withRational {
+            val piSquaredTerm: Rational =
+                if (hasPiCoefficient() && other.hasPiCoefficient()) {
+                    val workingMc: MathContext =
+                        mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+                    val pi: BigDecimal = BigDecimalMath.pi(workingMc)
+                    val piSquared: Rational = pi.multiply(pi, mc).toRational()
 
-                piCoefficient * other.piCoefficient * piSquared
-            } else {
-                Rational.ZERO
-            }
-        val exactValueRational: Rational = exactValue.toRational()
-        val otherExactValueRational: Rational = other.exactValue.toRational()
+                    piCoefficient * other.piCoefficient * piSquared
+                } else {
+                    Rational.ZERO
+                }
+            val exactValueRational: Rational = exactValue.toRational()
+            val otherExactValueRational: Rational = other.exactValue.toRational()
+            val newApproximateValue: Rational = approximateValue * other.approximateValue +
+                    exactValueRational * other.approximateValue +
+                    approximateValue * otherExactValueRational +
+                    piSquaredTerm
 
-        val newApproximateValue: Rational = approximateValue * other.approximateValue +
-                exactValueRational * other.approximateValue +
-                approximateValue * otherExactValueRational +
-                piSquaredTerm
+            val newPiCoefficient: Rational =
+                (exactValueRational + approximateValue) * other.piCoefficient +
+                        (otherExactValueRational + other.approximateValue) * piCoefficient
 
-        val newPiCoefficient: Rational =
-            (exactValueRational + approximateValue) * other.piCoefficient +
-                    (otherExactValueRational + other.approximateValue) * piCoefficient
-
-        return UnifiedValue(
-            exactValue = newExactValue,
-            approximateValue = newApproximateValue,
-            piCoefficient = newPiCoefficient,
-        )
+            UnifiedValue(
+                exactValue = newExactValue,
+                approximateValue = newApproximateValue,
+                piCoefficient = newPiCoefficient,
+            )
+        }
     }
 
     suspend fun divide(
@@ -170,20 +184,24 @@ class UnifiedValue private constructor(
             return ZERO
         }
 
-        other.toRationalOrNull()?.let { denominator ->
-            return UnifiedValue(
-                approximateValue = (exactValue.toRational() + approximateValue) / denominator,
-                piCoefficient = piCoefficient / denominator,
-            )
+        return withRational {
+            val denominator: Rational? = other.toRationalOrNull()
+
+            if (denominator != null) {
+                UnifiedValue(
+                    approximateValue = (exactValue.toRational() + approximateValue) / denominator,
+                    piCoefficient = piCoefficient / denominator,
+                )
+            } else {
+                val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+
+                UnifiedValue(
+                    approximateValue = toBigDecimal(workingMc)
+                        .divide(other.toBigDecimal(workingMc), mc)
+                        .toRational(),
+                )
+            }
         }
-
-        val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
-
-        return UnifiedValue(
-            approximateValue = toBigDecimal(workingMc)
-                .divide(other.toBigDecimal(workingMc), mc)
-                .toRational(),
-        )
     }
 
     fun negate(): UnifiedValue =
@@ -308,7 +326,9 @@ class UnifiedValue private constructor(
         !piCoefficient.isZero()
 
     private fun rationalTerm(): Rational =
-        exactValue.toRational() + approximateValue
+        withRational {
+            exactValue.toRational() + approximateValue
+        }
 
     private suspend fun piTerm(
         mc: MathContext,

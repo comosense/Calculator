@@ -10,7 +10,7 @@ class IllegalFactorException : IllegalArgumentException()
 class InvalidNumericFormatException : IllegalArgumentException()
 class MissingFactorException : IllegalArgumentException()
 
-class Parser(
+internal class Parser(
     private val expression: List<Symbol>,
     private val isRadians: Boolean,
 ) {

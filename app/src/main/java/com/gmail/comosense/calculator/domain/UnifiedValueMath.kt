@@ -403,19 +403,23 @@ private suspend fun BigInteger.powIntegerExponentOrNull(
             exactValue = result,
         )
     } else {
-        UnifiedValue.fromApproximateValue(
-            approximateValue = result.toInverseRational(),
-        )
+        UnifiedValue.withRational {
+            UnifiedValue.fromApproximateValue(
+                approximateValue = result.toInverseRational(),
+            )
+        }
     }
 }
 
 private suspend fun Rational.powIntegerExponentOrNull(
     exponent: Int,
 ): UnifiedValue? =
-    powOrNull(exponent)?.let { result ->
-        UnifiedValue.fromApproximateValue(
-            approximateValue = result,
-        )
+    UnifiedValue.withRational {
+        powOrNull(exponent)?.let { result ->
+            UnifiedValue.fromApproximateValue(
+                approximateValue = result,
+            )
+        }
     }
 
 private suspend fun BigDecimal.powIntegerExponentOrNull(
@@ -448,11 +452,13 @@ private suspend fun BigDecimal.powIntegerExponentOrNull(
 private fun UnifiedValue.toNormalizedPiMultipleOrNull(
     isRadians: Boolean,
 ): Rational? =
-    if (isRadians) {
-        toPiMultipleOrNull()
-    } else {
-        toRationalOrNull()?.div(RATIONAL_ONE_HUNDRED_EIGHTY)
-    }?.modulo(RATIONAL_TWO)
+    UnifiedValue.withRational {
+        if (isRadians) {
+            toPiMultipleOrNull()
+        } else {
+            toRationalOrNull()?.div(RATIONAL_ONE_HUNDRED_EIGHTY)
+        }?.modulo(RATIONAL_TWO)
+    }
 
 private suspend fun UnifiedValue.toRadians(
     isRadians: Boolean,
@@ -479,17 +485,19 @@ private fun BigDecimal.toSpecialAngleOrNull(
     isRadians: Boolean,
     specialValues: List<Pair<BigDecimal, Rational>>,
 ): UnifiedValue? =
-    specialValues
-        .firstOrNull { (key, _) -> compareTo(key) == 0 }
-        ?.second
-        ?.let { value ->
-            if (isRadians) {
-                UnifiedValue.fromPiCoefficient(
-                    piCoefficient = value,
-                )
-            } else {
-                UnifiedValue.fromApproximateValue(
-                    approximateValue = value * RATIONAL_ONE_HUNDRED_EIGHTY,
-                )
+    UnifiedValue.withRational {
+        specialValues
+            .firstOrNull { (key, _) -> compareTo(key) == 0 }
+            ?.second
+            ?.let { value ->
+                if (isRadians) {
+                    UnifiedValue.fromPiCoefficient(
+                        piCoefficient = value,
+                    )
+                } else {
+                    UnifiedValue.fromApproximateValue(
+                        approximateValue = value * RATIONAL_ONE_HUNDRED_EIGHTY,
+                    )
+                }
             }
-        }
+    }

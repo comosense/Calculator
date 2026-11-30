@@ -121,8 +121,6 @@ private suspend fun parse(
         Result.Err(CalculatorError.InvalidExpression)
     } catch (_: CalculationLimitExceededException) {
         Result.Err(CalculatorError.CalculationLimitExceeded)
-    } catch (_: RationalLimitExceededException) {
-        Result.Err(CalculatorError.CalculationLimitExceeded)
     } catch (_: ArithmeticException) {
         Result.Err(CalculatorError.Arithmetic)
     }
