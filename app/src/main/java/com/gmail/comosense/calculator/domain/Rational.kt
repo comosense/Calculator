@@ -19,6 +19,7 @@ class Rational private constructor(
     companion object {
         private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE
         private const val MAX_DECIMAL_BITS: Long = Constraints.MAX_DECIMAL_BITS
+        private const val MAX_RATIONAL_BITS: Long = Constraints.MAX_RATIONAL_BITS
         private val BIG_INTEGER_NEGATIVE_ONE: BigInteger = BigInteger.ONE.negate()
         private val BIG_INTEGER_ZERO: BigInteger = BigInteger.ZERO
         private val BIG_INTEGER_ONE: BigInteger = BigInteger.ONE
@@ -42,7 +43,7 @@ class Rational private constructor(
             if (signum() == 0) {
                 ZERO
             } else {
-                Rational(
+                rationalWithCheckBitLimit(
                     numerator = this,
                     denominator = BIG_INTEGER_ONE,
                 )
@@ -53,12 +54,12 @@ class Rational private constructor(
             require(signum != 0)
 
             return if (signum > 0) {
-                Rational(
+                rationalWithCheckBitLimit(
                     numerator = BIG_INTEGER_ONE,
                     denominator = this,
                 )
             } else {
-                Rational(
+                rationalWithCheckBitLimit(
                     numerator = BIG_INTEGER_NEGATIVE_ONE,
                     denominator = negate(),
                 )
@@ -113,7 +114,7 @@ class Rational private constructor(
             }
 
             if (denominator == BIG_INTEGER_ONE) {
-                return Rational(
+                return rationalWithCheckBitLimit(
                     numerator = numerator,
                     denominator = denominator,
                 )
@@ -129,9 +130,25 @@ class Rational private constructor(
                 d = d.negate()
             }
 
-            return Rational(
+            return rationalWithCheckBitLimit(
                 numerator = n,
                 denominator = d,
+            )
+        }
+
+        private fun rationalWithCheckBitLimit(
+            numerator: BigInteger,
+            denominator: BigInteger,
+        ): Rational {
+            if (maxOf(numerator.bitLength(), denominator.bitLength()).toLong()
+                > MAX_RATIONAL_BITS
+            ) {
+                throw RationalLimitExceededException()
+            }
+
+            return Rational(
+                numerator = numerator,
+                denominator = denominator,
             )
         }
     }
