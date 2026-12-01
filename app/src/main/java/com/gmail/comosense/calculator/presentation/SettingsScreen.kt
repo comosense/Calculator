@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -21,12 +23,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.LocalTextStyle
 import androidx.wear.compose.material3.Picker
 import androidx.wear.compose.material3.PickerState
 import androidx.wear.compose.material3.ScreenScaffold
@@ -120,6 +125,11 @@ internal fun SettingsScreen(
             val pickerHeight: Dp =
                 (displayHeight - (labelHeight + subLabelHeight + buttonHeight))
                     .coerceAtLeast(0.dp)
+            val baseStyle: TextStyle = LocalTextStyle.current.copy(
+                fontSize = TextUnit.Unspecified,
+                textAlign = TextAlign.Center,
+                lineHeight = TextUnit.Unspecified,
+            )
 
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -128,32 +138,43 @@ internal fun SettingsScreen(
             ) {
                 Box(
                     modifier = Modifier.size(
-                        width = displayWidth,
+                        width = inscribedLength,
                         height = labelHeight,
                     ),
                     contentAlignment = Alignment.BottomCenter,
                 ) {
-                    Text(
+                    BasicText(
                         text = stringResource(R.string.settings_screen_label_precision),
-                        color = AppTheme.settingsScreenColors.label,
-                        fontSize = AppTheme.settingsScreenDimensions.labelFontSize,
-                        textAlign = TextAlign.Center,
+                        style = baseStyle.copy(
+                            color = AppTheme.settingsScreenColors.label,
+                        ),
+                        softWrap = false,
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = AppTheme.settingsScreenDimensions.labelMinFontSize,
+                            maxFontSize = AppTheme.settingsScreenDimensions.labelMaxFontSize,
+                        ),
                     )
                 }
 
                 Box(
                     modifier = Modifier.size(
-                        width = displayWidth,
+                        width = inscribedLength,
                         height = subLabelHeight,
                     ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
+                    BasicText(
                         text = stringResource(R.string.settings_screen_sub_label_precision),
-                        color = AppTheme.settingsScreenColors.subLabel,
-                        fontSize = AppTheme.settingsScreenDimensions.subLabelFontSize,
-                        textAlign = TextAlign.Center,
-                        lineHeight = AppTheme.settingsScreenDimensions.subLabelFontSize,
+                        style = baseStyle.copy(
+                            color = AppTheme.settingsScreenColors.subLabel,
+                            textAlign = TextAlign.Center,
+                        ),
+                        maxLines = 2,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = AppTheme.settingsScreenDimensions.subLabelMinFontSize,
+                            maxFontSize = AppTheme.settingsScreenDimensions.subLabelMaxFontSize,
+                        ),
                     )
                 }
 

@@ -6,8 +6,10 @@ import androidx.compose.ui.unit.TextUnit
 
 @Immutable
 data class SettingsScreenDimensions(
-    val labelFontSize: TextUnit,
-    val subLabelFontSize: TextUnit,
+    val labelMinFontSize: TextUnit,
+    val labelMaxFontSize: TextUnit,
+    val subLabelMinFontSize: TextUnit,
+    val subLabelMaxFontSize: TextUnit,
     val pickerFontSize: TextUnit,
 )
 

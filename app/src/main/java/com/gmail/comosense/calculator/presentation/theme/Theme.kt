@@ -107,8 +107,10 @@ fun AppTheme(
             keySwitcher = MaterialTheme.colorScheme.tertiary,
         )
         val settingsScreenDimensions = SettingsScreenDimensions(
-            labelFontSize = 18.sp,
-            subLabelFontSize = 12.sp,
+            labelMinFontSize = 8.sp,
+            labelMaxFontSize = 18.sp,
+            subLabelMinFontSize = 6.sp,
+            subLabelMaxFontSize = 12.sp,
             pickerFontSize = 32.sp,
         )
         val historyScreenDimensions = HistoryScreenDimensions(
