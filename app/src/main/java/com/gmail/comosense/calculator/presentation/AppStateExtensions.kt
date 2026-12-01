@@ -14,10 +14,54 @@ sealed interface AppStateUpdateResult {
 private const val MAX_EXPRESSION_SIZE: Int = Constraints.MAX_EXPRESSION_SIZE
 private const val MAX_NESTING_DEPTH: Int = Constraints.MAX_NESTING_DEPTH
 
+private class NestingDepthTracker(
+    initialSymbols: Iterable<Symbol>,
+) {
+    private val groupUnaryCounts: MutableList<Int> = mutableListOf(0)
+
+    val depth: Int
+        get() = openGroupCount + groupUnaryCounts.sum()
+    val openGroupCount: Int
+        get() = groupUnaryCounts.size - 1
+
+    init {
+        for (symbol in initialSymbols) {
+            advance(symbol)
+        }
+    }
+
+    fun advance(
+        symbol: Symbol,
+    ) {
+        when (symbol) {
+            is Symbol.GroupStart ->
+                groupUnaryCounts.add(0)
+
+            is Symbol.GroupEnd ->
+                if (groupUnaryCounts.size > 1) {
+                    groupUnaryCounts.removeAt(groupUnaryCounts.lastIndex)
+                }
+
+            is Symbol.PrefixFunction,
+            is Symbol.Operator.Power ->
+                groupUnaryCounts[groupUnaryCounts.lastIndex]++
+
+            is Symbol.Operator.Add,
+            is Symbol.Operator.Subtract,
+            is Symbol.Operator.Multiply,
+            is Symbol.Operator.Divide,
+                ->
+                groupUnaryCounts[groupUnaryCounts.lastIndex] = 0
+
+            else -> Unit
+        }
+    }
+}
+
 val AppState.baseExpression: List<Symbol>
     get() = input.ifEmpty { result }
 val AppState.completionExpression: List<Symbol>
-    get() = List(input.nestingDepth().coerceAtLeast(0)) {
+    get() = List(input.unclosedGroupCount().coerceAtLeast(0)) {
         Symbol.GroupEnd.ClosingParenthesis
     }
 val AppState.expression: List<Symbol>
@@ -147,8 +191,7 @@ fun AppState.canAppend(
     symbols: List<Symbol>,
 ): Boolean {
     val tempInput: MutableList<Symbol> = input.toMutableList()
-
-    var nestingDepth: Int = input.nestingDepth()
+    val nestingDepthTracker = NestingDepthTracker(input)
 
     for (symbol in symbols) {
         if (when (symbol) {
@@ -158,13 +201,18 @@ fun AppState.canAppend(
                                 .takeLastWhile { joiningSymbol -> joiningSymbol is Symbol.Numeric }
                                 .none { joiningSymbol -> joiningSymbol is Symbol.Numeric.Point }
 
+                is Symbol.PrefixFunction,
                 is Symbol.GroupStart ->
                     symbol.isAppendableAfter(tempInput.lastOrNull()) &&
-                            nestingDepth < MAX_NESTING_DEPTH
+                            nestingDepthTracker.depth < MAX_NESTING_DEPTH
 
                 is Symbol.GroupEnd ->
                     symbol.isAppendableAfter(tempInput.lastOrNull()) &&
-                            nestingDepth > 0
+                            nestingDepthTracker.openGroupCount > 0
+
+                is Symbol.Operator.Power ->
+                    symbol.isAppendableAfter(tempInput.lastOrNull() ?: result.lastOrNull()) &&
+                            nestingDepthTracker.depth < MAX_NESTING_DEPTH
 
                 is Symbol.Operator,
                 is Symbol.PostfixOperator ->
@@ -175,12 +223,7 @@ fun AppState.canAppend(
             }
         ) {
             tempInput.add(symbol)
-
-            when (symbol) {
-                is Symbol.GroupStart -> nestingDepth++
-                is Symbol.GroupEnd -> nestingDepth--
-                else -> Unit
-            }
+            nestingDepthTracker.advance(symbol)
         } else {
             return false
         }
@@ -245,7 +288,7 @@ private fun Symbol.isAppendableAfter(
                     previous is Symbol.PostfixOperator
     }
 
-private fun Iterable<Symbol>.nestingDepth(): Int =
+private fun Iterable<Symbol>.unclosedGroupCount(): Int =
     sumOf { symbol ->
         when (symbol) {
             is Symbol.GroupStart -> 1
