@@ -9,7 +9,7 @@ internal object HistoryConstraints {
     const val MAX_RESULT_SIZE: Int = Constraints.MAX_RESULT_SIZE
 }
 
-data class History(
+data class HistoryEntry(
     val id: String,
     val expression: List<Symbol>,
     val result: List<Symbol>,

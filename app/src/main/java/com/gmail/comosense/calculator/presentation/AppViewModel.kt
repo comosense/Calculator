@@ -33,16 +33,16 @@ import kotlinx.coroutines.withContext
 
 enum class AppViewModelError {
     HistoryNotFound,
-    InvalidSymbol,
-    ExpressionInsertionNotAllowed,
+    HistoryInsertionNotAllowed,
     ExpressionTooLarge,
+    InvalidInput,
 }
 
 sealed interface AppAction {
     data class SetPrecision(val value: Int) : AppAction
-    data class SelectHistory(val id: String) : AppAction
-    data class DeleteHistory(val id: String) : AppAction
-    data object DeleteAllHistory : AppAction
+    data class SelectHistoryEntry(val id: String) : AppAction
+    data class DeleteHistoryEntry(val id: String) : AppAction
+    data object ClearHistory : AppAction
     data object Calculate : AppAction
     data object CancelCalculation : AppAction
     data class Input(val symbol: Symbol) : AppAction
@@ -83,7 +83,7 @@ class AppViewModel(
     )
 
     private val _appState: MutableStateFlow<AppState> = MutableStateFlow(AppState())
-    private val _appEvent: Channel<AppEvent> = Channel(
+    private val _appEvents: Channel<AppEvent> = Channel(
         capacity = Channel.BUFFERED,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
@@ -105,10 +105,10 @@ class AppViewModel(
         }
 
         viewModelScope.launch {
-            historyRepository.histories.collect { histories ->
+            historyRepository.historyEntries.collect { entries ->
                 _appState.update { state ->
                     state.copy(
-                        histories = histories,
+                        historyEntries = entries,
                     )
                 }
             }
@@ -116,31 +116,31 @@ class AppViewModel(
     }
 
     val appState: StateFlow<AppState> = _appState.asStateFlow()
-    val appEvent: Flow<AppEvent> = _appEvent.receiveAsFlow()
+    val appEvents: Flow<AppEvent> = _appEvents.receiveAsFlow()
 
     override fun onCleared() {
         super.onCleared()
-        _appEvent.close()
+        _appEvents.close()
     }
 
     fun onAppAction(
-        appAction: AppAction,
+        action: AppAction,
     ) {
         if (_appState.value.isCalculating &&
-            !appAction.isAllowedWhileCalculating()
+            !action.isAllowedWhileCalculating()
         ) {
             return
         }
 
-        when (appAction) {
-            is AppAction.SetPrecision -> updatePrecision(appAction.value)
-            is AppAction.SelectHistory -> selectHistory(appAction.id)
-            is AppAction.DeleteHistory -> deleteHistory(appAction.id)
-            is AppAction.DeleteAllHistory -> deleteAllHistory()
+        when (action) {
+            is AppAction.SetPrecision -> updatePrecision(action.value)
+            is AppAction.SelectHistoryEntry -> selectHistoryEntry(action.id)
+            is AppAction.DeleteHistoryEntry -> deleteHistoryEntry(action.id)
+            is AppAction.ClearHistory -> clearHistory()
             is AppAction.Calculate -> calculate()
             is AppAction.CancelCalculation -> cancelCalculation()
-            is AppAction.Input -> input(appAction.symbol)
-            is AppAction.InputMultiple -> inputMultiple(appAction.symbols)
+            is AppAction.Input -> input(action.symbol)
+            is AppAction.InputMultiple -> inputMultiple(action.symbols)
             is AppAction.Clear -> clear()
             is AppAction.Backspace -> backspace()
             is AppAction.ToggleAngleMode -> toggleAngleMode()
@@ -160,7 +160,7 @@ class AppViewModel(
             settingsRepository.updatePrecision(value)
         }
 
-    private fun selectHistory(
+    private fun selectHistoryEntry(
         id: String,
     ) =
         updateAppState { state ->
@@ -170,22 +170,22 @@ class AppViewModel(
             )
         }
 
-    private fun deleteHistory(
+    private fun deleteHistoryEntry(
         id: String,
     ) =
         launchHistoryRepositoryAction {
-            historyRepository.deleteHistory(id)
+            historyRepository.deleteHistoryEntry(id)
         }
 
-    private fun deleteAllHistory() =
+    private fun clearHistory() =
         launchHistoryRepositoryAction {
-            historyRepository.deleteAllHistory()
+            historyRepository.clearHistory()
         }
 
     private fun calculate() {
         val currentState: AppState = _appState.value
 
-        if (!currentState.hasInput() || currentState.isCalculating) {
+        if (!currentState.hasInput || currentState.isCalculating) {
             return
         }
 
@@ -223,7 +223,7 @@ class AppViewModel(
                         calculatedResult.value
 
                     is Result.Err -> {
-                        _appEvent.trySend(AppEvent.Error.CalculatorError(calculatedResult.error))
+                        _appEvents.trySend(AppEvent.Error.Calculator(calculatedResult.error))
                         return@launch
                     }
                 }
@@ -238,7 +238,7 @@ class AppViewModel(
                 launchHistoryRepositoryAction(
                     successEvent = AppEvent.HistoryAdded,
                 ) {
-                    historyRepository.addHistory(
+                    historyRepository.addHistoryEntry(
                         expression = expression,
                         result = result,
                     )
@@ -321,7 +321,7 @@ class AppViewModel(
                 )
             ) {
                 nextTransition.event?.let { event ->
-                    _appEvent.trySend(event)
+                    _appEvents.trySend(event)
                 }
 
                 return
@@ -339,36 +339,28 @@ class AppViewModel(
                     state = appStateUpdateResult.state,
                 )
 
-            is AppStateUpdateResult.ExpressionTooLarge ->
-                AppStateTransition(
-                    state = state,
-                    event = AppEvent.Error.AppViewModelError(
-                        AppViewModelError.ExpressionTooLarge,
-                    ),
-                )
-
-            is AppStateUpdateResult.InvalidSymbol ->
-                AppStateTransition(
-                    state = state,
-                    event = AppEvent.Error.AppViewModelError(
-                        AppViewModelError.InvalidSymbol,
-                    ),
-                )
-
-            is AppStateUpdateResult.ExpressionInsertionNotAllowed ->
-                AppStateTransition(
-                    state = state,
-                    event = AppEvent.Error.AppViewModelError(
-                        AppViewModelError.ExpressionInsertionNotAllowed,
-                    ),
-                )
-
             is AppStateUpdateResult.HistoryNotFound ->
                 AppStateTransition(
                     state = state,
-                    event = AppEvent.Error.AppViewModelError(
-                        AppViewModelError.HistoryNotFound,
-                    ),
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryNotFound),
+                )
+
+            is AppStateUpdateResult.HistoryInsertionNotAllowed ->
+                AppStateTransition(
+                    state = state,
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryInsertionNotAllowed),
+                )
+
+            is AppStateUpdateResult.ExpressionTooLarge ->
+                AppStateTransition(
+                    state = state,
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.ExpressionTooLarge),
+                )
+
+            is AppStateUpdateResult.InvalidInput ->
+                AppStateTransition(
+                    state = state,
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.InvalidInput),
                 )
         }
 
@@ -381,7 +373,7 @@ class AppViewModel(
             toAppEvent = { result ->
                 when (result) {
                     is Result.Ok -> successEvent
-                    is Result.Err -> AppEvent.Error.SettingsRepositoryError(result.error)
+                    is Result.Err -> AppEvent.Error.SettingsRepository(result.error)
                 }
             },
         )
@@ -395,7 +387,7 @@ class AppViewModel(
             toAppEvent = { result ->
                 when (result) {
                     is Result.Ok -> successEvent
-                    is Result.Err -> AppEvent.Error.HistoryRepositoryError(result.error)
+                    is Result.Err -> AppEvent.Error.HistoryRepository(result.error)
                 }
             },
         )
@@ -406,7 +398,7 @@ class AppViewModel(
     ) =
         viewModelScope.launch {
             toAppEvent(action())?.let { event ->
-                _appEvent.trySend(event)
+                _appEvents.trySend(event)
             }
         }
 }

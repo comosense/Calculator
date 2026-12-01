@@ -81,9 +81,9 @@ internal enum class UiAction {
 }
 
 internal sealed interface CalculatorAction {
-    data class App(val appAction: AppAction) : CalculatorAction
-    data class Show(val screen: AppScreen) : CalculatorAction
-    data class Ui(val uiAction: UiAction) : CalculatorAction
+    data class App(val action: AppAction) : CalculatorAction
+    data class Navigate(val screen: AppScreen) : CalculatorAction
+    data class Ui(val action: UiAction) : CalculatorAction
 }
 
 internal sealed interface CalculatorEvent {
@@ -106,9 +106,9 @@ private data class KeyAppearance(
 @Composable
 internal fun CalculatorScreen(
     appState: AppState,
-    calculatorEvent: Flow<CalculatorEvent>,
+    calculatorEvents: Flow<CalculatorEvent>,
     onAppAction: (AppAction) -> Unit,
-    onShow: (AppScreen) -> Unit,
+    onNavigate: (AppScreen) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
     ScreenScaffold {
@@ -119,13 +119,13 @@ internal fun CalculatorScreen(
             onCalculatorAction = { calculatorAction ->
                 when (calculatorAction) {
                     is CalculatorAction.App ->
-                        onAppAction(calculatorAction.appAction)
+                        onAppAction(calculatorAction.action)
 
-                    is CalculatorAction.Show ->
-                        onShow(calculatorAction.screen)
+                    is CalculatorAction.Navigate ->
+                        onNavigate(calculatorAction.screen)
 
                     is CalculatorAction.Ui ->
-                        keyState = when (calculatorAction.uiAction) {
+                        keyState = when (calculatorAction.action) {
                             UiAction.ToggleKeyGrid ->
                                 keyState.copy(
                                     showFunctionKeyGrid = !keyState.showFunctionKeyGrid,
@@ -140,7 +140,7 @@ internal fun CalculatorScreen(
             },
             keyState = keyState,
             appState = appState,
-            calculatorEvent = calculatorEvent,
+            calculatorEvents = calculatorEvents,
             symbolFormatter = symbolFormatter,
         )
     }
@@ -152,7 +152,7 @@ private fun MainPanel(
     onCalculatorAction: (CalculatorAction) -> Unit,
     keyState: KeyState,
     appState: AppState,
-    calculatorEvent: Flow<CalculatorEvent>,
+    calculatorEvents: Flow<CalculatorEvent>,
     symbolFormatter: SymbolFormatter,
 ) {
     BoxWithConstraints(
@@ -180,7 +180,7 @@ private fun MainPanel(
                 ),
                 onCalculatorAction = onCalculatorAction,
                 appState = appState,
-                calculatorEvent = calculatorEvent,
+                calculatorEvents = calculatorEvents,
                 symbolFormatter = symbolFormatter,
             )
 
@@ -240,7 +240,7 @@ private fun ExpressionBox(
     modifier: Modifier,
     onCalculatorAction: (CalculatorAction) -> Unit,
     appState: AppState,
-    calculatorEvent: Flow<CalculatorEvent>,
+    calculatorEvents: Flow<CalculatorEvent>,
     symbolFormatter: SymbolFormatter,
 ) {
     val scrollState: ScrollState = rememberScrollState()
@@ -269,8 +269,8 @@ private fun ExpressionBox(
         }
     }
 
-    LaunchedEffect(calculatorEvent) {
-        calculatorEvent
+    LaunchedEffect(calculatorEvents) {
+        calculatorEvents
             .filterIsInstance<CalculatorEvent.HistoryAdded>()
             .collectLatest {
                 blinkProgress.snapTo(0f)
@@ -298,10 +298,10 @@ private fun ExpressionBox(
             .combinedClickable(
                 enabled = !appState.isCalculating,
                 onClick = {
-                    onCalculatorAction(CalculatorAction.Show(AppScreen.History))
+                    onCalculatorAction(CalculatorAction.Navigate(AppScreen.History))
                 },
                 onLongClick = {
-                    onCalculatorAction(CalculatorAction.Show(AppScreen.Settings))
+                    onCalculatorAction(CalculatorAction.Navigate(AppScreen.Settings))
                 },
             )
             .drawBehind {
@@ -355,11 +355,11 @@ private fun ExpressionBox(
             expression,
             shouldScroll,
             scrollState.maxValue,
-            appState.hasInput(),
+            appState.hasInput,
         ) {
             if (shouldScroll) {
                 scrollState.scrollTo(
-                    if (appState.hasInput()) {
+                    if (appState.hasInput) {
                         scrollState.maxValue
                     } else {
                         0
@@ -492,7 +492,7 @@ private fun KeyButton(
 
     Button(
         onClick = { onCalculatorAction(key.calculatorAction) },
-        onLongClick = key.altKeyOrNull?.let { altKey ->
+        onLongClick = key.alternateKeyOrNull?.let { altKey ->
             { onCalculatorAction(altKey.calculatorAction) }
         },
         modifier = modifier,
@@ -506,8 +506,8 @@ private fun KeyButton(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            when (val display: Display = key.toDisplay(symbolFormatter)) {
-                is Display.Text ->
+            when (val display: KeyDisplay = key.toKeyDisplay(symbolFormatter)) {
+                is KeyDisplay.Text ->
                     BasicText(
                         text = display.text,
                         style = LocalTextStyle.current.copy(
@@ -524,7 +524,7 @@ private fun KeyButton(
                         ),
                     )
 
-                is Display.Icon ->
+                is KeyDisplay.Icon ->
                     Icon(
                         painter = painterResource(display.iconResId),
                         contentDescription = stringResource(display.contentDescriptionResId),
@@ -540,7 +540,7 @@ private fun mainKeyGrid(
     appState: AppState,
 ): List<List<Key?>> {
     val deleteKey: Key =
-        if (appState.hasInput()) {
+        if (appState.hasInput) {
             Key.Backspace
         } else {
             Key.Clear
@@ -558,7 +558,7 @@ private fun mainKeyGrid(
             Key.Negative
         }
     val parenthesisKey: Key =
-        if (appState.canAppend(Symbol.FactorEnd.ClosingParenthesis)) {
+        if (appState.canAppend(Symbol.GroupEnd.ClosingParenthesis)) {
             Key.ClosingParenthesis
         } else {
             Key.OpeningParenthesis
@@ -633,7 +633,7 @@ private fun functionKeyGrid(
                 Key.Factorial,
             ),
             listOf(
-                Key.Pow10,
+                Key.PowerOfTen,
                 Key.Exp,
                 Key.Euler,
             ),
@@ -656,7 +656,7 @@ private fun functionKeyGrid(
 @Composable
 private fun Key.toAppearance(): KeyAppearance =
     when (style) {
-        Style.Digit ->
+        KeyStyle.Digit ->
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.digitKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.digitKeyContent,
@@ -665,7 +665,7 @@ private fun Key.toAppearance(): KeyAppearance =
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
 
-        Style.Operator ->
+        KeyStyle.Operator ->
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.operatorKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.operatorKeyContent,
@@ -674,7 +674,7 @@ private fun Key.toAppearance(): KeyAppearance =
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
 
-        Style.Command ->
+        KeyStyle.Command ->
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.commandKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.commandKeyContent,
@@ -683,7 +683,7 @@ private fun Key.toAppearance(): KeyAppearance =
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
 
-        Style.Mode ->
+        KeyStyle.Mode ->
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.modeKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.modeKeyContent,

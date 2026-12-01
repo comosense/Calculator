@@ -54,7 +54,7 @@ internal object BigDecimalMath {
 
     private enum class LnConstant {
         SQRT_TWO,
-        INVERSE_SQRT_TWO,
+        RECIPROCAL_SQRT_TWO,
         LN_TWO,
         LN_TEN,
     }
@@ -84,9 +84,9 @@ internal object BigDecimalMath {
             constant: E,
             mc: MathContext,
         ): BigDecimal =
-            map(mc).getValue(constant).round(mc)
+            constantsMap(mc).getValue(constant).round(mc)
 
-        private suspend fun map(
+        private suspend fun constantsMap(
             mc: MathContext,
         ): Map<E, BigDecimal> {
             cache?.takeIf { cached ->
@@ -151,7 +151,7 @@ internal object BigDecimalMath {
                 value = TWO,
                 mc = mc,
             )
-            val inverseSqrtTwo: BigDecimal = sqrtTwo.divide(TWO)
+            val reciprocalSqrtTwo: BigDecimal = sqrtTwo.divide(TWO)
             val lnTwo: BigDecimal = lnTaylor(
                 value = TWO,
                 mc = mc,
@@ -160,14 +160,14 @@ internal object BigDecimalMath {
                 value = TEN,
                 mc = mc,
                 sqrtTwo = sqrtTwo,
-                inverseSqrtTwo = inverseSqrtTwo,
+                reciprocalSqrtTwo = reciprocalSqrtTwo,
                 lnTwo = lnTwo,
             )
 
             return filledMap { constant ->
                 when (constant) {
                     LnConstant.SQRT_TWO -> sqrtTwo
-                    LnConstant.INVERSE_SQRT_TWO -> inverseSqrtTwo
+                    LnConstant.RECIPROCAL_SQRT_TWO -> reciprocalSqrtTwo
                     LnConstant.LN_TWO -> lnTwo
                     LnConstant.LN_TEN -> lnTen
                 }
@@ -202,7 +202,7 @@ internal object BigDecimalMath {
 
         val coroutineContext: CoroutineContext = currentCoroutineContext()
 
-        var result: BigInteger = BigInteger.ONE
+        var result: BigInteger = BIG_INTEGER_ONE
         var i = 1
 
         while (i <= value) {
@@ -238,12 +238,12 @@ internal object BigDecimalMath {
         ).round(mc)
     }
 
-    suspend fun powNaturalExponent(
+    suspend fun pow(
         base: BigDecimal,
         exponent: Int,
         mc: MathContext,
     ): BigDecimal =
-        powNaturalExponent(
+        pow(
             base = base,
             exponent = exponent,
             zero = ZERO,
@@ -257,11 +257,11 @@ internal object BigDecimalMath {
             },
         ).round(mc)
 
-    suspend fun powNaturalExponent(
+    suspend fun pow(
         base: BigInteger,
         exponent: Int,
     ): BigInteger =
-        powNaturalExponent(
+        pow(
             base = base,
             exponent = exponent,
             zero = BIG_INTEGER_ZERO,
@@ -270,7 +270,7 @@ internal object BigDecimalMath {
             multiply = BigInteger::multiply,
         )
 
-    private suspend fun <T> powNaturalExponent(
+    private suspend fun <T> pow(
         base: T,
         exponent: Int,
         zero: T,
@@ -311,7 +311,7 @@ internal object BigDecimalMath {
         return result
     }
 
-    suspend fun powDecimalExponent(
+    suspend fun pow(
         base: BigDecimal,
         exponent: BigDecimal,
         mc: MathContext,
@@ -561,8 +561,8 @@ internal object BigDecimalMath {
             constant = LnConstant.SQRT_TWO,
             mc = mc,
         )
-        val inverseSqrtTwo: BigDecimal = lnCache.get(
-            constant = LnConstant.INVERSE_SQRT_TWO,
+        val reciprocalSqrtTwo: BigDecimal = lnCache.get(
+            constant = LnConstant.RECIPROCAL_SQRT_TWO,
             mc = mc,
         )
         val lnTwo: BigDecimal = lnCache.get(
@@ -572,12 +572,12 @@ internal object BigDecimalMath {
         val orderOfMagnitude: Long =
             value.precision().toLong() - value.scale().toLong() - 1L
 
-        if (orderOfMagnitude == 0L || value in inverseSqrtTwo..sqrtTwo) {
+        if (orderOfMagnitude == 0L || value in reciprocalSqrtTwo..sqrtTwo) {
             return calculateLnReduced(
                 value = value,
                 mc = mc,
                 sqrtTwo = sqrtTwo,
-                inverseSqrtTwo = inverseSqrtTwo,
+                reciprocalSqrtTwo = reciprocalSqrtTwo,
                 lnTwo = lnTwo,
             )
         }
@@ -593,7 +593,7 @@ internal object BigDecimalMath {
             value = mantissa,
             mc = mc,
             sqrtTwo = sqrtTwo,
-            inverseSqrtTwo = inverseSqrtTwo,
+            reciprocalSqrtTwo = reciprocalSqrtTwo,
             lnTwo = lnTwo,
         ).add(
             orderOfMagnitude.toBigDecimal()
@@ -606,7 +606,7 @@ internal object BigDecimalMath {
         value: BigDecimal,
         mc: MathContext,
         sqrtTwo: BigDecimal,
-        inverseSqrtTwo: BigDecimal,
+        reciprocalSqrtTwo: BigDecimal,
         lnTwo: BigDecimal,
     ): BigDecimal {
         val coroutineContext: CoroutineContext = currentCoroutineContext()
@@ -621,7 +621,7 @@ internal object BigDecimalMath {
             exponent++
         }
 
-        while (x < inverseSqrtTwo) {
+        while (x < reciprocalSqrtTwo) {
             coroutineContext.ensureActive()
 
             x = x.multiply(TWO)

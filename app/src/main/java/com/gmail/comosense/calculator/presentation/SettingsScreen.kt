@@ -188,8 +188,8 @@ internal fun SettingsScreen(
                     ),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_undo),
-                        contentDescription = stringResource(R.string.content_description_undo),
+                        painter = painterResource(R.drawable.ic_back),
+                        contentDescription = stringResource(R.string.content_description_back),
                         tint = AppTheme.settingsScreenColors.backButtonContent,
                     )
                 }

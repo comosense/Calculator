@@ -9,13 +9,12 @@ internal enum class SymbolizerError {
 }
 
 internal fun BigDecimal.toSymbols(
-    maxLength: Long,
+    maxLength: Int,
 ): Result<List<Symbol>, SymbolizerError> {
-    require(maxLength >= 0L)
+    require(maxLength >= 0)
 
-    val plainString: String =
-        toDisplayStringOrNull(maxLength)
-            ?: return Result.Err(SymbolizerError.TooLarge)
+    val plainString: String = toPlainStringOrNull(maxLength)
+        ?: return Result.Err(SymbolizerError.TooLarge)
 
     val symbols: List<Symbol> = plainString.map { c ->
         when (c) {
@@ -29,11 +28,11 @@ internal fun BigDecimal.toSymbols(
     return Result.Ok(symbols)
 }
 
-private fun BigDecimal.toDisplayStringOrNull(
-    maxLength: Long,
+private fun BigDecimal.toPlainStringOrNull(
+    maxLength: Int,
 ): String? {
     if (signum() == 0) {
-        return if (maxLength >= 1L) {
+        return if (maxLength >= 1) {
             "0"
         } else {
             null
@@ -55,7 +54,7 @@ private fun BigDecimal.toDisplayStringOrNull(
         else -> scale + 2
     }
 
-    return if (length <= maxLength) {
+    return if (length <= maxLength.toLong()) {
         stripped.toPlainString()
     } else {
         null

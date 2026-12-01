@@ -41,14 +41,14 @@ import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import com.gmail.comosense.calculator.R
-import com.gmail.comosense.calculator.data.History
+import com.gmail.comosense.calculator.data.HistoryEntry
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
 
 private sealed interface HistoryAction {
     data object Back : HistoryAction
     data object ToggleDeleteMode : HistoryAction
     data class Select(val id: String) : HistoryAction
-    data object DeleteAll : HistoryAction
+    data object ClearHistory : HistoryAction
 }
 
 private data class HistoryItemAppearance(
@@ -63,7 +63,7 @@ private data class HistoryItemAppearance(
 
 @Composable
 internal fun HistoryScreen(
-    histories: List<History>,
+    historyEntries: List<HistoryEntry>,
     onAppAction: (AppAction) -> Unit,
     onBack: () -> Unit,
     onDeleteModeChanged: (Boolean) -> Unit,
@@ -71,15 +71,15 @@ internal fun HistoryScreen(
 ) {
     var deleteMode: Boolean by remember { mutableStateOf(false) }
 
-    LaunchedEffect(histories, deleteMode) {
-        if (deleteMode && histories.isEmpty()) {
+    LaunchedEffect(historyEntries, deleteMode) {
+        if (deleteMode && historyEntries.isEmpty()) {
             deleteMode = false
         }
         onDeleteModeChanged(deleteMode)
     }
 
-    val onHistoryAction: (HistoryAction) -> Unit = { historyAction ->
-        when (historyAction) {
+    val onHistoryAction: (HistoryAction) -> Unit = { action ->
+        when (action) {
             is HistoryAction.Back -> {
                 if (deleteMode) {
                     deleteMode = false
@@ -93,15 +93,15 @@ internal fun HistoryScreen(
 
             is HistoryAction.Select ->
                 if (deleteMode) {
-                    onAppAction(AppAction.DeleteHistory(historyAction.id))
+                    onAppAction(AppAction.DeleteHistoryEntry(action.id))
                 } else {
-                    onAppAction(AppAction.SelectHistory(historyAction.id))
+                    onAppAction(AppAction.SelectHistoryEntry(action.id))
                     onBack()
                 }
 
-            is HistoryAction.DeleteAll -> {
+            is HistoryAction.ClearHistory -> {
                 deleteMode = false
-                onAppAction(AppAction.DeleteAllHistory)
+                onAppAction(AppAction.ClearHistory)
             }
         }
     }
@@ -110,7 +110,7 @@ internal fun HistoryScreen(
         onHistoryAction(HistoryAction.Back)
     }
 
-    if (histories.isEmpty()) {
+    if (historyEntries.isEmpty()) {
         EmptyHistoryScreen(
             onHistoryAction = onHistoryAction,
         )
@@ -118,7 +118,7 @@ internal fun HistoryScreen(
         PopulatedHistoryScreen(
             deleteMode = deleteMode,
             onHistoryAction = onHistoryAction,
-            histories = histories,
+            historyEntries = historyEntries,
             symbolFormatter = symbolFormatter,
         )
     }
@@ -161,7 +161,7 @@ private fun EmptyHistoryScreen(
 private fun PopulatedHistoryScreen(
     deleteMode: Boolean,
     onHistoryAction: (HistoryAction) -> Unit,
-    histories: List<History>,
+    historyEntries: List<HistoryEntry>,
     symbolFormatter: SymbolFormatter,
 ) {
     val listState: TransformingLazyColumnState = rememberTransformingLazyColumnState()
@@ -178,9 +178,7 @@ private fun PopulatedHistoryScreen(
 
             if (deleteMode) {
                 EdgeButton(
-                    onClick = {
-                        onHistoryAction(HistoryAction.DeleteAll)
-                    },
+                    onClick = { onHistoryAction(HistoryAction.ClearHistory) },
                     modifier = edgeButtonModifier,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AppTheme.historyScreenColors.deleteAllButtonContainer,
@@ -223,7 +221,7 @@ private fun PopulatedHistoryScreen(
                 )
             },
             onHistoryAction = onHistoryAction,
-            histories = histories,
+            historyEntries = historyEntries,
             symbolFormatter = symbolFormatter,
         )
     }
@@ -243,8 +241,8 @@ private fun BackEdgeButton(
         ),
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_undo),
-            contentDescription = stringResource(R.string.content_description_undo),
+            painter = painterResource(R.drawable.ic_back),
+            contentDescription = stringResource(R.string.content_description_back),
             tint = AppTheme.historyScreenColors.backButtonContent,
         )
     }
@@ -257,7 +255,7 @@ private fun HistoryList(
     contentPadding: PaddingValues,
     historyItemAppearance: HistoryItemAppearance,
     onHistoryAction: (HistoryAction) -> Unit,
-    histories: List<History>,
+    historyEntries: List<HistoryEntry>,
     symbolFormatter: SymbolFormatter,
 ) {
     TransformingLazyColumn(
@@ -268,11 +266,9 @@ private fun HistoryList(
         contentPadding = contentPadding,
     ) {
         items(
-            count = histories.size,
-            key = { index -> histories[index].id },
+            count = historyEntries.size,
+            key = { index -> historyEntries[index].id },
         ) { index ->
-            val history: History = histories[index]
-
             HistoryItem(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -281,7 +277,7 @@ private fun HistoryList(
                         ButtonDefaults.minimumVerticalListContentPadding,
                     ),
                 transformation = SurfaceTransformation(transformationSpec),
-                history = history,
+                historyEntry = historyEntries[index],
                 historyItemAppearance = historyItemAppearance,
                 onHistoryAction = onHistoryAction,
                 symbolFormatter = symbolFormatter,
@@ -294,7 +290,7 @@ private fun HistoryList(
 private fun HistoryItem(
     modifier: Modifier,
     transformation: SurfaceTransformation,
-    history: History,
+    historyEntry: HistoryEntry,
     historyItemAppearance: HistoryItemAppearance,
     onHistoryAction: (HistoryAction) -> Unit,
     symbolFormatter: SymbolFormatter,
@@ -304,7 +300,7 @@ private fun HistoryItem(
 
     Button(
         onClick = {
-            onHistoryAction(HistoryAction.Select(history.id))
+            onHistoryAction(HistoryAction.Select(historyEntry.id))
         },
         onLongClick = {
             onHistoryAction(HistoryAction.ToggleDeleteMode)
@@ -332,7 +328,7 @@ private fun HistoryItem(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = symbolFormatter.format(history.expression),
+                    text = symbolFormatter.format(historyEntry.expression),
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(expressionScrollState),
@@ -343,7 +339,7 @@ private fun HistoryItem(
                 )
 
                 Text(
-                    text = symbolFormatter.format(history.result),
+                    text = symbolFormatter.format(historyEntry.result),
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(resultScrollState),

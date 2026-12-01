@@ -8,12 +8,11 @@ internal object Constraints {
     const val MAX_EXPRESSION_SIZE: Int = 1024
     const val MAX_NESTING_DEPTH: Int = 64
     const val MAX_INTERMEDIATE_PRECISION: Int = MAX_EXPRESSION_SIZE * 2
-    const val MAX_DECIMAL_SCALE: Long =
-        MAX_INTERMEDIATE_PRECISION.toLong()
-    const val MAX_DECIMAL_BITS: Long =
-        MAX_DECIMAL_SCALE * 4L // log2(10) is approximately 3.32, rounded up to 4
-    const val MAX_RATIONAL_BITS: Long =
-        MAX_DECIMAL_BITS * 4L
+    const val MAX_DECIMAL_SCALE: Int = MAX_INTERMEDIATE_PRECISION
+    private const val BITS_PER_DECIMAL_DIGIT: Int = 4 // log2(10) is approx. 3.32, rounded up to 4
+    private const val RATIONAL_BITS_OVERHEAD_FACTOR: Int = 4
+    const val MAX_DECIMAL_BITS: Int = MAX_DECIMAL_SCALE * BITS_PER_DECIMAL_DIGIT
+    const val MAX_RATIONAL_BITS: Int = MAX_DECIMAL_BITS * RATIONAL_BITS_OVERHEAD_FACTOR
     const val MAX_FACTORIAL_ARGUMENT: Int = 258
     const val MAX_EXPONENTIAL_ARGUMENT: Int = 1024
     const val MAX_INTEGER_EXPONENT: Int = 1024

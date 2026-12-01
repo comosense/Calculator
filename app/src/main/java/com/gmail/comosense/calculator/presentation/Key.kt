@@ -25,7 +25,7 @@ internal sealed interface Key {
     data object Cos : Key
     data object Tan : Key
     data object Square : Key
-    data object Pow10 : Key
+    data object PowerOfTen : Key
     data object Exp : Key
     data object Arcsin : Key
     data object Arccos : Key

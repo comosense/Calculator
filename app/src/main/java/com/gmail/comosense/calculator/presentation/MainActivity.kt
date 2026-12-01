@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
 
                 WearApp(
                     appState = appState,
-                    appEvent = viewModel.appEvent,
+                    appEvents = viewModel.appEvents,
                     onAppAction = viewModel::onAppAction,
                     locale = LocalLocale.current.platformLocale,
                 )
@@ -55,7 +55,7 @@ fun DefaultPreview() {
                     Symbol.Numeric.Digit(2),
                 ),
             ),
-            appEvent = emptyFlow(),
+            appEvents = emptyFlow(),
             onAppAction = {},
             locale = LocalLocale.current.platformLocale,
         )

@@ -11,19 +11,22 @@ internal class DivisionByZeroException : ArithmeticException()
 internal class CalculationLimitExceededException : ArithmeticException()
 
 internal class UnifiedValue private constructor(
-    private val exactValue: BigDecimal = BigDecimal.ZERO,
-    private val approximateValue: Rational = Rational.ZERO,
-    private val piCoefficient: Rational = Rational.ZERO,
+    private val exactValue: BigDecimal = BIG_DECIMAL_ZERO,
+    private val approximateValue: Rational = RATIONAL_ZERO,
+    private val piCoefficient: Rational = RATIONAL_ZERO,
 ) {
     companion object {
         private const val MAX_INTERMEDIATE_PRECISION: Int = Constraints.MAX_INTERMEDIATE_PRECISION
-        private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE
+        private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE.toLong()
         private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
         private val BIG_DECIMAL_ZERO: BigDecimal = BigDecimal.ZERO
+        private val BIG_DECIMAL_ONE: BigDecimal = BigDecimal.ONE
+        private val RATIONAL_ZERO: Rational = Rational.ZERO
+        private val RATIONAL_ONE: Rational = Rational.ONE
 
         val ZERO: UnifiedValue = UnifiedValue()
         val ONE: UnifiedValue = UnifiedValue(
-            exactValue = BigDecimal.ONE,
+            exactValue = BIG_DECIMAL_ONE,
         )
 
         fun fromExactValue(
@@ -65,7 +68,7 @@ internal class UnifiedValue private constructor(
 
         fun pi(): UnifiedValue =
             fromPiCoefficient(
-                piCoefficient = Rational.ONE,
+                piCoefficient = RATIONAL_ONE,
             )
 
         suspend fun e(
@@ -151,7 +154,7 @@ internal class UnifiedValue private constructor(
 
                     piCoefficient * other.piCoefficient * piSquared
                 } else {
-                    Rational.ZERO
+                    RATIONAL_ZERO
                 }
             val exactValueRational: Rational = exactValue.toRational()
             val otherExactValueRational: Rational = other.exactValue.toRational()
@@ -248,7 +251,7 @@ internal class UnifiedValue private constructor(
 
             val rationalTerm: Rational = rationalTerm()
             if (rationalTerm.isZero()) {
-                return BigDecimal.ZERO
+                return BIG_DECIMAL_ZERO
             }
 
             if (rationalTerm.abs() < approximateValue.abs()) {

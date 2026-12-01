@@ -17,9 +17,9 @@ internal class Rational private constructor(
     }
 
     companion object {
-        private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE
-        private const val MAX_DECIMAL_BITS: Long = Constraints.MAX_DECIMAL_BITS
-        private const val MAX_RATIONAL_BITS: Long = Constraints.MAX_RATIONAL_BITS
+        private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE.toLong()
+        private const val MAX_DECIMAL_BITS: Long = Constraints.MAX_DECIMAL_BITS.toLong()
+        private const val MAX_RATIONAL_BITS: Long = Constraints.MAX_RATIONAL_BITS.toLong()
         private val BIG_INTEGER_NEGATIVE_ONE: BigInteger = BigInteger.ONE.negate()
         private val BIG_INTEGER_ZERO: BigInteger = BigInteger.ZERO
         private val BIG_INTEGER_ONE: BigInteger = BigInteger.ONE
@@ -43,23 +43,23 @@ internal class Rational private constructor(
             if (signum() == 0) {
                 ZERO
             } else {
-                rationalWithCheckBitLimit(
+                createWithBitLimit(
                     numerator = this,
                     denominator = BIG_INTEGER_ONE,
                 )
             }
 
-        fun BigInteger.toInverseRational(): Rational {
+        fun BigInteger.toReciprocalRational(): Rational {
             val signum: Int = signum()
             require(signum != 0)
 
             return if (signum > 0) {
-                rationalWithCheckBitLimit(
+                createWithBitLimit(
                     numerator = BIG_INTEGER_ONE,
                     denominator = this,
                 )
             } else {
-                rationalWithCheckBitLimit(
+                createWithBitLimit(
                     numerator = BIG_INTEGER_NEGATIVE_ONE,
                     denominator = negate(),
                 )
@@ -114,7 +114,7 @@ internal class Rational private constructor(
             }
 
             if (denominator == BIG_INTEGER_ONE) {
-                return rationalWithCheckBitLimit(
+                return createWithBitLimit(
                     numerator = numerator,
                     denominator = denominator,
                 )
@@ -130,13 +130,13 @@ internal class Rational private constructor(
                 d = d.negate()
             }
 
-            return rationalWithCheckBitLimit(
+            return createWithBitLimit(
                 numerator = n,
                 denominator = d,
             )
         }
 
-        private fun rationalWithCheckBitLimit(
+        private fun createWithBitLimit(
             numerator: BigInteger,
             denominator: BigInteger,
         ): Rational {
@@ -336,13 +336,13 @@ internal class Rational private constructor(
         val n: Int = abs(exponent)
 
         val newNumerator: BigInteger =
-            BigDecimalMath.powNaturalExponent(
+            BigDecimalMath.pow(
                 base = numerator,
                 exponent = n,
             )
 
         val newDenominator: BigInteger =
-            BigDecimalMath.powNaturalExponent(
+            BigDecimalMath.pow(
                 base = denominator,
                 exponent = n,
             )

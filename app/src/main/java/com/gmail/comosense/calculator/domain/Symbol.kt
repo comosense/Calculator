@@ -21,15 +21,13 @@ sealed interface Symbol {
         data object Pi : Constant
     }
 
-    sealed interface Factor : Symbol {
-        sealed interface Function : Factor {
-            data object Sqrt : Function
-        }
+    sealed interface PrefixFunction : Symbol {
+        data object Sqrt : PrefixFunction
     }
 
-    sealed interface FactorStart : Symbol {
-        data object OpeningParenthesis : FactorStart
-        sealed interface Function : FactorStart {
+    sealed interface GroupStart : Symbol {
+        data object OpeningParenthesis : GroupStart
+        sealed interface Function : GroupStart {
             data object Exp : Function
             data object Ln : Function
             data object Log : Function
@@ -42,8 +40,8 @@ sealed interface Symbol {
         }
     }
 
-    sealed interface FactorEnd : Symbol {
-        data object ClosingParenthesis : FactorEnd
+    sealed interface GroupEnd : Symbol {
+        data object ClosingParenthesis : GroupEnd
     }
 
     sealed interface Operator : Symbol {

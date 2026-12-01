@@ -43,18 +43,18 @@ class SymbolFormatter(
             is Symbol.Numeric.Point -> decimalSeparator.toString()
             is Symbol.Constant.Euler -> "e"
             is Symbol.Constant.Pi -> "π"
-            is Symbol.Factor.Function.Sqrt -> "√"
-            is Symbol.FactorStart.OpeningParenthesis -> "("
-            is Symbol.FactorStart.Function.Exp -> "exp"
-            is Symbol.FactorStart.Function.Ln -> "ln"
-            is Symbol.FactorStart.Function.Log -> "log"
-            is Symbol.FactorStart.Function.Sin -> "sin"
-            is Symbol.FactorStart.Function.Cos -> "cos"
-            is Symbol.FactorStart.Function.Tan -> "tan"
-            is Symbol.FactorStart.Function.Arcsin -> "asin"
-            is Symbol.FactorStart.Function.Arccos -> "acos"
-            is Symbol.FactorStart.Function.Arctan -> "atan"
-            is Symbol.FactorEnd.ClosingParenthesis -> ")"
+            is Symbol.PrefixFunction.Sqrt -> "√"
+            is Symbol.GroupStart.OpeningParenthesis -> "("
+            is Symbol.GroupStart.Function.Exp -> "exp"
+            is Symbol.GroupStart.Function.Ln -> "ln"
+            is Symbol.GroupStart.Function.Log -> "log"
+            is Symbol.GroupStart.Function.Sin -> "sin"
+            is Symbol.GroupStart.Function.Cos -> "cos"
+            is Symbol.GroupStart.Function.Tan -> "tan"
+            is Symbol.GroupStart.Function.Arcsin -> "asin"
+            is Symbol.GroupStart.Function.Arccos -> "acos"
+            is Symbol.GroupStart.Function.Arctan -> "atan"
+            is Symbol.GroupEnd.ClosingParenthesis -> ")"
             is Symbol.Operator.Add -> "+"
             is Symbol.Operator.Subtract -> "-"
             is Symbol.Operator.Multiply -> "×"
@@ -97,8 +97,8 @@ class SymbolFormatter(
 
     private fun Symbol.toFormatText(): String =
         when (this) {
-            is Symbol.FactorStart.Function ->
-                text(this) + text(Symbol.FactorStart.OpeningParenthesis)
+            is Symbol.GroupStart.Function ->
+                text(this) + text(Symbol.GroupStart.OpeningParenthesis)
 
             else ->
                 text(this)

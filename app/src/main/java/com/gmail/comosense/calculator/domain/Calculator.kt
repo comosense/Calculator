@@ -2,10 +2,10 @@ package com.gmail.comosense.calculator.domain
 
 import com.gmail.comosense.calculator.common.Constraints
 import com.gmail.comosense.calculator.common.Result
-import kotlinx.coroutines.CancellationException
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
+import kotlin.coroutines.cancellation.CancellationException
 
 enum class CalculatorError {
     Unsupported,
@@ -17,7 +17,7 @@ enum class CalculatorError {
     SqrtInvalidArgument,
     ExpArgumentTooLarge,
     PowInvalidArgument,
-    PowLimitExceeded,
+    PowExponentTooLarge,
     LogInvalidArgument,
     TanInvalidArgument,
     ArcsinInvalidArgument,
@@ -26,7 +26,7 @@ enum class CalculatorError {
     Arithmetic,
 }
 
-private const val MAX_RESULT_SIZE: Long = Constraints.MAX_RESULT_SIZE.toLong()
+private const val MAX_RESULT_SIZE: Int = Constraints.MAX_RESULT_SIZE
 private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
 
 suspend fun calculate(
@@ -103,8 +103,8 @@ private suspend fun parse(
         Result.Err(CalculatorError.ExpArgumentTooLarge)
     } catch (_: PowInvalidArgumentException) {
         Result.Err(CalculatorError.PowInvalidArgument)
-    } catch (_: PowLimitExceededException) {
-        Result.Err(CalculatorError.PowLimitExceeded)
+    } catch (_: PowExponentTooLargeException) {
+        Result.Err(CalculatorError.PowExponentTooLarge)
     } catch (_: DivisionByZeroException) {
         Result.Err(CalculatorError.DivisionByZero)
     } catch (_: SqrtInvalidArgumentException) {

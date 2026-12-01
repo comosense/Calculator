@@ -168,7 +168,7 @@ internal class Parser(
             }
         }
 
-        val value: UnifiedValue = parseBinaryOperation(
+        val value: UnifiedValue = parsePower(
             cursor = cursor,
             mc = mc,
         )
@@ -180,7 +180,7 @@ internal class Parser(
         }
     }
 
-    private suspend fun parseBinaryOperation(
+    private suspend fun parsePower(
         cursor: Cursor,
         mc: MathContext,
     ): UnifiedValue {
@@ -253,7 +253,7 @@ internal class Parser(
                 )
             }
 
-            is Symbol.Factor.Function -> {
+            is Symbol.PrefixFunction -> {
                 cursor.consume()
 
                 applyFunction(
@@ -266,21 +266,21 @@ internal class Parser(
                 )
             }
 
-            is Symbol.FactorStart.OpeningParenthesis -> {
+            is Symbol.GroupStart.OpeningParenthesis -> {
                 cursor.consume()
 
-                parseFactorBody(
+                parseGroupedExpression(
                     cursor = cursor,
                     mc = mc,
                 )
             }
 
-            is Symbol.FactorStart.Function -> {
+            is Symbol.GroupStart.Function -> {
                 cursor.consume()
 
                 applyFunction(
                     function = symbol,
-                    value = parseFactorBody(
+                    value = parseGroupedExpression(
                         cursor = cursor,
                         mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
                     ),
@@ -291,7 +291,7 @@ internal class Parser(
             else -> throw MissingFactorException()
         }
 
-    private suspend fun parseFactorBody(
+    private suspend fun parseGroupedExpression(
         cursor: Cursor,
         mc: MathContext,
     ): UnifiedValue {
@@ -300,7 +300,7 @@ internal class Parser(
             mc = mc,
         )
 
-        if (cursor.peek() !is Symbol.FactorEnd) {
+        if (cursor.peek() !is Symbol.GroupEnd) {
             throw IllegalFactorException()
         }
         cursor.consume()
@@ -357,69 +357,69 @@ internal class Parser(
         }
 
     private suspend fun applyFunction(
-        function: Symbol.Factor.Function,
+        function: Symbol.PrefixFunction,
         value: UnifiedValue,
         mc: MathContext,
     ): UnifiedValue =
         when (function) {
-            Symbol.Factor.Function.Sqrt ->
+            Symbol.PrefixFunction.Sqrt ->
                 value.sqrt(
                     mc = mc,
                 )
         }
 
     private suspend fun applyFunction(
-        function: Symbol.FactorStart.Function,
+        function: Symbol.GroupStart.Function,
         value: UnifiedValue,
         mc: MathContext,
     ): UnifiedValue =
         when (function) {
-            Symbol.FactorStart.Function.Exp ->
+            Symbol.GroupStart.Function.Exp ->
                 value.exp(
                     mc = mc,
                 )
 
-            Symbol.FactorStart.Function.Ln ->
+            Symbol.GroupStart.Function.Ln ->
                 value.ln(
                     mc = mc,
                 )
 
-            Symbol.FactorStart.Function.Log ->
+            Symbol.GroupStart.Function.Log ->
                 value.log(
                     mc = mc,
                 )
 
-            Symbol.FactorStart.Function.Sin ->
+            Symbol.GroupStart.Function.Sin ->
                 value.sin(
                     isRadians = isRadians,
                     mc = mc,
                 )
 
-            Symbol.FactorStart.Function.Cos ->
+            Symbol.GroupStart.Function.Cos ->
                 value.cos(
                     isRadians = isRadians,
                     mc = mc,
                 )
 
-            Symbol.FactorStart.Function.Tan ->
+            Symbol.GroupStart.Function.Tan ->
                 value.tan(
                     isRadians = isRadians,
                     mc = mc,
                 )
 
-            Symbol.FactorStart.Function.Arcsin ->
+            Symbol.GroupStart.Function.Arcsin ->
                 value.arcsin(
                     isRadians = isRadians,
                     mc = mc,
                 )
 
-            Symbol.FactorStart.Function.Arccos ->
+            Symbol.GroupStart.Function.Arccos ->
                 value.arccos(
                     isRadians = isRadians,
                     mc = mc,
                 )
 
-            Symbol.FactorStart.Function.Arctan ->
+            Symbol.GroupStart.Function.Arctan ->
                 value.arctan(
                     isRadians = isRadians,
                     mc = mc,

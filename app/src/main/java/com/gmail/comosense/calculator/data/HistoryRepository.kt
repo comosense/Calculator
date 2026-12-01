@@ -10,9 +10,9 @@ import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
 enum class HistoryRepositoryError {
-    AddFailed,
-    DeleteFailed,
-    DeleteAllFailed,
+    AddHistoryEntryFailed,
+    DeleteHistoryEntryFailed,
+    ClearHistoryFailed,
     TooLarge,
     InvalidHistory,
 }
@@ -20,13 +20,13 @@ enum class HistoryRepositoryError {
 class HistoryRepository(
     private val dataStore: DataStore<HistoryStore>,
 ) {
-    val histories: Flow<List<History>> = dataStore.data.map { store ->
-        store.historiesList
+    val historyEntries: Flow<List<HistoryEntry>> = dataStore.data.map { store ->
+        store.historyEntriesList
             .take(HistoryConstraints.MAX_HISTORY_COUNT)
-            .mapNotNull { protoHistory -> protoHistory.toHistoryOrNull() }
+            .mapNotNull { protoHistoryEntry -> protoHistoryEntry.toHistoryEntryOrNull() }
     }
 
-    suspend fun addHistory(
+    suspend fun addHistoryEntry(
         expression: List<Symbol>,
         result: List<Symbol>,
     ): Result<Unit, HistoryRepositoryError> {
@@ -41,9 +41,9 @@ class HistoryRepository(
         }
 
         return updateData(
-            error = HistoryRepositoryError.AddFailed,
+            error = HistoryRepositoryError.AddHistoryEntryFailed,
             transform = { store ->
-                val newHistory = History(
+                val historyEntry = HistoryEntry(
                     id = UUID.randomUUID().toString(),
                     expression = expression,
                     result = result,
@@ -51,40 +51,40 @@ class HistoryRepository(
 
                 val builder: HistoryStore.Builder = store
                     .toBuilder()
-                    .addHistories(0, newHistory.toProtoHistory())
-                while (builder.historiesCount > HistoryConstraints.MAX_HISTORY_COUNT) {
-                    builder.removeHistories(builder.historiesCount - 1)
+                    .addHistoryEntries(0, historyEntry.toProtoHistoryEntry())
+                while (builder.historyEntriesCount > HistoryConstraints.MAX_HISTORY_COUNT) {
+                    builder.removeHistoryEntries(builder.historyEntriesCount - 1)
                 }
                 builder.build()
             },
         )
     }
 
-    suspend fun deleteHistory(
+    suspend fun deleteHistoryEntry(
         id: String,
     ): Result<Unit, HistoryRepositoryError> =
         updateData(
-            error = HistoryRepositoryError.DeleteFailed,
+            error = HistoryRepositoryError.DeleteHistoryEntryFailed,
             transform = { store ->
-                val index: Int = store.historiesList
+                val index: Int = store.historyEntriesList
                     .indexOfFirst { history -> history.id == id }
 
                 if (index < 0) {
                     store
                 } else {
                     store.toBuilder()
-                        .removeHistories(index)
+                        .removeHistoryEntries(index)
                         .build()
                 }
             },
         )
 
-    suspend fun deleteAllHistory(): Result<Unit, HistoryRepositoryError> =
+    suspend fun clearHistory(): Result<Unit, HistoryRepositoryError> =
         updateData(
-            error = HistoryRepositoryError.DeleteAllFailed,
+            error = HistoryRepositoryError.ClearHistoryFailed,
             transform = { store ->
                 store.toBuilder()
-                    .clearHistories()
+                    .clearHistoryEntries()
                     .build()
             },
         )

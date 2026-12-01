@@ -1,8 +1,8 @@
 package com.gmail.comosense.calculator.domain
 
 import com.gmail.comosense.calculator.common.Constraints
-import com.gmail.comosense.calculator.domain.Rational.Companion.toInverseRational
 import com.gmail.comosense.calculator.domain.Rational.Companion.toRational
+import com.gmail.comosense.calculator.domain.Rational.Companion.toReciprocalRational
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
@@ -11,12 +11,12 @@ import kotlin.math.abs
 internal class FactorialInvalidArgumentException : ArithmeticException()
 internal class FactorialArgumentTooLargeException : IllegalArgumentException()
 internal class PowInvalidArgumentException : ArithmeticException()
-internal class PowLimitExceededException : IllegalArgumentException()
+internal class PowExponentTooLargeException : IllegalArgumentException()
 internal class ExpArgumentTooLargeException : IllegalArgumentException()
 internal class TanInvalidArgumentException : ArithmeticException()
 
-private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE
-private const val MAX_DECIMAL_BITS: Long = Constraints.MAX_DECIMAL_BITS
+private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE.toLong()
+private const val MAX_DECIMAL_BITS: Long = Constraints.MAX_DECIMAL_BITS.toLong()
 private val MAX_FACTORIAL_ARGUMENT_BIG_INTEGER: BigInteger =
     Constraints.MAX_FACTORIAL_ARGUMENT.toBigInteger()
 private val MAX_INTEGER_EXPONENT_BIG_INTEGER: BigInteger =
@@ -100,7 +100,7 @@ internal suspend fun UnifiedValue.pow(
                 mc = mc,
             )
         }
-        ?: powUnifiedValueExponent(
+        ?: powNonIntegerValueExponent(
             exponent = exponent,
             mc = mc,
         )
@@ -314,7 +314,7 @@ private fun UnifiedValue.toIntegerExponentOrNull(): Int? {
         ?: return null
 
     if (exponent.abs() > MAX_INTEGER_EXPONENT_BIG_INTEGER) {
-        throw PowLimitExceededException()
+        throw PowExponentTooLargeException()
     }
 
     return exponent.toInt()
@@ -347,7 +347,7 @@ private suspend fun UnifiedValue.powIntegerExponent(
     ) ?: throw CalculationLimitExceededException()
 }
 
-private suspend fun UnifiedValue.powUnifiedValueExponent(
+private suspend fun UnifiedValue.powNonIntegerValueExponent(
     exponent: UnifiedValue,
     mc: MathContext,
 ): UnifiedValue {
@@ -361,11 +361,11 @@ private suspend fun UnifiedValue.powUnifiedValueExponent(
     val bigDecimalExponent: BigDecimal = exponent.toBigDecimal(workingMc)
 
     if (bigDecimalExponent.abs() > MAX_NON_INTEGER_EXPONENT) {
-        throw PowLimitExceededException()
+        throw PowExponentTooLargeException()
     }
 
     return UnifiedValue.fromApproximateValue(
-        approximateValue = BigDecimalMath.powDecimalExponent(
+        approximateValue = BigDecimalMath.pow(
             base = bigDecimalBase,
             exponent = bigDecimalExponent,
             mc = mc,
@@ -382,7 +382,7 @@ private suspend fun BigInteger.powIntegerExponentOrNull(
         return null
     }
 
-    val result: BigInteger = BigDecimalMath.powNaturalExponent(
+    val result: BigInteger = BigDecimalMath.pow(
         base = this,
         exponent = abs(exponent),
     )
@@ -394,7 +394,7 @@ private suspend fun BigInteger.powIntegerExponentOrNull(
     } else {
         UnifiedValue.withRational {
             UnifiedValue.fromApproximateValue(
-                approximateValue = result.toInverseRational(),
+                approximateValue = result.toReciprocalRational(),
             )
         }
     }
@@ -415,7 +415,7 @@ private suspend fun BigDecimal.powIntegerExponentOrNull(
     exponent: Int,
     mc: MathContext,
 ): UnifiedValue? {
-    val result: BigDecimal = BigDecimalMath.powNaturalExponent(
+    val result: BigDecimal = BigDecimalMath.pow(
         base = this,
         exponent = abs(exponent),
         mc = if (exponent >= 0) {

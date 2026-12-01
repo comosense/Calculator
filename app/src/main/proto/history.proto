@@ -4,10 +4,10 @@ option java_package = "com.gmail.comosense.calculator.data.proto";
 option java_multiple_files = true;
 
 message HistoryStore {
-  repeated History histories = 1;
+  repeated HistoryEntry history_entries = 1;
 }
 
-message History {
+message HistoryEntry {
   string id = 1;
   repeated Symbol expression = 2;
   repeated Symbol result = 3;

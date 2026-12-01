@@ -5,10 +5,10 @@ import com.gmail.comosense.calculator.domain.Symbol
 
 sealed interface AppStateUpdateResult {
     data class Success(val state: AppState) : AppStateUpdateResult
-    data object ExpressionTooLarge : AppStateUpdateResult
-    data object InvalidSymbol : AppStateUpdateResult
-    data object ExpressionInsertionNotAllowed : AppStateUpdateResult
     data object HistoryNotFound : AppStateUpdateResult
+    data object HistoryInsertionNotAllowed : AppStateUpdateResult
+    data object ExpressionTooLarge : AppStateUpdateResult
+    data object InvalidInput : AppStateUpdateResult
 }
 
 private const val MAX_EXPRESSION_SIZE: Int = Constraints.MAX_EXPRESSION_SIZE
@@ -18,24 +18,23 @@ val AppState.baseExpression: List<Symbol>
     get() = input.ifEmpty { result }
 val AppState.completionExpression: List<Symbol>
     get() = List(input.nestingDepth().coerceAtLeast(0)) {
-        Symbol.FactorEnd.ClosingParenthesis
+        Symbol.GroupEnd.ClosingParenthesis
     }
 val AppState.expression: List<Symbol>
     get() = baseExpression + completionExpression
-
-fun AppState.hasInput(): Boolean =
-    input.isNotEmpty()
+val AppState.hasInput: Boolean
+    get() = input.isNotEmpty()
 
 fun AppState.appendExpression(
     symbols: List<Symbol>,
 ): AppStateUpdateResult {
     val firstSymbol: Symbol = symbols.firstOrNull()
-        ?: return AppStateUpdateResult.InvalidSymbol
+        ?: return AppStateUpdateResult.InvalidInput
 
     val currentInput: List<Symbol> = if (
         firstSymbol is Symbol.Operator ||
         firstSymbol is Symbol.PostfixOperator ||
-        hasInput()
+        hasInput
     ) {
         result + input
     } else {
@@ -57,7 +56,7 @@ fun AppState.appendExpression(
         input = baseInput,
     )
     val symbolsToAppend: List<Symbol> = appendingAppState.symbolsToAppendOrNull(symbols)
-        ?: return AppStateUpdateResult.InvalidSymbol
+        ?: return AppStateUpdateResult.InvalidInput
     val nextState: AppState = appendingAppState.copy(
         input = baseInput + symbolsToAppend,
     )
@@ -89,17 +88,17 @@ fun AppState.applyResult(
 fun AppState.applyHistory(
     id: String,
 ): AppStateUpdateResult {
-    val symbols: List<Symbol> = histories
-        .firstOrNull { history -> history.id == id }
+    val symbols: List<Symbol> = historyEntries
+        .firstOrNull { entry -> entry.id == id }
         ?.result
         ?: return AppStateUpdateResult.HistoryNotFound
 
-    if (!hasInput()) {
+    if (!hasInput) {
         return applyResult(symbols)
     }
 
     if (!canAppend(symbols)) {
-        return AppStateUpdateResult.ExpressionInsertionNotAllowed
+        return AppStateUpdateResult.HistoryInsertionNotAllowed
     }
 
     if (expression.size + symbols.size > MAX_EXPRESSION_SIZE) {
@@ -123,7 +122,7 @@ fun AppState.clearExpression(): AppStateUpdateResult =
 
 fun AppState.dropLastExpressionSymbol(): AppStateUpdateResult =
     AppStateUpdateResult.Success(
-        state = if (hasInput()) {
+        state = if (hasInput) {
             copy(
                 input = input.dropLast(1),
             )
@@ -159,11 +158,11 @@ fun AppState.canAppend(
                                 .takeLastWhile { joiningSymbol -> joiningSymbol is Symbol.Numeric }
                                 .none { joiningSymbol -> joiningSymbol is Symbol.Numeric.Point }
 
-                is Symbol.FactorStart ->
+                is Symbol.GroupStart ->
                     symbol.isAppendableAfter(tempInput.lastOrNull()) &&
                             nestingDepth < MAX_NESTING_DEPTH
 
-                is Symbol.FactorEnd ->
+                is Symbol.GroupEnd ->
                     symbol.isAppendableAfter(tempInput.lastOrNull()) &&
                             nestingDepth > 0
 
@@ -178,8 +177,8 @@ fun AppState.canAppend(
             tempInput.add(symbol)
 
             when (symbol) {
-                is Symbol.FactorStart -> nestingDepth++
-                is Symbol.FactorEnd -> nestingDepth--
+                is Symbol.GroupStart -> nestingDepth++
+                is Symbol.GroupEnd -> nestingDepth--
                 else -> Unit
             }
         } else {
@@ -201,8 +200,8 @@ private fun AppState.symbolsToAppendOrNull(
 
             is Symbol.Numeric.Digit,
             is Symbol.Constant,
-            is Symbol.Factor,
-            is Symbol.FactorStart ->
+            is Symbol.PrefixFunction,
+            is Symbol.GroupStart ->
                 listOf(Symbol.Operator.Multiply) + symbols
 
             else ->
@@ -216,41 +215,41 @@ private fun Symbol.isAppendableAfter(
     when (this) {
         is Symbol.Sign ->
             previous == null ||
-                    previous is Symbol.Factor ||
-                    previous is Symbol.FactorStart ||
+                    previous is Symbol.PrefixFunction ||
+                    previous is Symbol.GroupStart ||
                     previous is Symbol.Operator
 
         is Symbol.Numeric.Digit ->
             previous !is Symbol.Constant &&
-                    previous !is Symbol.FactorEnd &&
+                    previous !is Symbol.GroupEnd &&
                     previous !is Symbol.PostfixOperator
 
         is Symbol.Numeric.Point ->
             previous is Symbol.Numeric.Digit
 
         is Symbol.Constant,
-        is Symbol.Factor,
-        is Symbol.FactorStart ->
+        is Symbol.PrefixFunction,
+        is Symbol.GroupStart ->
             previous == null ||
                     previous is Symbol.Sign ||
-                    previous is Symbol.Factor ||
-                    previous is Symbol.FactorStart ||
+                    previous is Symbol.PrefixFunction ||
+                    previous is Symbol.GroupStart ||
                     previous is Symbol.Operator
 
-        is Symbol.FactorEnd,
+        is Symbol.GroupEnd,
         is Symbol.Operator,
         is Symbol.PostfixOperator ->
             previous is Symbol.Numeric.Digit ||
                     previous is Symbol.Constant ||
-                    previous is Symbol.FactorEnd ||
+                    previous is Symbol.GroupEnd ||
                     previous is Symbol.PostfixOperator
     }
 
 private fun Iterable<Symbol>.nestingDepth(): Int =
     sumOf { symbol ->
         when (symbol) {
-            is Symbol.FactorStart -> 1
-            is Symbol.FactorEnd -> -1
+            is Symbol.GroupStart -> 1
+            is Symbol.GroupEnd -> -1
             else -> 0
         }
     }

@@ -59,7 +59,7 @@ internal enum class AppScreen {
 @Composable
 fun WearApp(
     appState: AppState,
-    appEvent: Flow<AppEvent>,
+    appEvents: Flow<AppEvent>,
     onAppAction: (AppAction) -> Unit,
     locale: Locale,
 ) {
@@ -69,7 +69,7 @@ fun WearApp(
             onBufferOverflow = BufferOverflow.DROP_OLDEST,
         )
     }
-    val calculatorEvent: Flow<CalculatorEvent> = remember(calculatorEventChannel) {
+    val calculatorEvents: Flow<CalculatorEvent> = remember(calculatorEventChannel) {
         calculatorEventChannel.receiveAsFlow()
     }
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
@@ -101,7 +101,7 @@ fun WearApp(
     }
 
     HandleEvent(
-        appEvent = appEvent,
+        appEvents = appEvents,
         onCalculatorEvent = { event ->
             calculatorEventChannel.trySend(event)
         },
@@ -126,9 +126,9 @@ fun WearApp(
         AppScaffold {
             CalculatorScreen(
                 appState = appState,
-                calculatorEvent = calculatorEvent,
+                calculatorEvents = calculatorEvents,
                 onAppAction = onAppAction,
-                onShow = { appScreen -> changeScreen(appScreen) },
+                onNavigate = { screen -> changeScreen(screen) },
                 symbolFormatter = symbolFormatter,
             )
 
@@ -153,9 +153,9 @@ fun WearApp(
                     if (isBackground) {
                         CalculatorScreen(
                             appState = appState,
-                            calculatorEvent = emptyFlow(),
+                            calculatorEvents = emptyFlow(),
                             onAppAction = onAppAction,
-                            onShow = {},
+                            onNavigate = {},
                             symbolFormatter = symbolFormatter,
                         )
                     } else {
@@ -171,7 +171,7 @@ fun WearApp(
 
                             AppScreen.History ->
                                 HistoryScreen(
-                                    histories = appState.histories,
+                                    historyEntries = appState.historyEntries,
                                     onAppAction = onAppAction,
                                     onBack = onBack,
                                     onDeleteModeChanged = { deleteMode ->
@@ -191,7 +191,7 @@ fun WearApp(
 
 @Composable
 private fun HandleEvent(
-    appEvent: Flow<AppEvent>,
+    appEvents: Flow<AppEvent>,
     onCalculatorEvent: (CalculatorEvent) -> Unit,
 ) {
     val context: Context = LocalContext.current
@@ -204,12 +204,12 @@ private fun HandleEvent(
     var currentToast: Toast? by remember { mutableStateOf(null) }
 
     LaunchedEffect(
-        appEvent,
+        appEvents,
         lifecycleOwner,
     ) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             withContext(Dispatchers.Main.immediate) {
-                appEvent.collect { event ->
+                appEvents.collect { event ->
                     when (event) {
                         is AppEvent.Error -> {
                             view.performHapticFeedback(
@@ -239,18 +239,18 @@ private fun HandleEvent(
 
 private fun AppEvent.Error.messageResourceId(): Int? =
     when (this) {
-        is AppEvent.Error.AppViewModelError -> appViewModelError.messageResourceId()
-        is AppEvent.Error.SettingsRepositoryError -> settingsRepositoryError.messageResourceId()
-        is AppEvent.Error.HistoryRepositoryError -> historyRepositoryError.messageResourceId()
-        is AppEvent.Error.CalculatorError -> calculatorError.messageResourceId()
+        is AppEvent.Error.AppViewModel -> error.messageResourceId()
+        is AppEvent.Error.SettingsRepository -> error.messageResourceId()
+        is AppEvent.Error.HistoryRepository -> error.messageResourceId()
+        is AppEvent.Error.Calculator -> error.messageResourceId()
     }
 
 private fun AppViewModelError.messageResourceId(): Int? =
     when (this) {
-        AppViewModelError.ExpressionTooLarge -> R.string.app_view_model_error_expression_too_large
-        AppViewModelError.InvalidSymbol -> null
-        AppViewModelError.ExpressionInsertionNotAllowed -> R.string.app_view_model_error_expression_insertion_not_allowed
         AppViewModelError.HistoryNotFound -> R.string.app_view_model_error_history_not_found
+        AppViewModelError.HistoryInsertionNotAllowed -> R.string.app_view_model_error_history_insertion_not_allowed
+        AppViewModelError.ExpressionTooLarge -> R.string.app_view_model_error_expression_too_large
+        AppViewModelError.InvalidInput -> null
     }
 
 private fun SettingsRepositoryError.messageResourceId(): Int? =
@@ -261,9 +261,9 @@ private fun SettingsRepositoryError.messageResourceId(): Int? =
 
 private fun HistoryRepositoryError.messageResourceId(): Int =
     when (this) {
-        HistoryRepositoryError.AddFailed -> R.string.history_repository_error_add_failed
-        HistoryRepositoryError.DeleteFailed -> R.string.history_repository_error_delete_failed
-        HistoryRepositoryError.DeleteAllFailed -> R.string.history_repository_error_delete_all_failed
+        HistoryRepositoryError.AddHistoryEntryFailed -> R.string.history_repository_error_add_history_entry_failed
+        HistoryRepositoryError.DeleteHistoryEntryFailed -> R.string.history_repository_error_delete_history_entry_failed
+        HistoryRepositoryError.ClearHistoryFailed -> R.string.history_repository_error_clear_history_failed
         HistoryRepositoryError.TooLarge -> R.string.history_repository_error_too_large
         HistoryRepositoryError.InvalidHistory -> R.string.history_repository_error_invalid_history
     }
@@ -279,7 +279,7 @@ private fun CalculatorError.messageResourceId(): Int =
         CalculatorError.SqrtInvalidArgument -> R.string.calculator_error_sqrt_invalid_argument
         CalculatorError.ExpArgumentTooLarge -> R.string.calculator_error_exp_argument_too_large
         CalculatorError.PowInvalidArgument -> R.string.calculator_error_pow_invalid_argument
-        CalculatorError.PowLimitExceeded -> R.string.calculator_error_pow_limit_exceeded
+        CalculatorError.PowExponentTooLarge -> R.string.calculator_error_pow_exponent_too_large
         CalculatorError.LogInvalidArgument -> R.string.calculator_error_log_invalid_argument
         CalculatorError.TanInvalidArgument -> R.string.calculator_error_tan_invalid_argument
         CalculatorError.ArcsinInvalidArgument -> R.string.calculator_error_arcsin_invalid_argument
