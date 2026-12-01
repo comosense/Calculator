@@ -15,7 +15,7 @@ private const val MAX_EXPRESSION_SIZE: Int = Constraints.MAX_EXPRESSION_SIZE
 private const val MAX_NESTING_DEPTH: Int = Constraints.MAX_NESTING_DEPTH
 
 private class NestingDepthTracker(
-    initialSymbols: Iterable<Symbol>,
+    symbols: List<Symbol>,
 ) {
     private val groupUnaryCounts: MutableList<Int> = mutableListOf(0)
 
@@ -25,7 +25,7 @@ private class NestingDepthTracker(
         get() = groupUnaryCounts.size - 1
 
     init {
-        for (symbol in initialSymbols) {
+        for (symbol in symbols) {
             advance(symbol)
         }
     }
@@ -185,10 +185,8 @@ fun AppState.toggleAngleMode(): AppStateUpdateResult =
 fun AppState.canAppend(
     symbol: Symbol,
 ): Boolean =
-    canAppendSymbol(
+    canAppend(
         symbol = symbol,
-        trailingSymbols = input,
-        fallbackPreviousForOperator = result.lastOrNull(),
         nestingDepthTracker = { NestingDepthTracker(input) },
     )
 
@@ -204,18 +202,18 @@ fun AppState.canAppend(
     }
 
     val tempInput: MutableList<Symbol> = input.toMutableList()
+    val tempState: AppState = copy(input = tempInput)
     val nestingDepthTracker = NestingDepthTracker(input)
 
     for (symbol in symbols) {
-        if (!canAppendSymbol(
+        if (!tempState.canAppend(
                 symbol = symbol,
-                trailingSymbols = tempInput,
-                fallbackPreviousForOperator = result.lastOrNull(),
                 nestingDepthTracker = { nestingDepthTracker },
             )
         ) {
             return false
         }
+
         tempInput.add(symbol)
         nestingDepthTracker.advance(symbol)
     }
@@ -223,19 +221,16 @@ fun AppState.canAppend(
     return true
 }
 
-private fun canAppendSymbol(
+private fun AppState.canAppend(
     symbol: Symbol,
-    trailingSymbols: List<Symbol>,
-    fallbackPreviousForOperator: Symbol?,
     nestingDepthTracker: () -> NestingDepthTracker,
 ): Boolean {
-    val previous: Symbol? = trailingSymbols.lastOrNull()
+    val previous: Symbol? = input.lastOrNull()
 
     return when (symbol) {
         is Symbol.Numeric.Point ->
             symbol.isAppendableAfter(previous) &&
-                    trailingSymbols
-                        .takeLastWhile { joiningSymbol -> joiningSymbol is Symbol.Numeric }
+                    input.takeLastWhile { joiningSymbol -> joiningSymbol is Symbol.Numeric }
                         .none { joiningSymbol -> joiningSymbol is Symbol.Numeric.Point }
 
         is Symbol.PrefixFunction,
@@ -248,12 +243,12 @@ private fun canAppendSymbol(
                     nestingDepthTracker().openGroupCount > 0
 
         is Symbol.Operator.Power ->
-            symbol.isAppendableAfter(previous ?: fallbackPreviousForOperator) &&
+            symbol.isAppendableAfter(previous ?: result.lastOrNull()) &&
                     nestingDepthTracker().depth < MAX_NESTING_DEPTH
 
         is Symbol.Operator,
         is Symbol.PostfixOperator ->
-            symbol.isAppendableAfter(previous ?: fallbackPreviousForOperator)
+            symbol.isAppendableAfter(previous ?: result.lastOrNull())
 
         else ->
             symbol.isAppendableAfter(previous)
