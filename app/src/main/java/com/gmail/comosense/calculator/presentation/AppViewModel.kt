@@ -32,8 +32,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class AppViewModelError {
-    HistoryNotFound,
-    HistoryInsertionNotAllowed,
+    HistoryEntryNotFound,
+    HistoryEntryInsertionNotAllowed,
     ExpressionTooLarge,
     InvalidInput,
 }
@@ -166,7 +166,7 @@ class AppViewModel(
         updateAppState { state ->
             resolveAppStateUpdate(
                 state = state,
-                appStateUpdateResult = state.applyHistory(id),
+                appStateUpdateResult = state.applyHistoryEntry(id),
             )
         }
 
@@ -236,7 +236,7 @@ class AppViewModel(
                 }
 
                 launchHistoryRepositoryAction(
-                    successEvent = AppEvent.HistoryAdded,
+                    successEvent = AppEvent.HistoryEntryAdded,
                 ) {
                     historyRepository.addHistoryEntry(
                         expression = expression,
@@ -339,16 +339,16 @@ class AppViewModel(
                     state = appStateUpdateResult.state,
                 )
 
-            is AppStateUpdateResult.HistoryNotFound ->
+            is AppStateUpdateResult.HistoryEntryNotFound ->
                 AppStateTransition(
                     state = state,
-                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryNotFound),
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotFound),
                 )
 
-            is AppStateUpdateResult.HistoryInsertionNotAllowed ->
+            is AppStateUpdateResult.HistoryEntryInsertionNotAllowed ->
                 AppStateTransition(
                     state = state,
-                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryInsertionNotAllowed),
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryInsertionNotAllowed),
                 )
 
             is AppStateUpdateResult.ExpressionTooLarge ->

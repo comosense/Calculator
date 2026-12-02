@@ -228,8 +228,8 @@ private fun HandleEvent(
                             }
                         }
 
-                        is AppEvent.HistoryAdded ->
-                            currentOnCalculatorEvent(CalculatorEvent.HistoryAdded)
+                        is AppEvent.HistoryEntryAdded ->
+                            currentOnCalculatorEvent(CalculatorEvent.HistoryEntryAdded)
                     }
                 }
             }
@@ -247,8 +247,8 @@ private fun AppEvent.Error.messageResourceId(): Int? =
 
 private fun AppViewModelError.messageResourceId(): Int? =
     when (this) {
-        AppViewModelError.HistoryNotFound -> R.string.app_view_model_error_history_not_found
-        AppViewModelError.HistoryInsertionNotAllowed -> R.string.app_view_model_error_history_insertion_not_allowed
+        AppViewModelError.HistoryEntryNotFound -> R.string.app_view_model_error_history_entry_not_found
+        AppViewModelError.HistoryEntryInsertionNotAllowed -> R.string.app_view_model_error_history_entry_insertion_not_allowed
         AppViewModelError.ExpressionTooLarge -> R.string.app_view_model_error_expression_too_large
         AppViewModelError.InvalidInput -> null
     }
@@ -265,7 +265,7 @@ private fun HistoryRepositoryError.messageResourceId(): Int =
         HistoryRepositoryError.DeleteHistoryEntryFailed -> R.string.history_repository_error_delete_history_entry_failed
         HistoryRepositoryError.ClearHistoryFailed -> R.string.history_repository_error_clear_history_failed
         HistoryRepositoryError.TooLarge -> R.string.history_repository_error_too_large
-        HistoryRepositoryError.InvalidHistory -> R.string.history_repository_error_invalid_history
+        HistoryRepositoryError.InvalidHistoryEntry -> R.string.history_repository_error_invalid_history
     }
 
 private fun CalculatorError.messageResourceId(): Int =

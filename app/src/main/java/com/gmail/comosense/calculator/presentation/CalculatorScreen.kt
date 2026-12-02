@@ -87,7 +87,7 @@ internal sealed interface CalculatorAction {
 }
 
 internal sealed interface CalculatorEvent {
-    data object HistoryAdded : CalculatorEvent
+    data object HistoryEntryAdded : CalculatorEvent
 }
 
 private data class KeyState(
@@ -271,7 +271,7 @@ private fun ExpressionBox(
 
     LaunchedEffect(calculatorEvents) {
         calculatorEvents
-            .filterIsInstance<CalculatorEvent.HistoryAdded>()
+            .filterIsInstance<CalculatorEvent.HistoryEntryAdded>()
             .collectLatest {
                 blinkProgress.snapTo(0f)
                 repeat(2) {
@@ -492,8 +492,8 @@ private fun KeyButton(
 
     Button(
         onClick = { onCalculatorAction(key.calculatorAction) },
-        onLongClick = key.alternateKeyOrNull?.let { altKey ->
-            { onCalculatorAction(altKey.calculatorAction) }
+        onLongClick = key.alternateKeyOrNull?.let { alternateKey ->
+            { onCalculatorAction(alternateKey.calculatorAction) }
         },
         modifier = modifier,
         colors = ButtonDefaults.buttonColors(

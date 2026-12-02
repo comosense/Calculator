@@ -14,7 +14,7 @@ enum class HistoryRepositoryError {
     DeleteHistoryEntryFailed,
     ClearHistoryFailed,
     TooLarge,
-    InvalidHistory,
+    InvalidHistoryEntry,
 }
 
 class HistoryRepository(
@@ -22,7 +22,7 @@ class HistoryRepository(
 ) {
     val historyEntries: Flow<List<HistoryEntry>> = dataStore.data.map { store ->
         store.historyEntriesList
-            .take(HistoryConstraints.MAX_HISTORY_COUNT)
+            .take(HistoryConstraints.MAX_HISTORY_ENTRY_COUNT)
             .mapNotNull { protoHistoryEntry -> protoHistoryEntry.toHistoryEntryOrNull() }
     }
 
@@ -31,7 +31,7 @@ class HistoryRepository(
         result: List<Symbol>,
     ): Result<Unit, HistoryRepositoryError> {
         if (expression.isEmpty() || result.isEmpty()) {
-            return Result.Err(HistoryRepositoryError.InvalidHistory)
+            return Result.Err(HistoryRepositoryError.InvalidHistoryEntry)
         }
 
         if (expression.size > HistoryConstraints.MAX_EXPRESSION_SIZE ||
@@ -52,7 +52,7 @@ class HistoryRepository(
                 val builder: HistoryStore.Builder = store
                     .toBuilder()
                     .addHistoryEntries(0, historyEntry.toProtoHistoryEntry())
-                while (builder.historyEntriesCount > HistoryConstraints.MAX_HISTORY_COUNT) {
+                while (builder.historyEntriesCount > HistoryConstraints.MAX_HISTORY_ENTRY_COUNT) {
                     builder.removeHistoryEntries(builder.historyEntriesCount - 1)
                 }
                 builder.build()
@@ -67,7 +67,7 @@ class HistoryRepository(
             error = HistoryRepositoryError.DeleteHistoryEntryFailed,
             transform = { store ->
                 val index: Int = store.historyEntriesList
-                    .indexOfFirst { history -> history.id == id }
+                    .indexOfFirst { entry -> entry.id == id }
 
                 if (index < 0) {
                     store

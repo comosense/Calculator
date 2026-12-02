@@ -12,5 +12,5 @@ sealed interface AppEvent {
         data class Calculator(val error: CalculatorError) : Error
     }
 
-    data object HistoryAdded : AppEvent
+    data object HistoryEntryAdded : AppEvent
 }
