@@ -164,7 +164,7 @@ fun AppState.clearExpression(): AppStateUpdateResult =
         ),
     )
 
-fun AppState.dropLastExpressionSymbol(): AppStateUpdateResult =
+fun AppState.removeLastExpressionSymbol(): AppStateUpdateResult =
     AppStateUpdateResult.Success(
         state = if (hasInput) {
             copy(

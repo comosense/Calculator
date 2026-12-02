@@ -40,15 +40,15 @@ enum class AppViewModelError {
 
 sealed interface AppAction {
     data class SetPrecision(val value: Int) : AppAction
-    data class SelectHistoryEntry(val id: String) : AppAction
+    data class ApplyHistoryEntry(val id: String) : AppAction
     data class DeleteHistoryEntry(val id: String) : AppAction
     data object ClearHistory : AppAction
     data object Calculate : AppAction
     data object CancelCalculation : AppAction
-    data class Input(val symbol: Symbol) : AppAction
-    data class InputMultiple(val symbols: List<Symbol>) : AppAction
-    data object Clear : AppAction
-    data object Backspace : AppAction
+    data class AppendExpressionSymbol(val symbol: Symbol) : AppAction
+    data class AppendExpressionSymbols(val symbols: List<Symbol>) : AppAction
+    data object ClearExpression : AppAction
+    data object RemoveLastExpressionSymbol : AppAction
     data object ToggleAngleMode : AppAction
 }
 
@@ -134,15 +134,15 @@ class AppViewModel(
 
         when (action) {
             is AppAction.SetPrecision -> updatePrecision(action.value)
-            is AppAction.SelectHistoryEntry -> selectHistoryEntry(action.id)
+            is AppAction.ApplyHistoryEntry -> applyHistoryEntry(action.id)
             is AppAction.DeleteHistoryEntry -> deleteHistoryEntry(action.id)
             is AppAction.ClearHistory -> clearHistory()
             is AppAction.Calculate -> calculate()
             is AppAction.CancelCalculation -> cancelCalculation()
-            is AppAction.Input -> input(action.symbol)
-            is AppAction.InputMultiple -> inputMultiple(action.symbols)
-            is AppAction.Clear -> clear()
-            is AppAction.Backspace -> backspace()
+            is AppAction.AppendExpressionSymbol -> appendExpression(action.symbol)
+            is AppAction.AppendExpressionSymbols -> appendExpression(action.symbols)
+            is AppAction.ClearExpression -> clearExpression()
+            is AppAction.RemoveLastExpressionSymbol -> removeLastExpressionSymbol()
             is AppAction.ToggleAngleMode -> toggleAngleMode()
         }
     }
@@ -160,7 +160,7 @@ class AppViewModel(
             settingsRepository.updatePrecision(value)
         }
 
-    private fun selectHistoryEntry(
+    private fun applyHistoryEntry(
         id: String,
     ) =
         updateAppState { state ->
@@ -269,12 +269,12 @@ class AppViewModel(
         }
     }
 
-    private fun input(
+    private fun appendExpression(
         symbol: Symbol,
     ) =
-        inputMultiple(listOf(symbol))
+        appendExpression(listOf(symbol))
 
-    private fun inputMultiple(
+    private fun appendExpression(
         symbols: List<Symbol>,
     ) =
         updateAppState { state ->
@@ -284,7 +284,7 @@ class AppViewModel(
             )
         }
 
-    private fun clear() =
+    private fun clearExpression() =
         updateAppState { state ->
             resolveAppStateUpdate(
                 state = state,
@@ -292,11 +292,11 @@ class AppViewModel(
             )
         }
 
-    private fun backspace() =
+    private fun removeLastExpressionSymbol() =
         updateAppState { state ->
             resolveAppStateUpdate(
                 state = state,
-                appStateUpdateResult = state.dropLastExpressionSymbol(),
+                appStateUpdateResult = state.removeLastExpressionSymbol(),
             )
         }
 

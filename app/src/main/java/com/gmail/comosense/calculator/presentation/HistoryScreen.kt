@@ -47,8 +47,8 @@ import com.gmail.comosense.calculator.presentation.theme.AppTheme
 private sealed interface HistoryAction {
     data object Back : HistoryAction
     data object ToggleDeleteMode : HistoryAction
-    data class Select(val id: String) : HistoryAction
-    data object Clear : HistoryAction
+    data class SelectHistoryEntry(val id: String) : HistoryAction
+    data object ClearHistory : HistoryAction
 }
 
 private data class HistoryItemAppearance(
@@ -91,15 +91,15 @@ internal fun HistoryScreen(
             is HistoryAction.ToggleDeleteMode ->
                 deleteMode = !deleteMode
 
-            is HistoryAction.Select ->
+            is HistoryAction.SelectHistoryEntry ->
                 if (deleteMode) {
                     onAppAction(AppAction.DeleteHistoryEntry(action.id))
                 } else {
-                    onAppAction(AppAction.SelectHistoryEntry(action.id))
+                    onAppAction(AppAction.ApplyHistoryEntry(action.id))
                     onBack()
                 }
 
-            is HistoryAction.Clear -> {
+            is HistoryAction.ClearHistory -> {
                 deleteMode = false
                 onAppAction(AppAction.ClearHistory)
             }
@@ -178,7 +178,7 @@ private fun PopulatedHistoryScreen(
 
             if (deleteMode) {
                 EdgeButton(
-                    onClick = { onHistoryAction(HistoryAction.Clear) },
+                    onClick = { onHistoryAction(HistoryAction.ClearHistory) },
                     modifier = edgeButtonModifier,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AppTheme.historyScreenColors.deleteAllButtonContainer,
@@ -300,7 +300,7 @@ private fun HistoryItem(
 
     Button(
         onClick = {
-            onHistoryAction(HistoryAction.Select(historyEntry.id))
+            onHistoryAction(HistoryAction.SelectHistoryEntry(historyEntry.id))
         },
         onLongClick = {
             onHistoryAction(HistoryAction.ToggleDeleteMode)

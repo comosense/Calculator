@@ -34,91 +34,91 @@ private val POWER_OF_TEN_SYMBOLS: List<Symbol> = listOf(
 internal val Key.calculatorAction: CalculatorAction
     get() = when (this) {
         is Key.Positive ->
-            CalculatorAction.App(AppAction.Input(Symbol.Sign.Positive))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Sign.Positive))
 
         is Key.Negative ->
-            CalculatorAction.App(AppAction.Input(Symbol.Sign.Negative))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Sign.Negative))
 
         is Key.Digit ->
-            CalculatorAction.App(AppAction.Input(Symbol.Numeric.Digit(value)))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Numeric.Digit(value)))
 
         is Key.Point ->
-            CalculatorAction.App(AppAction.Input(Symbol.Numeric.Point))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Numeric.Point))
 
         is Key.OpeningParenthesis ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.OpeningParenthesis))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.OpeningParenthesis))
 
         is Key.ClosingParenthesis ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupEnd.ClosingParenthesis))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupEnd.ClosingParenthesis))
 
         is Key.Add ->
-            CalculatorAction.App(AppAction.Input(Symbol.Operator.Add))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Add))
 
         is Key.Subtract ->
-            CalculatorAction.App(AppAction.Input(Symbol.Operator.Subtract))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Subtract))
 
         is Key.Multiply ->
-            CalculatorAction.App(AppAction.Input(Symbol.Operator.Multiply))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Multiply))
 
         is Key.Divide ->
-            CalculatorAction.App(AppAction.Input(Symbol.Operator.Divide))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Divide))
 
         is Key.Equal ->
             CalculatorAction.App(AppAction.Calculate)
 
         is Key.Clear ->
-            CalculatorAction.App(AppAction.Clear)
+            CalculatorAction.App(AppAction.ClearExpression)
 
         is Key.Backspace ->
-            CalculatorAction.App(AppAction.Backspace)
+            CalculatorAction.App(AppAction.RemoveLastExpressionSymbol)
 
         is Key.Euler ->
-            CalculatorAction.App(AppAction.Input(Symbol.Constant.Euler))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Constant.Euler))
 
         is Key.Pi ->
-            CalculatorAction.App(AppAction.Input(Symbol.Constant.Pi))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Constant.Pi))
 
         is Key.Sqrt ->
-            CalculatorAction.App(AppAction.Input(Symbol.PrefixFunction.Sqrt))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.PrefixFunction.Sqrt))
 
         is Key.Power ->
-            CalculatorAction.App(AppAction.Input(Symbol.Operator.Power))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Power))
 
         is Key.Factorial ->
-            CalculatorAction.App(AppAction.Input(Symbol.PostfixOperator.Factorial))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.PostfixOperator.Factorial))
 
         is Key.Log ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Log))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Log))
 
         is Key.Ln ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Ln))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Ln))
 
         is Key.Sin ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Sin))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Sin))
 
         is Key.Cos ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Cos))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Cos))
 
         is Key.Tan ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Tan))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Tan))
 
         is Key.Square ->
-            CalculatorAction.App(AppAction.InputMultiple(SQUARE_SYMBOLS))
+            CalculatorAction.App(AppAction.AppendExpressionSymbols(SQUARE_SYMBOLS))
 
         is Key.PowerOfTen ->
-            CalculatorAction.App(AppAction.InputMultiple(POWER_OF_TEN_SYMBOLS))
+            CalculatorAction.App(AppAction.AppendExpressionSymbols(POWER_OF_TEN_SYMBOLS))
 
         is Key.Exp ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Exp))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Exp))
 
         is Key.Arcsin ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Arcsin))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arcsin))
 
         is Key.Arccos ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Arccos))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arccos))
 
         is Key.Arctan ->
-            CalculatorAction.App(AppAction.Input(Symbol.GroupStart.Function.Arctan))
+            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arctan))
 
         is Key.FunctionMode ->
             CalculatorAction.Ui(UiAction.ToggleFunctionMode)
