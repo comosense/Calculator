@@ -101,13 +101,11 @@ internal class UnifiedValue private constructor(
             return other
         }
 
-        return withRational {
-            UnifiedValue(
-                exactValue = exactValue.add(other.exactValue),
-                approximateValue = approximateValue + other.approximateValue,
-                piCoefficient = piCoefficient + other.piCoefficient,
-            )
-        }
+        return UnifiedValue(
+            exactValue = exactValue.add(other.exactValue),
+            approximateValue = withRational { approximateValue + other.approximateValue },
+            piCoefficient = withRational { piCoefficient + other.piCoefficient },
+        )
     }
 
     fun subtract(
@@ -144,18 +142,22 @@ internal class UnifiedValue private constructor(
                 product
             }
 
-        return withRational {
-            val piSquaredTerm: Rational =
-                if (hasPiCoefficient() && other.hasPiCoefficient()) {
-                    val workingMc: MathContext =
-                        mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
-                    val pi: BigDecimal = BigDecimalMath.pi(workingMc)
-                    val piSquared: Rational = pi.multiply(pi, mc).toRational()
+        val piSquared: BigDecimal? =
+            if (hasPiCoefficient() && other.hasPiCoefficient()) {
+                val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+                val pi: BigDecimal = BigDecimalMath.pi(workingMc)
 
-                    piCoefficient * other.piCoefficient * piSquared
-                } else {
-                    RATIONAL_ZERO
-                }
+                pi.multiply(pi, mc)
+            } else {
+                null
+            }
+
+        return withRational {
+            val piSquaredTerm: Rational = if (piSquared != null) {
+                piCoefficient * other.piCoefficient * piSquared.toRational()
+            } else {
+                RATIONAL_ZERO
+            }
             val exactValueRational: Rational = exactValue.toRational()
             val otherExactValueRational: Rational = other.exactValue.toRational()
             val newApproximateValue: Rational = approximateValue * other.approximateValue +
@@ -187,24 +189,22 @@ internal class UnifiedValue private constructor(
             return ZERO
         }
 
-        return withRational {
-            val denominator: Rational? = other.toRationalOrNull()
-
-            if (denominator != null) {
+        other.toRationalOrNull()?.let { denominator ->
+            return withRational {
                 UnifiedValue(
                     approximateValue = (exactValue.toRational() + approximateValue) / denominator,
                     piCoefficient = piCoefficient / denominator,
                 )
-            } else {
-                val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
-
-                UnifiedValue(
-                    approximateValue = toBigDecimal(workingMc)
-                        .divide(other.toBigDecimal(workingMc), mc)
-                        .toRational(),
-                )
             }
         }
+
+        val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+        val quotient: BigDecimal = toBigDecimal(workingMc)
+            .divide(other.toBigDecimal(workingMc), mc)
+
+        return fromApproximateValue(
+            approximateValue = quotient,
+        )
     }
 
     fun negate(): UnifiedValue =
@@ -239,86 +239,17 @@ internal class UnifiedValue private constructor(
 
     suspend fun toBigDecimal(
         mc: MathContext,
-    ): BigDecimal {
-        if (!hasApproximateValue() && !hasPiCoefficient()) {
-            return exactValue
+    ): BigDecimal =
+        when {
+            !hasApproximateValue() && !hasPiCoefficient() ->
+                exactValue
+
+            !hasPiCoefficient() ->
+                toBigDecimalWithoutPiTerm(mc)
+
+            else ->
+                toBigDecimalWithPiTerm(mc)
         }
-
-        if (!hasPiCoefficient()) {
-            if (!hasExactValue()) {
-                return approximateValue.toBigDecimal(mc)
-            }
-
-            val rationalTerm: Rational = rationalTerm()
-            if (rationalTerm.isZero()) {
-                return BIG_DECIMAL_ZERO
-            }
-
-            val exactValueRational: Rational = withRational { exactValue.toRational() }
-            val approximateValueAbs: Rational = approximateValue.abs()
-            if (exactValueRational.abs() <= approximateValueAbs ||
-                rationalTerm.abs() < approximateValueAbs
-            ) {
-                return rationalTerm.toBigDecimal(mc)
-            }
-
-            val roundedApproximateValue: BigDecimal = approximateValue.toBigDecimal(mc)
-            if (exactValue.scale() > roundedApproximateValue.scale()) {
-                return exactValue
-                    .add(
-                        approximateValue.toBigDecimal(
-                            mc.withExtraPrecision(
-                                EXTRA_PRECISION_FOR_WORKING
-                            )
-                        )
-                    )
-                    .setScale(roundedApproximateValue.scale(), mc.roundingMode)
-            }
-
-            return exactValue.add(roundedApproximateValue)
-        }
-
-        val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
-        val piTerm: BigDecimal = piTerm(workingMc)
-
-        if (hasExactValue() && hasApproximateValue()) {
-            val rationalTerm: Rational = rationalTerm()
-            if (rationalTerm.isZero() ||
-                rationalTerm.abs() < approximateValue.abs()
-            ) {
-                return rationalTerm.toBigDecimal(workingMc)
-                    .add(piTerm)
-                    .round(mc)
-            }
-        }
-
-        val approximatePlusPiTerm: BigDecimal = approximateValue.toBigDecimal(workingMc)
-            .add(piTerm)
-
-        if (!hasExactValue()) {
-            return approximatePlusPiTerm.round(mc)
-        }
-
-        if (approximatePlusPiTerm.signum() == 0) {
-            return exactValue
-        }
-
-        val total: BigDecimal = exactValue.add(approximatePlusPiTerm)
-        val approximatePlusPiTermAbs: BigDecimal = approximatePlusPiTerm.abs()
-        if (exactValue.abs() <= approximatePlusPiTermAbs ||
-            (exactValue.signum() != approximatePlusPiTerm.signum() &&
-                    total.abs() < approximatePlusPiTermAbs)
-        ) {
-            return total.round(mc)
-        }
-
-        val roundedApproximatePlusPiTerm: BigDecimal = approximatePlusPiTerm.round(mc)
-        if (exactValue.scale() > roundedApproximatePlusPiTerm.scale()) {
-            return total.setScale(roundedApproximatePlusPiTerm.scale(), mc.roundingMode)
-        }
-
-        return exactValue.add(roundedApproximatePlusPiTerm)
-    }
 
     fun toBigIntegerExactOrNull(): BigInteger? =
         toRationalOrNull()?.toBigIntegerExactOrNull()
@@ -348,6 +279,86 @@ internal class UnifiedValue private constructor(
         } else {
             null
         }
+    }
+
+    private fun toBigDecimalWithoutPiTerm(
+        mc: MathContext,
+    ): BigDecimal {
+        if (!hasExactValue()) {
+            return approximateValue.toBigDecimal(mc)
+        }
+
+        val exactValueRational: Rational = withRational { exactValue.toRational() }
+        val rationalTerm: Rational = withRational { exactValueRational + approximateValue }
+        if (rationalTerm.isZero()) {
+            return BIG_DECIMAL_ZERO
+        }
+
+        val approximateValueAbs: Rational = approximateValue.abs()
+        if (exactValueRational.abs() <= approximateValueAbs ||
+            rationalTerm.abs() < approximateValueAbs
+        ) {
+            return rationalTerm.toBigDecimal(mc)
+        }
+
+        val roundedApproximateValue: BigDecimal = approximateValue.toBigDecimal(mc)
+        if (exactValue.scale() > roundedApproximateValue.scale()) {
+            val workingApproximateValue: BigDecimal = approximateValue.toBigDecimal(
+                mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
+            )
+
+            return exactValue
+                .add(workingApproximateValue)
+                .setScale(roundedApproximateValue.scale(), mc.roundingMode)
+        }
+
+        return exactValue.add(roundedApproximateValue)
+    }
+
+    private suspend fun toBigDecimalWithPiTerm(
+        mc: MathContext,
+    ): BigDecimal {
+        val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+        val piTerm: BigDecimal = piTerm(workingMc)
+
+        if (hasExactValue() && hasApproximateValue()) {
+            val rationalTerm: Rational = rationalTerm()
+            if (rationalTerm.isZero() ||
+                rationalTerm.abs() < approximateValue.abs()
+            ) {
+                return rationalTerm.toBigDecimal(workingMc)
+                    .add(piTerm)
+                    .round(mc)
+            }
+        }
+
+        val termsWithoutExactValue: BigDecimal =
+            approximateValue.toBigDecimal(workingMc)
+                .add(piTerm)
+
+        if (!hasExactValue()) {
+            return termsWithoutExactValue.round(mc)
+        }
+
+        if (termsWithoutExactValue.signum() == 0) {
+            return exactValue
+        }
+
+        val total: BigDecimal = exactValue.add(termsWithoutExactValue)
+        val termsWithoutExactValueAbs: BigDecimal = termsWithoutExactValue.abs()
+        if (exactValue.abs() <= termsWithoutExactValueAbs ||
+            (exactValue.signum() != termsWithoutExactValue.signum() &&
+                    total.abs() < termsWithoutExactValueAbs)
+        ) {
+            return total.round(mc)
+        }
+
+        val roundedTermsWithoutExactValue: BigDecimal = termsWithoutExactValue.round(mc)
+        if (exactValue.scale() > roundedTermsWithoutExactValue.scale()) {
+            return total.setScale(roundedTermsWithoutExactValue.scale(), mc.roundingMode)
+        }
+
+        return exactValue.add(roundedTermsWithoutExactValue)
     }
 
     private fun hasExactValue(): Boolean =
