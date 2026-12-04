@@ -4,12 +4,6 @@ import android.content.Context
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -20,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -83,19 +76,12 @@ fun WearApp(
         appScreen: AppScreen,
     ) {
         coroutineScope.launch {
-            when (appScreen) {
-                AppScreen.Calculator ->
-                    swipeToDismissBoxState.snapTo(
-                        targetValue = SwipeToDismissValue.Dismissed,
-                    )
-
-                AppScreen.Settings,
-                AppScreen.History -> {
-                    swipeToDismissBoxState.snapTo(
-                        targetValue = SwipeToDismissValue.Default,
-                    )
-                    currentScreen = appScreen
-                }
+            swipeToDismissBoxState.snapTo(
+                targetValue = SwipeToDismissValue.Default,
+            )
+            currentScreen = appScreen
+            if (appScreen == AppScreen.Calculator) {
+                isHistoryDeleteMode = false
             }
         }
     }
@@ -115,6 +101,7 @@ fun WearApp(
 
     LaunchedEffect(swipeToDismissBoxState.currentValue) {
         if (swipeToDismissBoxState.currentValue == SwipeToDismissValue.Dismissed) {
+            swipeToDismissBoxState.snapTo(SwipeToDismissValue.Default)
             currentScreen = AppScreen.Calculator
             isHistoryDeleteMode = false
         }
@@ -124,64 +111,54 @@ fun WearApp(
         LocalLayoutDirection provides LayoutDirection.Ltr,
     ) {
         AppScaffold {
-            CalculatorScreen(
-                appState = appState,
-                calculatorEvents = calculatorEvents,
-                onAppAction = onAppAction,
-                onNavigate = { screen -> changeScreen(screen) },
-                symbolFormatter = symbolFormatter,
-            )
+            val isCalculator: Boolean = (currentScreen == AppScreen.Calculator)
 
-            AnimatedVisibility(
-                visible = (currentScreen != AppScreen.Calculator),
-                enter = fadeIn(
-                    animationSpec = tween(180),
-                ) + scaleIn(
-                    initialScale = 0.875f,
-                    animationSpec = tween(180),
-                ),
-                exit = ExitTransition.None,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                SwipeToDismissBox(
-                    state = swipeToDismissBoxState,
-                    userSwipeEnabled = !isHistoryDeleteMode,
-                    backgroundScrimColor = AppTheme.calculatorScreenColors.background,
-                    backgroundKey = "CalculatorScreen",
-                    contentKey = currentScreen,
-                ) { isBackground ->
-                    if (isBackground) {
-                        CalculatorScreen(
-                            appState = appState,
-                            calculatorEvents = emptyFlow(),
-                            onAppAction = onAppAction,
-                            onNavigate = {},
-                            symbolFormatter = symbolFormatter,
-                        )
-                    } else {
-                        val onBack: () -> Unit = { changeScreen(AppScreen.Calculator) }
+            SwipeToDismissBox(
+                state = swipeToDismissBoxState,
+                userSwipeEnabled = !isCalculator && !isHistoryDeleteMode,
+                backgroundScrimColor = AppTheme.calculatorScreenColors.background,
+                backgroundKey = if (isCalculator) {
+                    "Background"
+                } else {
+                    AppScreen.Calculator
+                },
+                contentKey = currentScreen,
+            ) { isBackground ->
+                if (isBackground || isCalculator) {
+                    CalculatorScreen(
+                        appState = appState,
+                        calculatorEvents = if (isCalculator && !isBackground) {
+                            calculatorEvents
+                        } else {
+                            emptyFlow()
+                        },
+                        onAppAction = onAppAction,
+                        onNavigate = { screen -> changeScreen(screen) },
+                        symbolFormatter = symbolFormatter,
+                    )
+                } else {
+                    val onBack: () -> Unit = { changeScreen(AppScreen.Calculator) }
 
-                        when (currentScreen) {
-                            AppScreen.Settings ->
-                                SettingsScreen(
-                                    settings = appState.settings,
-                                    onAppAction = onAppAction,
-                                    onBack = onBack,
-                                )
+                    when (currentScreen) {
+                        AppScreen.Settings ->
+                            SettingsScreen(
+                                settings = appState.settings,
+                                onAppAction = onAppAction,
+                                onBack = onBack,
+                            )
 
-                            AppScreen.History ->
-                                HistoryScreen(
-                                    historyEntries = appState.historyEntries,
-                                    onAppAction = onAppAction,
-                                    onBack = onBack,
-                                    onDeleteModeChanged = { deleteMode ->
-                                        isHistoryDeleteMode = deleteMode
-                                    },
-                                    symbolFormatter = symbolFormatter,
-                                )
+                        AppScreen.History ->
+                            HistoryScreen(
+                                historyEntries = appState.historyEntries,
+                                onAppAction = onAppAction,
+                                onBack = onBack,
+                                onDeleteModeChanged = { deleteMode ->
+                                    isHistoryDeleteMode = deleteMode
+                                },
+                                symbolFormatter = symbolFormatter,
+                            )
 
-                            AppScreen.Calculator -> Unit
-                        }
+                        AppScreen.Calculator -> Unit
                     }
                 }
             }

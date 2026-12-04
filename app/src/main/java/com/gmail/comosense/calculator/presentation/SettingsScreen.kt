@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Icon
@@ -185,10 +186,12 @@ internal fun SettingsScreen(
                             precisionPickerState.selectedOptionIndex
                         ].toString()
                     },
-                    modifier = Modifier.size(
-                        width = inscribedLength,
-                        height = pickerHeight,
-                    ),
+                    modifier = Modifier
+                        .requestFocusOnHierarchyActive()
+                        .size(
+                            width = inscribedLength,
+                            height = pickerHeight,
+                        ),
                 ) { index ->
                     Text(
                         text = SettingsConstraints.VALID_PRECISIONS[index].toString(),
