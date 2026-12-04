@@ -33,6 +33,7 @@ private val BIG_DECIMAL_NEGATIVE_ONE: BigDecimal = BigDecimal.ONE.negate()
 private val BIG_DECIMAL_ZERO: BigDecimal = BigDecimal.ZERO
 private val BIG_DECIMAL_ONE: BigDecimal = BigDecimal.ONE
 private val BIG_DECIMAL_ONE_HUNDRED_EIGHTY: BigDecimal = 180.toBigDecimal()
+private val BIG_DECIMAL_THREE_HUNDRED_SIXTY: BigDecimal = 360.toBigDecimal()
 private val RATIONAL_NEGATIVE_HALF: Rational = Rational.HALF.negate()
 private val RATIONAL_ZERO: Rational = Rational.ZERO
 private val RATIONAL_HALF: Rational = Rational.HALF
@@ -40,6 +41,7 @@ private val RATIONAL_ONE: Rational = Rational.ONE
 private val RATIONAL_THREE_HALVES: Rational = Rational.ONE + Rational.HALF
 private val RATIONAL_TWO: Rational = 2.toRational()
 private val RATIONAL_ONE_HUNDRED_EIGHTY: Rational = 180.toRational()
+private val RATIONAL_THREE_HUNDRED_SIXTY: Rational = 360.toRational()
 private val SIN_SPECIAL_ANGLES: Map<Rational, UnifiedValue> = mapOf(
     RATIONAL_ZERO to ZERO,
     RATIONAL_ONE to ZERO,
@@ -198,15 +200,15 @@ private suspend fun UnifiedValue.trigonometricFunction(
     )?.let { piMultiple -> specialAngles[piMultiple] }
         ?.let { value -> return value }
 
+    val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+    val radians: BigDecimal = if (isRadians) {
+        toBigDecimal(workingMc)
+    } else {
+        toNormalizedRadians(workingMc)
+    }
+
     return UnifiedValue.fromApproximateValue(
-        approximateValue =
-            calculate(
-                toRadians(
-                    isRadians = isRadians,
-                    mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
-                ),
-                mc,
-            ),
+        approximateValue = calculate(radians, mc),
     )
 }
 
@@ -449,19 +451,26 @@ private fun UnifiedValue.toNormalizedPiMultipleOrNull(
         }?.modulo(RATIONAL_TWO)
     }
 
-private suspend fun UnifiedValue.toRadians(
-    isRadians: Boolean,
+private suspend fun UnifiedValue.toNormalizedRadians(
     mc: MathContext,
-): BigDecimal =
-    if (isRadians) {
-        toBigDecimal(mc)
-    } else {
-        val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+): BigDecimal {
+    val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+    val normalizedDegrees: BigDecimal = toRationalOrNull()?.let { rational ->
+        UnifiedValue.withRational {
+            val modulo: Rational = rational.modulo(RATIONAL_THREE_HUNDRED_SIXTY)
 
-        toBigDecimal(workingMc)
-            .multiply(BigDecimalMath.pi(workingMc))
-            .divide(BIG_DECIMAL_ONE_HUNDRED_EIGHTY, mc)
-    }
+            if (modulo > RATIONAL_ONE_HUNDRED_EIGHTY) {
+                modulo - RATIONAL_THREE_HUNDRED_SIXTY
+            } else {
+                modulo
+            }
+        }.toBigDecimal(workingMc)
+    } ?: toBigDecimal(workingMc).remainder(BIG_DECIMAL_THREE_HUNDRED_SIXTY)
+
+    return normalizedDegrees
+        .multiply(BigDecimalMath.pi(workingMc))
+        .divide(BIG_DECIMAL_ONE_HUNDRED_EIGHTY, mc)
+}
 
 private fun BigDecimal.toSpecialAngleOrNull(
     isRadians: Boolean,

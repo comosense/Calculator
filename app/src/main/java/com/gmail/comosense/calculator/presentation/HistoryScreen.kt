@@ -181,8 +181,8 @@ private fun PopulatedHistoryScreen(
                     onClick = { onHistoryAction(HistoryAction.ClearHistory) },
                     modifier = edgeButtonModifier,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AppTheme.historyScreenColors.deleteAllButtonContainer,
-                        contentColor = AppTheme.historyScreenColors.deleteAllButtonContent,
+                        containerColor = AppTheme.historyScreenColors.clearHistoryButtonContainer,
+                        contentColor = AppTheme.historyScreenColors.clearHistoryButtonContent,
                     ),
                 ) {
                     Text(

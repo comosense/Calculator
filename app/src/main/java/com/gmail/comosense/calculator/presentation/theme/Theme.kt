@@ -88,8 +88,8 @@ fun AppTheme(
             deleteHistoryEntryResult = MaterialTheme.colorScheme.onTertiaryContainer,
             backButtonContainer = MaterialTheme.colorScheme.primaryContainer,
             backButtonContent = MaterialTheme.colorScheme.onPrimaryContainer,
-            deleteAllButtonContainer = MaterialTheme.colorScheme.errorContainer,
-            deleteAllButtonContent = MaterialTheme.colorScheme.onErrorContainer,
+            clearHistoryButtonContainer = MaterialTheme.colorScheme.errorContainer,
+            clearHistoryButtonContent = MaterialTheme.colorScheme.onErrorContainer,
         )
         val calculatorScreenColors = CalculatorScreenColors(
             background = MaterialTheme.colorScheme.background,

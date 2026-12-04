@@ -6,7 +6,7 @@ import com.gmail.comosense.calculator.domain.Symbol
 sealed interface AppStateUpdateResult {
     data class Success(val state: AppState) : AppStateUpdateResult
     data object HistoryEntryNotFound : AppStateUpdateResult
-    data object HistoryEntryInsertionNotAllowed : AppStateUpdateResult
+    data object HistoryEntryNotAppendable : AppStateUpdateResult
     data object ExpressionTooLarge : AppStateUpdateResult
     data object InvalidInput : AppStateUpdateResult
 }
@@ -142,7 +142,7 @@ fun AppState.applyHistoryEntry(
     }
 
     if (!canAppend(symbols)) {
-        return AppStateUpdateResult.HistoryEntryInsertionNotAllowed
+        return AppStateUpdateResult.HistoryEntryNotAppendable
     }
 
     if (expression.size + symbols.size > MAX_EXPRESSION_SIZE) {

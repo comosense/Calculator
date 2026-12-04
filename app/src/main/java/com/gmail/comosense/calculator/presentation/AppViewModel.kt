@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 
 enum class AppViewModelError {
     HistoryEntryNotFound,
-    HistoryEntryInsertionNotAllowed,
+    HistoryEntryNotAppendable,
     ExpressionTooLarge,
     InvalidInput,
 }
@@ -345,10 +345,10 @@ class AppViewModel(
                     event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotFound),
                 )
 
-            is AppStateUpdateResult.HistoryEntryInsertionNotAllowed ->
+            is AppStateUpdateResult.HistoryEntryNotAppendable ->
                 AppStateTransition(
                     state = state,
-                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryInsertionNotAllowed),
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotAppendable),
                 )
 
             is AppStateUpdateResult.ExpressionTooLarge ->

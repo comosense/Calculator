@@ -28,8 +28,8 @@ data class HistoryScreenColors(
     val deleteHistoryEntryResult: Color,
     val backButtonContainer: Color,
     val backButtonContent: Color,
-    val deleteAllButtonContainer: Color,
-    val deleteAllButtonContent: Color,
+    val clearHistoryButtonContainer: Color,
+    val clearHistoryButtonContent: Color,
 )
 
 @Immutable

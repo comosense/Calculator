@@ -254,11 +254,28 @@ internal class UnifiedValue private constructor(
                 return BIG_DECIMAL_ZERO
             }
 
-            if (rationalTerm.abs() < approximateValue.abs()) {
+            val exactValueRational: Rational = withRational { exactValue.toRational() }
+            val approximateValueAbs: Rational = approximateValue.abs()
+            if (exactValueRational.abs() <= approximateValueAbs ||
+                rationalTerm.abs() < approximateValueAbs
+            ) {
                 return rationalTerm.toBigDecimal(mc)
             }
 
-            return exactValue.add(approximateValue.toBigDecimal(mc))
+            val roundedApproximateValue: BigDecimal = approximateValue.toBigDecimal(mc)
+            if (exactValue.scale() > roundedApproximateValue.scale()) {
+                return exactValue
+                    .add(
+                        approximateValue.toBigDecimal(
+                            mc.withExtraPrecision(
+                                EXTRA_PRECISION_FOR_WORKING
+                            )
+                        )
+                    )
+                    .setScale(roundedApproximateValue.scale(), mc.roundingMode)
+            }
+
+            return exactValue.add(roundedApproximateValue)
         }
 
         val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
@@ -277,16 +294,30 @@ internal class UnifiedValue private constructor(
 
         val approximatePlusPiTerm: BigDecimal = approximateValue.toBigDecimal(workingMc)
             .add(piTerm)
-        val total: BigDecimal = exactValue.add(approximatePlusPiTerm)
 
-        return if (hasExactValue() &&
-            exactValue.signum() != approximatePlusPiTerm.signum() &&
-            total.abs() < approximatePlusPiTerm.abs()
-        ) {
-            total.round(mc)
-        } else {
-            exactValue.add(approximatePlusPiTerm.round(mc))
+        if (!hasExactValue()) {
+            return approximatePlusPiTerm.round(mc)
         }
+
+        if (approximatePlusPiTerm.signum() == 0) {
+            return exactValue
+        }
+
+        val total: BigDecimal = exactValue.add(approximatePlusPiTerm)
+        val approximatePlusPiTermAbs: BigDecimal = approximatePlusPiTerm.abs()
+        if (exactValue.abs() <= approximatePlusPiTermAbs ||
+            (exactValue.signum() != approximatePlusPiTerm.signum() &&
+                    total.abs() < approximatePlusPiTermAbs)
+        ) {
+            return total.round(mc)
+        }
+
+        val roundedApproximatePlusPiTerm: BigDecimal = approximatePlusPiTerm.round(mc)
+        if (exactValue.scale() > roundedApproximatePlusPiTerm.scale()) {
+            return total.setScale(roundedApproximatePlusPiTerm.scale(), mc.roundingMode)
+        }
+
+        return exactValue.add(roundedApproximatePlusPiTerm)
     }
 
     fun toBigIntegerExactOrNull(): BigInteger? =

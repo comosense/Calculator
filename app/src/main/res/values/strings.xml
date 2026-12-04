@@ -5,14 +5,14 @@
     <string name="history_screen_no_history">No history yet</string>
     <string name="history_screen_clear">Delete all</string>
     <string name="app_view_model_error_history_entry_not_found">History not found</string>
-    <string name="app_view_model_error_history_entry_insertion_not_allowed">Cannot insert here</string>
+    <string name="app_view_model_error_history_entry_not_appendable">Cannot insert here</string>
     <string name="app_view_model_error_expression_too_large">Expression too large</string>
     <string name="settings_repository_error_precision_update_failed">Failed to save setting</string>
     <string name="history_repository_error_add_history_entry_failed">Failed to save history</string>
     <string name="history_repository_error_delete_history_entry_failed">Failed to delete history</string>
     <string name="history_repository_error_clear_history_failed">Failed to clear history</string>
     <string name="history_repository_error_too_large">History too large</string>
-    <string name="history_repository_error_invalid_history">Invalid history</string>
+    <string name="history_repository_error_invalid_history_entry">Invalid history entry</string>
     <string name="calculator_error_unsupported">Unsupported format</string>
     <string name="calculator_error_result_too_large">Result too large</string>
     <string name="calculator_error_invalid_expression">Invalid expression</string>
