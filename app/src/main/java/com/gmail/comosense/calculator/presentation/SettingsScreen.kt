@@ -46,6 +46,7 @@ import com.gmail.comosense.calculator.R
 import com.gmail.comosense.calculator.data.Settings
 import com.gmail.comosense.calculator.data.SettingsConstraints
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -67,6 +68,7 @@ internal fun SettingsScreen(
     }
 
     ScreenScaffold(timeText = {}) {
+        val coroutineScope: CoroutineScope = rememberCoroutineScope()
         val precisionIndex: Int = SettingsConstraints.VALID_PRECISIONS
             .indexOf(settings.precision)
             .takeIf { index -> index >= 0 }
@@ -117,7 +119,6 @@ internal fun SettingsScreen(
                 .fillMaxSize()
                 .background(AppTheme.settingsScreenColors.background),
         ) {
-            val coroutineScope = rememberCoroutineScope()
             val displayWidth: Dp = maxWidth
             val displayHeight: Dp = maxHeight
 
