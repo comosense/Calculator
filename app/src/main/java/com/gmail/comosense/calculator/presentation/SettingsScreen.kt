@@ -2,20 +2,24 @@ package com.gmail.comosense.calculator.presentation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -46,6 +50,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
@@ -112,6 +117,7 @@ internal fun SettingsScreen(
                 .fillMaxSize()
                 .background(AppTheme.settingsScreenColors.background),
         ) {
+            val coroutineScope = rememberCoroutineScope()
             val displayWidth: Dp = maxWidth
             val displayHeight: Dp = maxHeight
 
@@ -193,11 +199,32 @@ internal fun SettingsScreen(
                             height = pickerHeight,
                         ),
                 ) { index ->
-                    Text(
-                        text = SettingsConstraints.VALID_PRECISIONS[index].toString(),
-                        color = AppTheme.settingsScreenColors.picker,
-                        fontSize = AppTheme.settingsScreenDimensions.pickerFontSize,
-                    )
+                    val isEnabled: Boolean by remember(index, precisionPickerState) {
+                        derivedStateOf {
+                            index != precisionPickerState.selectedOptionIndex
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(
+                                enabled = isEnabled,
+                                interactionSource = null,
+                                indication = null,
+                            ) {
+                                coroutineScope.launch {
+                                    precisionPickerState.animateScrollToOption(index)
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = SettingsConstraints.VALID_PRECISIONS[index].toString(),
+                            color = AppTheme.settingsScreenColors.picker,
+                            fontSize = AppTheme.settingsScreenDimensions.pickerFontSize,
+                        )
+                    }
                 }
 
                 EdgeButton(
