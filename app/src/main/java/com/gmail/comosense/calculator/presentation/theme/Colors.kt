@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 @Immutable
-data class SettingsScreenColors(
+internal data class SettingsScreenColors(
     val background: Color,
     val label: Color,
     val subLabel: Color,
@@ -14,26 +14,26 @@ data class SettingsScreenColors(
 )
 
 @Immutable
-data class HistoryScreenColors(
+internal data class HistoryScreenColors(
     val background: Color,
     val emptyState: Color,
-    val historyEntryContainer: Color,
-    val historyEntryContent: Color,
-    val historyEntryExpression: Color,
-    val historyEntryResult: Color,
-    val deleteHistoryEntryContainer: Color,
-    val deleteHistoryEntryContent: Color,
-    val deleteHistoryEntryIcon: Color,
-    val deleteHistoryEntryExpression: Color,
-    val deleteHistoryEntryResult: Color,
+    val entryContainer: Color,
+    val entryContent: Color,
+    val entryExpression: Color,
+    val entryResult: Color,
+    val deleteEntryContainer: Color,
+    val deleteEntryContent: Color,
+    val deleteEntryIcon: Color,
+    val deleteEntryExpression: Color,
+    val deleteEntryResult: Color,
     val backButtonContainer: Color,
     val backButtonContent: Color,
-    val clearHistoryButtonContainer: Color,
-    val clearHistoryButtonContent: Color,
+    val clearButtonContainer: Color,
+    val clearButtonContent: Color,
 )
 
 @Immutable
-data class CalculatorScreenColors(
+internal data class CalculatorScreenColors(
     val background: Color,
     val expression: Color,
     val expressionBlinkBackground: Color,

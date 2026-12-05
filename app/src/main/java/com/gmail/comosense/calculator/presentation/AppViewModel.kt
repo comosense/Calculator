@@ -31,34 +31,55 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class AppViewModelError {
-    HistoryEntryNotFound, HistoryEntryNotAppendable, ExpressionTooLarge, InvalidInput,
+internal enum class AppViewModelError {
+    HistoryEntryNotFound,
+    HistoryEntryNotAppendable,
+    ExpressionTooLarge,
+    InvalidInput,
 }
 
-sealed interface AppAction {
-    data class SetPrecision(val value: Int) : AppAction
-    data class ApplyHistoryEntry(val id: String) : AppAction
-    data class DeleteHistoryEntry(val id: String) : AppAction
+internal sealed interface AppAction {
+    data class SetPrecision(
+        val value: Int,
+    ) : AppAction
+
+    data class ApplyHistoryEntry(
+        val id: String,
+    ) : AppAction
+
+    data class DeleteHistoryEntry(
+        val id: String,
+    ) : AppAction
+
     data object ClearHistory : AppAction
     data object Calculate : AppAction
     data object CancelCalculation : AppAction
-    data class AppendExpressionSymbol(val symbol: Symbol) : AppAction
-    data class AppendExpressionSymbols(val symbols: List<Symbol>) : AppAction
+    data class AppendExpressionSymbol(
+        val symbol: Symbol,
+    ) : AppAction
+
+    data class AppendExpressionSymbols(
+        val symbols: List<Symbol>,
+    ) : AppAction
+
     data object ClearExpression : AppAction
     data object RemoveLastExpressionSymbol : AppAction
     data object ToggleAngleMode : AppAction
 }
 
-class AppViewModel(
+internal class AppViewModel(
     private val settingsRepository: SettingsRepository,
     private val historyRepository: HistoryRepository,
 ) : ViewModel() {
     class Factory(
         private val application: Application,
     ) : ViewModelProvider.Factory {
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        override fun <T : ViewModel> create(
+            modelClass: Class<T>,
+        ): T {
             if (AppViewModel::class.java.isAssignableFrom(modelClass)) {
-                @Suppress("UNCHECKED_CAST") return AppViewModel(
+                @Suppress("UNCHECKED_CAST")
+                return AppViewModel(
                     settingsRepository = SettingsRepository(
                         dataStore = application.settingsDataStore,
                     ),
@@ -141,10 +162,11 @@ class AppViewModel(
         }
     }
 
-    private fun AppAction.isAllowedWhileCalculating(): Boolean = when (this) {
-        is AppAction.CancelCalculation -> true
-        else -> false
-    }
+    private fun AppAction.isAllowedWhileCalculating(): Boolean =
+        when (this) {
+            is AppAction.CancelCalculation -> true
+            else -> false
+        }
 
     private fun updatePrecision(
         value: Int,
@@ -216,7 +238,9 @@ class AppViewModel(
                 currentCoroutineContext().ensureActive()
 
                 val result: List<Symbol> = when (calculatedResult) {
-                    is Result.Ok -> calculatedResult.value
+                    is Result.Ok -> {
+                        calculatedResult.value
+                    }
 
                     is Result.Err -> {
                         _appEvents.trySend(AppEvent.Error.Calculator(calculatedResult.error))
@@ -252,7 +276,9 @@ class AppViewModel(
         calculateJob?.cancel()
     }
 
-    private fun finishCalculation(job: Job?) {
+    private fun finishCalculation(
+        job: Job?,
+    ) {
         if (calculateJob !== job) {
             return
         }
@@ -334,31 +360,32 @@ class AppViewModel(
     private fun resolveAppStateUpdate(
         state: AppState,
         appStateUpdateResult: AppStateUpdateResult,
-    ): AppStateTransition = when (appStateUpdateResult) {
-        is AppStateUpdateResult.Success -> AppStateTransition(
-            state = appStateUpdateResult.state,
-        )
+    ): AppStateTransition =
+        when (appStateUpdateResult) {
+            is AppStateUpdateResult.Success -> AppStateTransition(
+                state = appStateUpdateResult.state,
+            )
 
-        is AppStateUpdateResult.HistoryEntryNotFound -> AppStateTransition(
-            state = state,
-            event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotFound),
-        )
+            is AppStateUpdateResult.HistoryEntryNotFound -> AppStateTransition(
+                state = state,
+                event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotFound),
+            )
 
-        is AppStateUpdateResult.HistoryEntryNotAppendable -> AppStateTransition(
-            state = state,
-            event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotAppendable),
-        )
+            is AppStateUpdateResult.HistoryEntryNotAppendable -> AppStateTransition(
+                state = state,
+                event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotAppendable),
+            )
 
-        is AppStateUpdateResult.ExpressionTooLarge -> AppStateTransition(
-            state = state,
-            event = AppEvent.Error.AppViewModel(AppViewModelError.ExpressionTooLarge),
-        )
+            is AppStateUpdateResult.ExpressionTooLarge -> AppStateTransition(
+                state = state,
+                event = AppEvent.Error.AppViewModel(AppViewModelError.ExpressionTooLarge),
+            )
 
-        is AppStateUpdateResult.InvalidInput -> AppStateTransition(
-            state = state,
-            event = AppEvent.Error.AppViewModel(AppViewModelError.InvalidInput),
-        )
-    }
+            is AppStateUpdateResult.InvalidInput -> AppStateTransition(
+                state = state,
+                event = AppEvent.Error.AppViewModel(AppViewModelError.InvalidInput),
+            )
+        }
 
     private fun launchSettingsRepositoryAction(
         successEvent: AppEvent? = null,

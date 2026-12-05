@@ -1,13 +1,15 @@
 package com.gmail.comosense.calculator.domain
 
-sealed interface Symbol {
+internal sealed interface Symbol {
     sealed interface Sign : Symbol {
         data object Positive : Sign
         data object Negative : Sign
     }
 
     sealed interface Numeric : Symbol {
-        data class Digit(val value: Int) : Numeric {
+        data class Digit(
+            val value: Int,
+        ) : Numeric {
             init {
                 require(value in 0..9)
             }

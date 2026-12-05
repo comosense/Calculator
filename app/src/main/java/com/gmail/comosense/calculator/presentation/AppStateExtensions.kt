@@ -3,8 +3,11 @@ package com.gmail.comosense.calculator.presentation
 import com.gmail.comosense.calculator.common.Constraints
 import com.gmail.comosense.calculator.domain.Symbol
 
-sealed interface AppStateUpdateResult {
-    data class Success(val state: AppState) : AppStateUpdateResult
+internal sealed interface AppStateUpdateResult {
+    data class Success(
+        val state: AppState,
+    ) : AppStateUpdateResult
+
     data object HistoryEntryNotFound : AppStateUpdateResult
     data object HistoryEntryNotAppendable : AppStateUpdateResult
     data object ExpressionTooLarge : AppStateUpdateResult
@@ -14,18 +17,18 @@ sealed interface AppStateUpdateResult {
 private const val MAX_EXPRESSION_SIZE: Int = Constraints.MAX_EXPRESSION_SIZE
 private const val MAX_NESTING_DEPTH: Int = Constraints.MAX_NESTING_DEPTH
 
-val AppState.baseExpression: List<Symbol>
+internal val AppState.baseExpression: List<Symbol>
     get() = input.ifEmpty { result }
-val AppState.completionExpression: List<Symbol>
+internal val AppState.completionExpression: List<Symbol>
     get() = List(NestingDepthTracker(input).openGroupCount) {
         Symbol.GroupEnd.ClosingParenthesis
     }
-val AppState.expression: List<Symbol>
+internal val AppState.expression: List<Symbol>
     get() = baseExpression + completionExpression
-val AppState.hasInput: Boolean
+internal val AppState.hasInput: Boolean
     get() = input.isNotEmpty()
 
-fun AppState.appendExpression(
+internal fun AppState.appendExpression(
     symbols: List<Symbol>,
 ): AppStateUpdateResult {
     val firstSymbol: Symbol = symbols.firstOrNull()
@@ -42,8 +45,10 @@ fun AppState.appendExpression(
     }
 
     val baseInput: List<Symbol> = if (
-        (firstSymbol is Symbol.Operator ||
-            firstSymbol is Symbol.PostfixOperator) &&
+        (
+            firstSymbol is Symbol.Operator ||
+                firstSymbol is Symbol.PostfixOperator
+            ) &&
         currentInput.lastOrNull() is Symbol.Operator
     ) {
         currentInput.dropLast(1)
@@ -70,7 +75,7 @@ fun AppState.appendExpression(
     )
 }
 
-fun AppState.applyResult(
+internal fun AppState.applyResult(
     symbols: List<Symbol>,
 ): AppStateUpdateResult {
     if (symbols.size > MAX_EXPRESSION_SIZE) {
@@ -85,7 +90,7 @@ fun AppState.applyResult(
     )
 }
 
-fun AppState.applyHistoryEntry(
+internal fun AppState.applyHistoryEntry(
     id: String,
 ): AppStateUpdateResult {
     val symbols: List<Symbol> = historyEntries
@@ -112,7 +117,7 @@ fun AppState.applyHistoryEntry(
     )
 }
 
-fun AppState.clearExpression(): AppStateUpdateResult =
+internal fun AppState.clearExpression(): AppStateUpdateResult =
     AppStateUpdateResult.Success(
         state = copy(
             result = emptyList(),
@@ -120,7 +125,7 @@ fun AppState.clearExpression(): AppStateUpdateResult =
         ),
     )
 
-fun AppState.removeLastExpressionSymbol(): AppStateUpdateResult =
+internal fun AppState.removeLastExpressionSymbol(): AppStateUpdateResult =
     AppStateUpdateResult.Success(
         state = if (hasInput) {
             copy(
@@ -131,14 +136,14 @@ fun AppState.removeLastExpressionSymbol(): AppStateUpdateResult =
         },
     )
 
-fun AppState.toggleAngleMode(): AppStateUpdateResult =
+internal fun AppState.toggleAngleMode(): AppStateUpdateResult =
     AppStateUpdateResult.Success(
         state = copy(
             isRadians = !isRadians,
         ),
     )
 
-fun AppState.canAppend(
+internal fun AppState.canAppend(
     symbol: Symbol,
 ): Boolean =
     canAppend(
@@ -146,7 +151,7 @@ fun AppState.canAppend(
         nestingDepthTracker = { NestingDepthTracker(input) },
     )
 
-fun AppState.canAppend(
+private fun AppState.canAppend(
     symbols: List<Symbol>,
 ): Boolean {
     if (symbols.isEmpty()) {
@@ -184,32 +189,38 @@ private fun AppState.canAppend(
     val previous: Symbol? = input.lastOrNull()
 
     return when (symbol) {
-        is Symbol.Numeric.Point ->
+        is Symbol.Numeric.Point -> {
             symbol.isAppendableAfter(previous) &&
                 input.takeLastWhile { joiningSymbol -> joiningSymbol is Symbol.Numeric }
                     .none { joiningSymbol -> joiningSymbol is Symbol.Numeric.Point }
+        }
 
         is Symbol.PrefixFunction,
         is Symbol.GroupStart,
-            ->
+        -> {
             symbol.isAppendableAfter(previous) &&
                 nestingDepthTracker().depth < MAX_NESTING_DEPTH
+        }
 
-        is Symbol.GroupEnd ->
+        is Symbol.GroupEnd -> {
             symbol.isAppendableAfter(previous) &&
                 nestingDepthTracker().openGroupCount > 0
+        }
 
-        is Symbol.Operator.Power ->
+        is Symbol.Operator.Power -> {
             symbol.isAppendableAfter(previous ?: result.lastOrNull()) &&
                 nestingDepthTracker().depth < MAX_NESTING_DEPTH
+        }
 
         is Symbol.Operator,
         is Symbol.PostfixOperator,
-            ->
+        -> {
             symbol.isAppendableAfter(previous ?: result.lastOrNull())
+        }
 
-        else ->
+        else -> {
             symbol.isAppendableAfter(previous)
+        }
     }
 }
 
@@ -220,18 +231,21 @@ private fun AppState.symbolsToAppendOrNull(
         symbols
     } else {
         when (symbols.firstOrNull()) {
-            is Symbol.Numeric.Point ->
+            is Symbol.Numeric.Point -> {
                 listOf(Symbol.Numeric.Digit(0)) + symbols
+            }
 
             is Symbol.Numeric.Digit,
             is Symbol.Constant,
             is Symbol.PrefixFunction,
             is Symbol.GroupStart,
-                ->
+            -> {
                 listOf(Symbol.Operator.Multiply) + symbols
+            }
 
-            else ->
+            else -> {
                 return null
+            }
         }.takeIf(::canAppend)
     }
 
@@ -239,36 +253,41 @@ private fun Symbol.isAppendableAfter(
     previous: Symbol?,
 ): Boolean =
     when (this) {
-        is Symbol.Sign ->
+        is Symbol.Sign -> {
             previous == null ||
                 previous is Symbol.PrefixFunction ||
                 previous is Symbol.GroupStart ||
                 previous is Symbol.Operator
+        }
 
-        is Symbol.Numeric.Digit ->
+        is Symbol.Numeric.Digit -> {
             previous !is Symbol.Constant &&
                 previous !is Symbol.GroupEnd &&
                 previous !is Symbol.PostfixOperator
+        }
 
-        is Symbol.Numeric.Point ->
+        is Symbol.Numeric.Point -> {
             previous is Symbol.Numeric.Digit
+        }
 
         is Symbol.Constant,
         is Symbol.PrefixFunction,
         is Symbol.GroupStart,
-            ->
+        -> {
             previous == null ||
                 previous is Symbol.Sign ||
                 previous is Symbol.PrefixFunction ||
                 previous is Symbol.GroupStart ||
                 previous is Symbol.Operator
+        }
 
         is Symbol.GroupEnd,
         is Symbol.Operator,
         is Symbol.PostfixOperator,
-            ->
+        -> {
             previous is Symbol.Numeric.Digit ||
                 previous is Symbol.Constant ||
                 previous is Symbol.GroupEnd ||
                 previous is Symbol.PostfixOperator
+        }
     }

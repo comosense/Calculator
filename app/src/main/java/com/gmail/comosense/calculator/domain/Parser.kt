@@ -1,10 +1,10 @@
 package com.gmail.comosense.calculator.domain
 
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import java.math.BigDecimal
 import java.math.MathContext
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 internal class IllegalFactorException : IllegalArgumentException()
 internal class InvalidNumericFormatException : IllegalArgumentException()
@@ -90,7 +90,9 @@ internal class Parser(
                     )
                 }
 
-                else -> break
+                else -> {
+                    break
+                }
             }
         }
 
@@ -136,7 +138,9 @@ internal class Parser(
                     )
                 }
 
-                else -> break
+                else -> {
+                    break
+                }
             }
         }
 
@@ -155,8 +159,9 @@ internal class Parser(
             coroutineContext.ensureActive()
 
             when (cursor.peek()) {
-                is Symbol.Sign.Positive ->
+                is Symbol.Sign.Positive -> {
                     cursor.consume()
+                }
 
                 is Symbol.Sign.Negative -> {
                     cursor.consume()
@@ -164,7 +169,9 @@ internal class Parser(
                     negative = !negative
                 }
 
-                else -> break
+                else -> {
+                    break
+                }
             }
         }
 
@@ -202,7 +209,9 @@ internal class Parser(
                 )
             }
 
-            else -> base
+            else -> {
+                base
+            }
         }
     }
 
@@ -227,7 +236,9 @@ internal class Parser(
                     value = value.factorial()
                 }
 
-                else -> break
+                else -> {
+                    break
+                }
             }
         }
 
@@ -239,10 +250,11 @@ internal class Parser(
         mc: MathContext,
     ): UnifiedValue =
         when (val symbol: Symbol? = cursor.peek()) {
-            is Symbol.Numeric ->
+            is Symbol.Numeric -> {
                 parseNumeric(
                     cursor = cursor,
                 )
+            }
 
             is Symbol.Constant -> {
                 cursor.consume()
@@ -288,7 +300,9 @@ internal class Parser(
                 )
             }
 
-            else -> throw MissingFactorException()
+            else -> {
+                throw MissingFactorException()
+            }
         }
 
     private suspend fun parseGroupedExpression(
@@ -330,7 +344,9 @@ internal class Parser(
                     buffer.append('.')
                 }
 
-                else -> break
+                else -> {
+                    break
+                }
             }
         }
 
@@ -347,13 +363,15 @@ internal class Parser(
         mc: MathContext,
     ): UnifiedValue =
         when (constant) {
-            Symbol.Constant.Pi ->
+            Symbol.Constant.Pi -> {
                 UnifiedValue.pi()
+            }
 
-            Symbol.Constant.Euler ->
+            Symbol.Constant.Euler -> {
                 UnifiedValue.e(
                     mc = mc,
                 )
+            }
         }
 
     private suspend fun applyFunction(
@@ -362,10 +380,11 @@ internal class Parser(
         mc: MathContext,
     ): UnifiedValue =
         when (function) {
-            Symbol.PrefixFunction.Sqrt ->
+            Symbol.PrefixFunction.Sqrt -> {
                 value.sqrt(
                     mc = mc,
                 )
+            }
         }
 
     private suspend fun applyFunction(
@@ -374,55 +393,64 @@ internal class Parser(
         mc: MathContext,
     ): UnifiedValue =
         when (function) {
-            Symbol.GroupStart.Function.Exp ->
+            Symbol.GroupStart.Function.Exp -> {
                 value.exp(
                     mc = mc,
                 )
+            }
 
-            Symbol.GroupStart.Function.Ln ->
+            Symbol.GroupStart.Function.Ln -> {
                 value.ln(
                     mc = mc,
                 )
+            }
 
-            Symbol.GroupStart.Function.Log ->
+            Symbol.GroupStart.Function.Log -> {
                 value.log(
                     mc = mc,
                 )
+            }
 
-            Symbol.GroupStart.Function.Sin ->
+            Symbol.GroupStart.Function.Sin -> {
                 value.sin(
                     isRadians = isRadians,
                     mc = mc,
                 )
+            }
 
-            Symbol.GroupStart.Function.Cos ->
+            Symbol.GroupStart.Function.Cos -> {
                 value.cos(
                     isRadians = isRadians,
                     mc = mc,
                 )
+            }
 
-            Symbol.GroupStart.Function.Tan ->
+            Symbol.GroupStart.Function.Tan -> {
                 value.tan(
                     isRadians = isRadians,
                     mc = mc,
                 )
+            }
 
-            Symbol.GroupStart.Function.Arcsin ->
+            Symbol.GroupStart.Function.Arcsin -> {
                 value.arcsin(
                     isRadians = isRadians,
                     mc = mc,
                 )
+            }
 
-            Symbol.GroupStart.Function.Arccos ->
+            Symbol.GroupStart.Function.Arccos -> {
                 value.arccos(
                     isRadians = isRadians,
                     mc = mc,
                 )
+            }
 
-            Symbol.GroupStart.Function.Arctan ->
+            Symbol.GroupStart.Function.Arctan -> {
                 value.arctan(
                     isRadians = isRadians,
                     mc = mc,
                 )
+            }
         }
 }

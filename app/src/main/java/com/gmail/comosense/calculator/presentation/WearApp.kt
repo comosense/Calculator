@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
-fun WearApp(
+internal fun WearApp(
     appState: AppState,
     appEvents: Flow<AppEvent>,
     onAppAction: (AppAction) -> Unit,
@@ -113,14 +113,15 @@ fun WearApp(
                     )
                 } else {
                     when (val screen: AppScreen = wearAppState.currentScreen) {
-                        is AppScreen.Settings ->
+                        is AppScreen.Settings -> {
                             SettingsScreen(
                                 settings = appState.settings,
                                 onAppAction = onAppAction,
                                 onBack = wearAppState::navigateBack,
                             )
+                        }
 
-                        is AppScreen.History ->
+                        is AppScreen.History -> {
                             HistoryScreen(
                                 historyEntries = appState.historyEntries,
                                 isDeleteMode = screen.isDeleteMode,
@@ -129,8 +130,9 @@ fun WearApp(
                                 onBack = wearAppState::navigateBack,
                                 symbolFormatter = symbolFormatter,
                             )
+                        }
 
-                        is AppScreen.Calculator -> Unit
+                        is AppScreen.Calculator -> {}
                     }
                 }
             }
@@ -177,8 +179,9 @@ private fun HandleEvent(
                             }
                         }
 
-                        is AppEvent.HistoryEntryAdded ->
+                        is AppEvent.HistoryEntryAdded -> {
                             currentOnCalculatorEvent(CalculatorEvent.HistoryEntryAdded)
+                        }
                     }
                 }
             }
@@ -196,43 +199,120 @@ private fun AppEvent.Error.messageResourceId(): Int? =
 
 private fun AppViewModelError.messageResourceId(): Int? =
     when (this) {
-        AppViewModelError.HistoryEntryNotFound -> R.string.app_view_model_error_history_entry_not_found
-        AppViewModelError.HistoryEntryNotAppendable -> R.string.app_view_model_error_history_entry_not_appendable
-        AppViewModelError.ExpressionTooLarge -> R.string.app_view_model_error_expression_too_large
-        AppViewModelError.InvalidInput -> null
+        AppViewModelError.HistoryEntryNotFound -> {
+            R.string.app_view_model_error_history_entry_not_found
+        }
+
+        AppViewModelError.HistoryEntryNotAppendable -> {
+            R.string.app_view_model_error_history_entry_not_appendable
+        }
+
+        AppViewModelError.ExpressionTooLarge -> {
+            R.string.app_view_model_error_expression_too_large
+        }
+
+        AppViewModelError.InvalidInput -> {
+            null
+        }
     }
 
 private fun SettingsRepositoryError.messageResourceId(): Int? =
     when (this) {
-        SettingsRepositoryError.RepairFailed -> null
-        SettingsRepositoryError.PrecisionUpdateFailed -> R.string.settings_repository_error_precision_update_failed
+        SettingsRepositoryError.RepairFailed -> {
+            null
+        }
+
+        SettingsRepositoryError.PrecisionUpdateFailed -> {
+            R.string.settings_repository_error_precision_update_failed
+        }
     }
 
 private fun HistoryRepositoryError.messageResourceId(): Int =
     when (this) {
-        HistoryRepositoryError.AddHistoryEntryFailed -> R.string.history_repository_error_add_history_entry_failed
-        HistoryRepositoryError.DeleteHistoryEntryFailed -> R.string.history_repository_error_delete_history_entry_failed
-        HistoryRepositoryError.ClearHistoryFailed -> R.string.history_repository_error_clear_history_failed
-        HistoryRepositoryError.TooLarge -> R.string.history_repository_error_too_large
-        HistoryRepositoryError.InvalidHistoryEntry -> R.string.history_repository_error_invalid_history_entry
+        HistoryRepositoryError.AddHistoryEntryFailed -> {
+            R.string.history_repository_error_add_history_entry_failed
+        }
+
+        HistoryRepositoryError.DeleteHistoryEntryFailed -> {
+            R.string.history_repository_error_delete_history_entry_failed
+        }
+
+        HistoryRepositoryError.ClearHistoryFailed -> {
+            R.string.history_repository_error_clear_history_failed
+        }
+
+        HistoryRepositoryError.TooLarge -> {
+            R.string.history_repository_error_too_large
+        }
+
+        HistoryRepositoryError.InvalidHistoryEntry -> {
+            R.string.history_repository_error_invalid_history_entry
+        }
     }
 
 private fun CalculatorError.messageResourceId(): Int =
     when (this) {
-        CalculatorError.Unsupported -> R.string.calculator_error_unsupported
-        CalculatorError.ResultTooLarge -> R.string.calculator_error_result_too_large
-        CalculatorError.InvalidExpression -> R.string.calculator_error_invalid_expression
-        CalculatorError.DivisionByZero -> R.string.calculator_error_division_by_zero
-        CalculatorError.FactorialInvalidArgument -> R.string.calculator_error_factorial_invalid_argument
-        CalculatorError.FactorialArgumentTooLarge -> R.string.calculator_error_factorial_argument_too_large
-        CalculatorError.SqrtInvalidArgument -> R.string.calculator_error_sqrt_invalid_argument
-        CalculatorError.ExpArgumentTooLarge -> R.string.calculator_error_exp_argument_too_large
-        CalculatorError.PowInvalidArgument -> R.string.calculator_error_pow_invalid_argument
-        CalculatorError.PowExponentTooLarge -> R.string.calculator_error_pow_exponent_too_large
-        CalculatorError.LogInvalidArgument -> R.string.calculator_error_log_invalid_argument
-        CalculatorError.TanInvalidArgument -> R.string.calculator_error_tan_invalid_argument
-        CalculatorError.ArcsinInvalidArgument -> R.string.calculator_error_arcsin_invalid_argument
-        CalculatorError.ArccosInvalidArgument -> R.string.calculator_error_arccos_invalid_argument
-        CalculatorError.CalculationLimitExceeded -> R.string.calculator_error_calculation_limit_exceeded
-        CalculatorError.Arithmetic -> R.string.calculator_error_arithmetic
+        CalculatorError.Unsupported -> {
+            R.string.calculator_error_unsupported
+        }
+
+        CalculatorError.ResultTooLarge -> {
+            R.string.calculator_error_result_too_large
+        }
+
+        CalculatorError.InvalidExpression -> {
+            R.string.calculator_error_invalid_expression
+        }
+
+        CalculatorError.DivisionByZero -> {
+            R.string.calculator_error_division_by_zero
+        }
+
+        CalculatorError.FactorialInvalidArgument -> {
+            R.string.calculator_error_factorial_invalid_argument
+        }
+
+        CalculatorError.FactorialArgumentTooLarge -> {
+            R.string.calculator_error_factorial_argument_too_large
+        }
+
+        CalculatorError.SqrtInvalidArgument -> {
+            R.string.calculator_error_sqrt_invalid_argument
+        }
+
+        CalculatorError.ExpArgumentTooLarge -> {
+            R.string.calculator_error_exp_argument_too_large
+        }
+
+        CalculatorError.PowInvalidArgument -> {
+            R.string.calculator_error_pow_invalid_argument
+        }
+
+        CalculatorError.PowExponentTooLarge -> {
+            R.string.calculator_error_pow_exponent_too_large
+        }
+
+        CalculatorError.LogInvalidArgument -> {
+            R.string.calculator_error_log_invalid_argument
+        }
+
+        CalculatorError.TanInvalidArgument -> {
+            R.string.calculator_error_tan_invalid_argument
+        }
+
+        CalculatorError.ArcsinInvalidArgument -> {
+            R.string.calculator_error_arcsin_invalid_argument
+        }
+
+        CalculatorError.ArccosInvalidArgument -> {
+            R.string.calculator_error_arccos_invalid_argument
+        }
+
+        CalculatorError.CalculationLimitExceeded -> {
+            R.string.calculator_error_calculation_limit_exceeded
+        }
+
+        CalculatorError.Arithmetic -> {
+            R.string.calculator_error_arithmetic
+        }
     }

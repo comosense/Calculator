@@ -1,7 +1,8 @@
 [versions]
 # Build tools
 agp = "9.5.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
+ktlingRradle = "14.2.0"
 
 # Compose
 composeBom = "2026.12.00"
@@ -62,3 +63,4 @@ ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlingRradle" }

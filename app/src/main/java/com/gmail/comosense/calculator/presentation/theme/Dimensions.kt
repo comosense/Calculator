@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 
 @Immutable
-data class SettingsScreenDimensions(
+internal data class SettingsScreenDimensions(
     val labelMinFontSize: TextUnit,
     val labelMaxFontSize: TextUnit,
     val subLabelMinFontSize: TextUnit,
@@ -14,7 +14,7 @@ data class SettingsScreenDimensions(
 )
 
 @Immutable
-data class HistoryScreenDimensions(
+internal data class HistoryScreenDimensions(
     val textFontSize: TextUnit,
     val expressionFontSize: TextUnit,
     val resultFontSize: TextUnit,
@@ -22,7 +22,7 @@ data class HistoryScreenDimensions(
 )
 
 @Immutable
-data class CalculatorScreenDimensions(
+internal data class CalculatorScreenDimensions(
     val expressionMinFontSize: TextUnit,
     val expressionMaxFontSize: TextUnit,
     val keyMinFontSize: TextUnit,

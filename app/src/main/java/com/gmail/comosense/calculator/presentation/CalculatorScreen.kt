@@ -73,14 +73,22 @@ private const val PANEL_WIDTH_RATIO: Float = 0.9055385f
 private const val KEY_SWITCHER_LENGTH_RATIO: Float = 0.14142136f
 
 internal enum class UiAction {
-    ToggleKeyGrid,
+    ToggleKeypad,
     ToggleFunctionMode,
 }
 
 internal sealed interface CalculatorAction {
-    data class App(val action: AppAction) : CalculatorAction
-    data class Navigate(val screen: AppScreen) : CalculatorAction
-    data class Ui(val action: UiAction) : CalculatorAction
+    data class App(
+        val action: AppAction,
+    ) : CalculatorAction
+
+    data class Navigate(
+        val screen: AppScreen,
+    ) : CalculatorAction
+
+    data class Ui(
+        val action: UiAction,
+    ) : CalculatorAction
 }
 
 internal sealed interface CalculatorEvent {
@@ -110,26 +118,31 @@ internal fun CalculatorScreen(
             modifier = Modifier.fillMaxSize(),
             onCalculatorAction = { calculatorAction ->
                 when (calculatorAction) {
-                    is CalculatorAction.App ->
+                    is CalculatorAction.App -> {
                         onAppAction(calculatorAction.action)
+                    }
 
-                    is CalculatorAction.Navigate ->
+                    is CalculatorAction.Navigate -> {
                         onNavigate(calculatorAction.screen)
+                    }
 
-                    is CalculatorAction.Ui ->
+                    is CalculatorAction.Ui -> {
                         onKeyStateChange { currentKeyState ->
                             when (calculatorAction.action) {
-                                UiAction.ToggleKeyGrid ->
+                                UiAction.ToggleKeypad -> {
                                     currentKeyState.copy(
-                                        showFunctionKeyGrid = !currentKeyState.showFunctionKeyGrid,
+                                        showFunctionKeypad = !currentKeyState.showFunctionKeypad,
                                     )
+                                }
 
-                                UiAction.ToggleFunctionMode ->
+                                UiAction.ToggleFunctionMode -> {
                                     currentKeyState.copy(
-                                        isInverseFunctionMode = !currentKeyState.isInverseFunctionMode,
+                                        isInverse = !currentKeyState.isInverse,
                                     )
+                                }
                             }
                         }
+                    }
                 }
             },
             appState = appState,
@@ -179,7 +192,7 @@ private fun MainPanel(
             )
 
             AnimatedContent(
-                targetState = keyState.showFunctionKeyGrid,
+                targetState = keyState.showFunctionKeypad,
                 transitionSpec = {
                     slideInVertically(
                         animationSpec = tween(250),
@@ -193,15 +206,15 @@ private fun MainPanel(
                     width = panelWidth,
                     height = inscribedLength * (4f / 5f),
                 ),
-            ) { showFunctionKeyGrid ->
-                KeyGrid(
-                    keyGrid = if (showFunctionKeyGrid) {
-                        functionKeyGrid(
-                            isInverseFunctionMode = keyState.isInverseFunctionMode,
+            ) { showFunctionKeypad ->
+                Keypad(
+                    keypad = if (showFunctionKeypad) {
+                        functionKeypad(
+                            isInverse = keyState.isInverse,
                             appState = appState,
                         )
                     } else {
-                        mainKeyGrid(
+                        standardKeypad(
                             appState = appState,
                         )
                     },
@@ -214,7 +227,7 @@ private fun MainPanel(
 
             IconButton(
                 onClick = {
-                    onCalculatorAction(CalculatorAction.Ui(UiAction.ToggleKeyGrid))
+                    onCalculatorAction(CalculatorAction.Ui(UiAction.ToggleKeypad))
                 },
                 modifier = Modifier.size(keySwitcherLength),
             ) {
@@ -416,8 +429,8 @@ private fun ExpressionBox(
 }
 
 @Composable
-private fun KeyGrid(
-    keyGrid: List<List<Key?>>,
+private fun Keypad(
+    keypad: List<List<Key?>>,
     itemSpacing: Dp,
     modifier: Modifier,
     onCalculatorAction: (CalculatorAction) -> Unit,
@@ -427,7 +440,7 @@ private fun KeyGrid(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
-        keyGrid.forEach { keys ->
+        keypad.forEach { keys ->
             KeysRow(
                 keys = keys,
                 itemSpacing = itemSpacing,
@@ -501,7 +514,7 @@ private fun KeyButton(
             contentAlignment = Alignment.Center,
         ) {
             when (val display: KeyDisplay = key.toKeyDisplay(symbolFormatter)) {
-                is KeyDisplay.Text ->
+                is KeyDisplay.Text -> {
                     BasicText(
                         text = display.text,
                         style = LocalTextStyle.current.copy(
@@ -517,20 +530,22 @@ private fun KeyButton(
                             maxFontSize = keyAppearance.maxFontSize,
                         ),
                     )
+                }
 
-                is KeyDisplay.Icon ->
+                is KeyDisplay.Icon -> {
                     Icon(
                         painter = painterResource(display.iconResId),
                         contentDescription = stringResource(display.contentDescriptionResId),
                         modifier = Modifier.size(keyAppearance.iconSize),
                         tint = keyAppearance.contentColor,
                     )
+                }
             }
         }
     }
 }
 
-private fun mainKeyGrid(
+private fun standardKeypad(
     appState: AppState,
 ): List<List<Key?>> {
     val deleteKey: Key =
@@ -590,11 +605,11 @@ private fun mainKeyGrid(
     )
 }
 
-private fun functionKeyGrid(
-    isInverseFunctionMode: Boolean,
+private fun functionKeypad(
+    isInverse: Boolean,
     appState: AppState,
-): List<List<Key?>> {
-    return if (!isInverseFunctionMode) {
+): List<List<Key?>> =
+    if (!isInverse) {
         listOf(
             listOf(
                 Key.Sqrt,
@@ -645,12 +660,11 @@ private fun functionKeyGrid(
             ),
         )
     }
-}
 
 @Composable
 private fun Key.toAppearance(): KeyAppearance =
     when (style) {
-        KeyStyle.Digit ->
+        KeyStyle.Digit -> {
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.digitKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.digitKeyContent,
@@ -658,8 +672,9 @@ private fun Key.toAppearance(): KeyAppearance =
                 maxFontSize = AppTheme.calculatorScreenDimensions.keyMaxFontSize,
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
+        }
 
-        KeyStyle.Operator ->
+        KeyStyle.Operator -> {
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.operatorKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.operatorKeyContent,
@@ -667,8 +682,9 @@ private fun Key.toAppearance(): KeyAppearance =
                 maxFontSize = AppTheme.calculatorScreenDimensions.keyMaxFontSize,
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
+        }
 
-        KeyStyle.Command ->
+        KeyStyle.Command -> {
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.commandKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.commandKeyContent,
@@ -676,8 +692,9 @@ private fun Key.toAppearance(): KeyAppearance =
                 maxFontSize = AppTheme.calculatorScreenDimensions.keyMaxFontSize,
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSize,
             )
+        }
 
-        KeyStyle.Mode ->
+        KeyStyle.Mode -> {
             KeyAppearance(
                 containerColor = AppTheme.calculatorScreenColors.modeKeyContainer,
                 contentColor = AppTheme.calculatorScreenColors.modeKeyContent,
@@ -685,4 +702,5 @@ private fun Key.toAppearance(): KeyAppearance =
                 maxFontSize = AppTheme.calculatorScreenDimensions.keyMaxFontSize,
                 iconSize = AppTheme.calculatorScreenDimensions.keyIconSizeLarge,
             )
+        }
     }

@@ -695,7 +695,7 @@ internal object BigDecimalMath {
         )
 
         val normalized: BigDecimal = radians.abs().remainder(twoPi)
-        val (reduced: BigDecimal, quadrant: Quadrant) = when {
+        val [reduced: BigDecimal, quadrant: Quadrant] = when {
             normalized <= halfPi ->
                 normalized to Quadrant.FIRST
 
@@ -709,7 +709,7 @@ internal object BigDecimalMath {
                 twoPi.subtract(normalized) to Quadrant.FOURTH
         }
 
-        val (angle: BigDecimal, useCos: Boolean) = if (reduced <= quarterPi) {
+        val [angle: BigDecimal, useCos: Boolean] = if (reduced <= quarterPi) {
             reduced to useCosOnPrimary
         } else {
             halfPi.subtract(reduced).max(ZERO) to !useCosOnPrimary

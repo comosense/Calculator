@@ -7,6 +7,6 @@ internal object SettingsConstraints {
     val VALID_PRECISIONS: List<Int> = Constraints.VALID_PRECISIONS
 }
 
-data class Settings(
+internal data class Settings(
     val precision: Int = SettingsConstraints.DEFAULT_PRECISION,
 )

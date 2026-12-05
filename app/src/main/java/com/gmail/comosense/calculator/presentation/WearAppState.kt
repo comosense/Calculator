@@ -15,13 +15,16 @@ import kotlinx.coroutines.launch
 
 internal sealed interface AppScreen {
     data object Calculator : AppScreen
-    data class History(val isDeleteMode: Boolean = false) : AppScreen
+    data class History(
+        val isDeleteMode: Boolean = false,
+    ) : AppScreen
+
     data object Settings : AppScreen
 }
 
 internal data class KeyState(
-    val showFunctionKeyGrid: Boolean = false,
-    val isInverseFunctionMode: Boolean = false,
+    val showFunctionKeypad: Boolean = false,
+    val isInverse: Boolean = false,
 )
 
 @Stable

@@ -346,9 +346,10 @@ internal class UnifiedValue private constructor(
 
         val total: BigDecimal = exactValue.add(termsWithoutExactValue)
         val termsWithoutExactValueAbs: BigDecimal = termsWithoutExactValue.abs()
-        if (exactValue.abs() <= termsWithoutExactValueAbs ||
-            (exactValue.signum() != termsWithoutExactValue.signum() &&
-                total.abs() < termsWithoutExactValueAbs)
+        if (exactValue.abs() <= termsWithoutExactValueAbs || (
+                exactValue.signum() != termsWithoutExactValue.signum() &&
+                    total.abs() < termsWithoutExactValueAbs
+                )
         ) {
             return total.round(mc)
         }

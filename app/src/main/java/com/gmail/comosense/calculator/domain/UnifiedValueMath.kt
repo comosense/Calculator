@@ -476,7 +476,7 @@ private fun BigDecimal.toSpecialAngleOrNull(
     specialValues: List<Pair<BigDecimal, Rational>>,
 ): UnifiedValue? {
     val value: Rational = specialValues
-        .firstOrNull { (key, _) -> compareTo(key) == 0 }
+        .firstOrNull { [key, _] -> compareTo(key) == 0 }
         ?.second
         ?: return null
 

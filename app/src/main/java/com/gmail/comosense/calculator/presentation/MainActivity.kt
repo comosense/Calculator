@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
 @WearPreviewDevices
 @WearPreviewFontScales
 @Composable
-fun DefaultPreview() {
+private fun DefaultPreview() {
     AppTheme {
         WearApp(
             appState = AppState(

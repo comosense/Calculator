@@ -4,7 +4,7 @@ import com.gmail.comosense.calculator.data.HistoryEntry
 import com.gmail.comosense.calculator.data.Settings
 import com.gmail.comosense.calculator.domain.Symbol
 
-data class AppState(
+internal data class AppState(
     val settings: Settings = Settings(),
     val historyEntries: List<HistoryEntry> = emptyList(),
     val result: List<Symbol> = emptyList(),

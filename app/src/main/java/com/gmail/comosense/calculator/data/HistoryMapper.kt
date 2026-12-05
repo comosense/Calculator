@@ -1,8 +1,8 @@
 package com.gmail.comosense.calculator.data
 
-import com.gmail.comosense.calculator.domain.Symbol
 import com.gmail.comosense.calculator.data.proto.HistoryEntry as ProtoHistoryEntry
 import com.gmail.comosense.calculator.data.proto.Symbol as ProtoSymbol
+import com.gmail.comosense.calculator.domain.Symbol
 
 internal fun ProtoSymbol.toSymbolOrNull(): Symbol? =
     when (valueCase) {

@@ -6,7 +6,7 @@ import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.util.Locale
 
-class SymbolFormatter(
+internal class SymbolFormatter(
     locale: Locale,
 ) {
     companion object {
@@ -80,11 +80,13 @@ class SymbolFormatter(
 
             for (symbol in symbols) {
                 when (symbol) {
-                    is Symbol.Numeric.Digit ->
+                    is Symbol.Numeric.Digit -> {
                         numericBuffer.append(symbol.value)
+                    }
 
-                    is Symbol.Numeric.Point ->
+                    is Symbol.Numeric.Point -> {
                         numericBuffer.append(INTERNAL_DECIMAL_SEPARATOR)
+                    }
 
                     else -> {
                         flushNumeric()
@@ -97,11 +99,13 @@ class SymbolFormatter(
 
     private fun Symbol.toFormatText(): String =
         when (this) {
-            is Symbol.GroupStart.Function ->
+            is Symbol.GroupStart.Function -> {
                 text(this) + text(Symbol.GroupStart.OpeningParenthesis)
+            }
 
-            else ->
+            else -> {
                 text(this)
+            }
         }
 
     private fun formatNumericString(

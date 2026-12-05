@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.map
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
-enum class HistoryRepositoryError {
+internal enum class HistoryRepositoryError {
     AddHistoryEntryFailed,
     DeleteHistoryEntryFailed,
     ClearHistoryFailed,
@@ -17,7 +17,7 @@ enum class HistoryRepositoryError {
     InvalidHistoryEntry,
 }
 
-class HistoryRepository(
+internal class HistoryRepository(
     private val dataStore: DataStore<HistoryStore>,
 ) {
     val historyEntries: Flow<List<HistoryEntry>> = dataStore.data.map { store ->

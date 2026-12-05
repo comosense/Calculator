@@ -10,12 +10,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.coroutines.cancellation.CancellationException
 
-enum class SettingsRepositoryError {
+internal enum class SettingsRepositoryError {
     RepairFailed,
     PrecisionUpdateFailed,
 }
 
-class SettingsRepository(
+internal class SettingsRepository(
     private val dataStore: DataStore<Preferences>,
 ) {
     private object SettingsKeys {

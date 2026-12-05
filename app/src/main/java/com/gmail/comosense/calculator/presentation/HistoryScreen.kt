@@ -42,7 +42,10 @@ import com.gmail.comosense.calculator.presentation.theme.AppTheme
 private sealed interface HistoryAction {
     data object Back : HistoryAction
     data object ToggleDeleteMode : HistoryAction
-    data class SelectHistoryEntry(val id: String) : HistoryAction
+    data class SelectHistoryEntry(
+        val id: String,
+    ) : HistoryAction
+
     data object ClearHistory : HistoryAction
 }
 
@@ -75,16 +78,18 @@ internal fun HistoryScreen(
                 }
             }
 
-            is HistoryAction.ToggleDeleteMode ->
+            is HistoryAction.ToggleDeleteMode -> {
                 onDeleteModeChange(!isDeleteMode)
+            }
 
-            is HistoryAction.SelectHistoryEntry ->
+            is HistoryAction.SelectHistoryEntry -> {
                 if (isDeleteMode) {
                     onAppAction(AppAction.DeleteHistoryEntry(action.id))
                 } else {
                     onAppAction(AppAction.ApplyHistoryEntry(action.id))
                     onBack()
                 }
+            }
 
             is HistoryAction.ClearHistory -> {
                 onDeleteModeChange(false)
@@ -168,8 +173,8 @@ private fun PopulatedHistoryScreen(
                     onClick = { onHistoryAction(HistoryAction.ClearHistory) },
                     modifier = edgeButtonModifier,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AppTheme.historyScreenColors.clearHistoryButtonContainer,
-                        contentColor = AppTheme.historyScreenColors.clearHistoryButtonContent,
+                        containerColor = AppTheme.historyScreenColors.clearButtonContainer,
+                        contentColor = AppTheme.historyScreenColors.clearButtonContent,
                     ),
                 ) {
                     Text(
@@ -191,20 +196,20 @@ private fun PopulatedHistoryScreen(
             contentPadding = contentPadding,
             historyItemAppearance = if (deleteMode) {
                 HistoryItemAppearance(
-                    containerColor = AppTheme.historyScreenColors.deleteHistoryEntryContainer,
-                    contentColor = AppTheme.historyScreenColors.deleteHistoryEntryContent,
-                    expressionColor = AppTheme.historyScreenColors.deleteHistoryEntryExpression,
-                    resultColor = AppTheme.historyScreenColors.deleteHistoryEntryResult,
+                    containerColor = AppTheme.historyScreenColors.deleteEntryContainer,
+                    contentColor = AppTheme.historyScreenColors.deleteEntryContent,
+                    expressionColor = AppTheme.historyScreenColors.deleteEntryExpression,
+                    resultColor = AppTheme.historyScreenColors.deleteEntryResult,
                     icon = painterResource(R.drawable.ic_delete),
                     iconDescription = stringResource(R.string.content_description_delete),
-                    iconColor = AppTheme.historyScreenColors.deleteHistoryEntryIcon,
+                    iconColor = AppTheme.historyScreenColors.deleteEntryIcon,
                 )
             } else {
                 HistoryItemAppearance(
-                    containerColor = AppTheme.historyScreenColors.historyEntryContainer,
-                    contentColor = AppTheme.historyScreenColors.historyEntryContent,
-                    expressionColor = AppTheme.historyScreenColors.historyEntryExpression,
-                    resultColor = AppTheme.historyScreenColors.historyEntryResult,
+                    containerColor = AppTheme.historyScreenColors.entryContainer,
+                    contentColor = AppTheme.historyScreenColors.entryContent,
+                    expressionColor = AppTheme.historyScreenColors.entryExpression,
+                    resultColor = AppTheme.historyScreenColors.entryResult,
                 )
             },
             onHistoryAction = onHistoryAction,

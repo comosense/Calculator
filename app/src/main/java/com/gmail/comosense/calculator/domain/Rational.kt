@@ -39,16 +39,6 @@ internal class Rational private constructor(
             denominator = BIG_INTEGER_ONE,
         )
 
-        fun BigInteger.toRational(): Rational =
-            if (signum() == 0) {
-                ZERO
-            } else {
-                createWithBitLimit(
-                    numerator = this,
-                    denominator = BIG_INTEGER_ONE,
-                )
-            }
-
         fun BigInteger.toReciprocalRational(): Rational {
             val signum: Int = signum()
             require(signum != 0)
@@ -103,6 +93,16 @@ internal class Rational private constructor(
             }
         }
 
+        private fun BigInteger.toRational(): Rational =
+            if (signum() == 0) {
+                ZERO
+            } else {
+                createWithBitLimit(
+                    numerator = this,
+                    denominator = BIG_INTEGER_ONE,
+                )
+            }
+
         private fun of(
             numerator: BigInteger,
             denominator: BigInteger = BIG_INTEGER_ONE,
@@ -153,11 +153,14 @@ internal class Rational private constructor(
         }
     }
 
-    override fun equals(other: Any?): Boolean =
-        this === other ||
+    override fun equals(
+        other: Any?,
+    ): Boolean =
+        this === other || (
             other is Rational &&
-            numerator == other.numerator &&
-            denominator == other.denominator
+                numerator == other.numerator &&
+                denominator == other.denominator
+            )
 
     override fun hashCode(): Int =
         31 * numerator.hashCode() + denominator.hashCode()
@@ -236,7 +239,8 @@ internal class Rational private constructor(
     operator fun compareTo(
         other: Rational,
     ): Int =
-        numerator.multiply(other.denominator)
+        numerator
+            .multiply(other.denominator)
             .compareTo(other.numerator.multiply(denominator))
 
     fun abs(): Rational =
@@ -293,9 +297,6 @@ internal class Rational private constructor(
     fun isZero(): Boolean =
         numerator.signum() == 0
 
-    fun isInteger(): Boolean =
-        denominator == BIG_INTEGER_ONE
-
     fun toBigDecimal(
         mc: MathContext,
     ): BigDecimal {
@@ -319,6 +320,9 @@ internal class Rational private constructor(
         } else {
             null
         }
+
+    private fun isInteger(): Boolean =
+        denominator == BIG_INTEGER_ONE
 
     private suspend fun pow(
         exponent: Int,

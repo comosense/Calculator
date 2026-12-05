@@ -3,7 +3,10 @@ package com.gmail.comosense.calculator.presentation
 internal sealed interface Key {
     data object Positive : Key
     data object Negative : Key
-    data class Digit(val value: Int) : Key
+    data class Digit(
+        val value: Int,
+    ) : Key
+
     data object Point : Key
     data object OpeningParenthesis : Key
     data object ClosingParenthesis : Key
@@ -30,6 +33,11 @@ internal sealed interface Key {
     data object Arcsin : Key
     data object Arccos : Key
     data object Arctan : Key
-    data class FunctionMode(val isInverseFunctionMode: Boolean) : Key
-    data class AngleMode(val isRadians: Boolean) : Key
+    data class FunctionMode(
+        val isInverse: Boolean,
+    ) : Key
+
+    data class AngleMode(
+        val isRadians: Boolean,
+    ) : Key
 }

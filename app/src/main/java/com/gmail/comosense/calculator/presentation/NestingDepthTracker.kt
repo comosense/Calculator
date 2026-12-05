@@ -22,27 +22,31 @@ internal class NestingDepthTracker(
         symbol: Symbol,
     ) {
         when (symbol) {
-            is Symbol.GroupStart ->
+            is Symbol.GroupStart -> {
                 groupUnaryCounts.add(0)
+            }
 
-            is Symbol.GroupEnd ->
+            is Symbol.GroupEnd -> {
                 if (groupUnaryCounts.size > 1) {
                     groupUnaryCounts.removeAt(groupUnaryCounts.lastIndex)
                 }
+            }
 
             is Symbol.PrefixFunction,
             is Symbol.Operator.Power,
-                ->
+            -> {
                 groupUnaryCounts[groupUnaryCounts.lastIndex]++
+            }
 
             is Symbol.Operator.Add,
             is Symbol.Operator.Subtract,
             is Symbol.Operator.Multiply,
             is Symbol.Operator.Divide,
-                ->
+            -> {
                 groupUnaryCounts[groupUnaryCounts.lastIndex] = 0
+            }
 
-            else -> Unit
+            else -> {}
         }
     }
 }

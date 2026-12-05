@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.MaterialTheme
@@ -34,7 +35,7 @@ private val LocalCalculatorScreenDimensions: ProvidableCompositionLocal<Calculat
         error("CalculatorScreenDimensions is not provided")
     }
 
-object AppTheme {
+internal object AppTheme {
     val settingsScreenColors: SettingsScreenColors
         @Composable
         @ReadOnlyComposable
@@ -62,49 +63,65 @@ object AppTheme {
 }
 
 @Composable
-fun AppTheme(
+internal fun AppTheme(
     content: @Composable () -> Unit,
 ) {
     MaterialTheme {
+        val background: Color = MaterialTheme.colorScheme.background
+        val onBackground: Color = MaterialTheme.colorScheme.onBackground
+        val primaryContainer: Color = MaterialTheme.colorScheme.primaryContainer
+        val onPrimaryContainer: Color = MaterialTheme.colorScheme.onPrimaryContainer
+        val primary: Color = MaterialTheme.colorScheme.primary
+        val primaryDim: Color = MaterialTheme.colorScheme.primaryDim
+        val surfaceContainer: Color = MaterialTheme.colorScheme.surfaceContainer
+        val surfaceContainerLow: Color = MaterialTheme.colorScheme.surfaceContainerLow
+        val onSurface: Color = MaterialTheme.colorScheme.onSurface
+        val tertiaryContainer: Color = MaterialTheme.colorScheme.tertiaryContainer
+        val onTertiaryContainer: Color = MaterialTheme.colorScheme.onTertiaryContainer
+        val tertiary: Color = MaterialTheme.colorScheme.tertiary
+        val tertiaryDim: Color = MaterialTheme.colorScheme.tertiaryDim
+        val errorContainer: Color = MaterialTheme.colorScheme.errorContainer
+        val onErrorContainer: Color = MaterialTheme.colorScheme.onErrorContainer
+
         val settingsScreenColors = SettingsScreenColors(
-            background = MaterialTheme.colorScheme.background,
-            label = MaterialTheme.colorScheme.onBackground,
-            subLabel = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-            picker = MaterialTheme.colorScheme.onBackground,
-            backButtonContainer = MaterialTheme.colorScheme.primaryContainer,
-            backButtonContent = MaterialTheme.colorScheme.onPrimaryContainer,
+            background = background,
+            label = onBackground,
+            subLabel = onBackground.copy(alpha = 0.5f),
+            picker = onBackground,
+            backButtonContainer = primaryContainer,
+            backButtonContent = onPrimaryContainer,
         )
         val historyScreenColors = HistoryScreenColors(
-            background = MaterialTheme.colorScheme.background,
-            emptyState = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-            historyEntryContainer = MaterialTheme.colorScheme.surfaceContainerLow,
-            historyEntryContent = MaterialTheme.colorScheme.onSurface,
-            historyEntryExpression = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-            historyEntryResult = MaterialTheme.colorScheme.onSurface,
-            deleteHistoryEntryContainer = MaterialTheme.colorScheme.tertiaryContainer,
-            deleteHistoryEntryContent = MaterialTheme.colorScheme.onTertiaryContainer,
-            deleteHistoryEntryIcon = MaterialTheme.colorScheme.tertiaryDim,
-            deleteHistoryEntryExpression = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.5f),
-            deleteHistoryEntryResult = MaterialTheme.colorScheme.onTertiaryContainer,
-            backButtonContainer = MaterialTheme.colorScheme.primaryContainer,
-            backButtonContent = MaterialTheme.colorScheme.onPrimaryContainer,
-            clearHistoryButtonContainer = MaterialTheme.colorScheme.errorContainer,
-            clearHistoryButtonContent = MaterialTheme.colorScheme.onErrorContainer,
+            background = background,
+            emptyState = onBackground.copy(alpha = 0.5f),
+            entryContainer = surfaceContainerLow,
+            entryContent = onSurface,
+            entryExpression = onSurface.copy(alpha = 0.5f),
+            entryResult = onSurface,
+            deleteEntryContainer = tertiaryContainer,
+            deleteEntryContent = onTertiaryContainer,
+            deleteEntryIcon = tertiaryDim,
+            deleteEntryExpression = onTertiaryContainer.copy(alpha = 0.5f),
+            deleteEntryResult = onTertiaryContainer,
+            backButtonContainer = primaryContainer,
+            backButtonContent = onPrimaryContainer,
+            clearButtonContainer = errorContainer,
+            clearButtonContent = onErrorContainer,
         )
         val calculatorScreenColors = CalculatorScreenColors(
-            background = MaterialTheme.colorScheme.background,
-            expression = MaterialTheme.colorScheme.onBackground,
-            expressionBlinkBackground = MaterialTheme.colorScheme.primaryDim,
-            digitKeyContainer = MaterialTheme.colorScheme.background,
-            digitKeyContent = MaterialTheme.colorScheme.onBackground,
-            operatorKeyContainer = MaterialTheme.colorScheme.surfaceContainerLow,
-            operatorKeyContent = MaterialTheme.colorScheme.onSurface,
-            commandKeyContainer = MaterialTheme.colorScheme.surfaceContainer,
-            commandKeyContent = MaterialTheme.colorScheme.onSurface,
-            modeKeyContainer = MaterialTheme.colorScheme.background,
-            modeKeyContent = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-            cancelButton = MaterialTheme.colorScheme.primary,
-            keySwitcher = MaterialTheme.colorScheme.tertiary,
+            background = background,
+            expression = onBackground,
+            expressionBlinkBackground = primaryDim,
+            digitKeyContainer = background,
+            digitKeyContent = onBackground,
+            operatorKeyContainer = surfaceContainerLow,
+            operatorKeyContent = onSurface,
+            commandKeyContainer = surfaceContainer,
+            commandKeyContent = onSurface,
+            modeKeyContainer = background,
+            modeKeyContent = onBackground.copy(alpha = 0.5f),
+            cancelButton = primary,
+            keySwitcher = tertiary,
         )
         val settingsScreenDimensions = SettingsScreenDimensions(
             labelMinFontSize = 8.sp,

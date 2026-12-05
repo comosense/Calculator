@@ -7,29 +7,10 @@ import java.math.MathContext
 import java.math.RoundingMode
 import kotlin.coroutines.cancellation.CancellationException
 
-enum class CalculatorError {
-    Unsupported,
-    ResultTooLarge,
-    InvalidExpression,
-    DivisionByZero,
-    FactorialInvalidArgument,
-    FactorialArgumentTooLarge,
-    SqrtInvalidArgument,
-    ExpArgumentTooLarge,
-    PowInvalidArgument,
-    PowExponentTooLarge,
-    LogInvalidArgument,
-    TanInvalidArgument,
-    ArcsinInvalidArgument,
-    ArccosInvalidArgument,
-    CalculationLimitExceeded,
-    Arithmetic,
-}
-
 private const val MAX_RESULT_SIZE: Int = Constraints.MAX_RESULT_SIZE
 private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
 
-suspend fun calculate(
+internal suspend fun calculate(
     expression: List<Symbol>,
     isRadians: Boolean,
     precision: Int,
