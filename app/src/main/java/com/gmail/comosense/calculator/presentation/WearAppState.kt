@@ -77,8 +77,9 @@ internal class WearAppState(
         navigateTo(AppScreen.Calculator)
     }
 
-    suspend fun onSwipeDismissed() =
+    suspend fun onSwipeDismissed() {
         changeScreen(AppScreen.Calculator)
+    }
 
     fun updateHistoryDeleteMode(
         isDeleteMode: Boolean,

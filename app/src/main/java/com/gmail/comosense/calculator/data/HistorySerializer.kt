@@ -25,6 +25,7 @@ internal object HistorySerializer : Serializer<HistoryStore> {
     override suspend fun writeTo(
         t: HistoryStore,
         output: OutputStream,
-    ) =
+    ) {
         t.writeTo(output)
+    }
 }

@@ -155,32 +155,36 @@ class AppViewModel(
 
     private fun updatePrecision(
         value: Int,
-    ) =
+    ) {
         launchSettingsRepositoryAction {
             settingsRepository.updatePrecision(value)
         }
+    }
 
     private fun applyHistoryEntry(
         id: String,
-    ) =
+    ) {
         updateAppState { state ->
             resolveAppStateUpdate(
                 state = state,
                 appStateUpdateResult = state.applyHistoryEntry(id),
             )
         }
+    }
 
     private fun deleteHistoryEntry(
         id: String,
-    ) =
+    ) {
         launchHistoryRepositoryAction {
             historyRepository.deleteHistoryEntry(id)
         }
+    }
 
-    private fun clearHistory() =
+    private fun clearHistory() {
         launchHistoryRepositoryAction {
             historyRepository.clearHistory()
         }
+    }
 
     private fun calculate() {
         val currentState: AppState = _appState.value
@@ -252,8 +256,9 @@ class AppViewModel(
         job.start()
     }
 
-    private fun cancelCalculation() =
+    private fun cancelCalculation() {
         calculateJob?.cancel()
+    }
 
     private fun finishCalculation(job: Job?) {
         if (calculateJob !== job) {
@@ -271,42 +276,47 @@ class AppViewModel(
 
     private fun appendExpression(
         symbol: Symbol,
-    ) =
+    ) {
         appendExpression(listOf(symbol))
+    }
 
     private fun appendExpression(
         symbols: List<Symbol>,
-    ) =
+    ) {
         updateAppState { state ->
             resolveAppStateUpdate(
                 state = state,
                 appStateUpdateResult = state.appendExpression(symbols),
             )
         }
+    }
 
-    private fun clearExpression() =
+    private fun clearExpression() {
         updateAppState { state ->
             resolveAppStateUpdate(
                 state = state,
                 appStateUpdateResult = state.clearExpression(),
             )
         }
+    }
 
-    private fun removeLastExpressionSymbol() =
+    private fun removeLastExpressionSymbol() {
         updateAppState { state ->
             resolveAppStateUpdate(
                 state = state,
                 appStateUpdateResult = state.removeLastExpressionSymbol(),
             )
         }
+    }
 
-    private fun toggleAngleMode() =
+    private fun toggleAngleMode() {
         updateAppState { state ->
             resolveAppStateUpdate(
                 state = state,
                 appStateUpdateResult = state.toggleAngleMode(),
             )
         }
+    }
 
     private inline fun updateAppState(
         crossinline transition: (AppState) -> AppStateTransition,
@@ -367,7 +377,7 @@ class AppViewModel(
     private fun launchSettingsRepositoryAction(
         successEvent: AppEvent? = null,
         action: suspend () -> Result<Unit, SettingsRepositoryError>,
-    ) =
+    ) {
         launchRepositoryAction(
             action = action,
             toAppEvent = { result ->
@@ -377,11 +387,12 @@ class AppViewModel(
                 }
             },
         )
+    }
 
     private fun launchHistoryRepositoryAction(
         successEvent: AppEvent? = null,
         action: suspend () -> Result<Unit, HistoryRepositoryError>,
-    ) =
+    ) {
         launchRepositoryAction(
             action = action,
             toAppEvent = { result ->
@@ -391,14 +402,16 @@ class AppViewModel(
                 }
             },
         )
+    }
 
     private fun <E> launchRepositoryAction(
         action: suspend () -> Result<Unit, E>,
         toAppEvent: (Result<Unit, E>) -> AppEvent?,
-    ) =
+    ) {
         viewModelScope.launch {
             toAppEvent(action())?.let { event ->
                 _appEvents.trySend(event)
             }
         }
+    }
 }
