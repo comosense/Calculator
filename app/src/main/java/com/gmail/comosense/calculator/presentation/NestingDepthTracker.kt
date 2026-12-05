@@ -31,7 +31,8 @@ internal class NestingDepthTracker(
                 }
 
             is Symbol.PrefixFunction,
-            is Symbol.Operator.Power ->
+            is Symbol.Operator.Power,
+                ->
                 groupUnaryCounts[groupUnaryCounts.lastIndex]++
 
             is Symbol.Operator.Add,

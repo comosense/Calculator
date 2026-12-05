@@ -155,9 +155,9 @@ internal class Rational private constructor(
 
     override fun equals(other: Any?): Boolean =
         this === other ||
-                other is Rational &&
-                numerator == other.numerator &&
-                denominator == other.denominator
+            other is Rational &&
+            numerator == other.numerator &&
+            denominator == other.denominator
 
     override fun hashCode(): Int =
         31 * numerator.hashCode() + denominator.hashCode()

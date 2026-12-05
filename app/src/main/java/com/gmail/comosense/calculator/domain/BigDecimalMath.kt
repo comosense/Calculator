@@ -91,8 +91,8 @@ internal object BigDecimalMath {
         ): Map<E, BigDecimal> {
             cache?.takeIf { cached ->
                 cached.mc.precision.toLong() >=
-                        mc.precision.toLong() + EXTRA_PRECISION_FOR_ROUNDING &&
-                        cached.mc.roundingMode == mc.roundingMode
+                    mc.precision.toLong() + EXTRA_PRECISION_FOR_ROUNDING &&
+                    cached.mc.roundingMode == mc.roundingMode
             }?.let { cached -> return cached.map }
 
             val newMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_CACHE)
@@ -650,7 +650,7 @@ internal object BigDecimalMath {
             useCosOnPrimary = false,
             isNegative = { quadrant ->
                 (quadrant == Quadrant.THIRD || quadrant == Quadrant.FOURTH) xor
-                        (radians.signum() < 0)
+                    (radians.signum() < 0)
             },
         )
 

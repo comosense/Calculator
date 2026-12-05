@@ -151,18 +151,21 @@ internal val Key.style: KeyStyle
         is Key.Digit,
         is Key.Point,
         is Key.OpeningParenthesis,
-        is Key.ClosingParenthesis -> KeyStyle.Digit
+        is Key.ClosingParenthesis,
+            -> KeyStyle.Digit
 
         is Key.Positive,
         is Key.Negative,
         is Key.Add,
         is Key.Subtract,
         is Key.Multiply,
-        is Key.Divide -> KeyStyle.Operator
+        is Key.Divide,
+            -> KeyStyle.Operator
 
         is Key.Equal,
         is Key.Clear,
-        is Key.Backspace -> KeyStyle.Command
+        is Key.Backspace,
+            -> KeyStyle.Command
 
         is Key.Euler,
         is Key.Pi,
@@ -179,10 +182,12 @@ internal val Key.style: KeyStyle
         is Key.Exp,
         is Key.Arcsin,
         is Key.Arccos,
-        is Key.Arctan -> KeyStyle.Digit
+        is Key.Arctan,
+            -> KeyStyle.Digit
 
         is Key.FunctionMode,
-        is Key.AngleMode -> KeyStyle.Mode
+        is Key.AngleMode,
+            -> KeyStyle.Mode
     }
 
 internal fun Key.toKeyDisplay(

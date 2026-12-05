@@ -84,7 +84,7 @@ internal fun SettingsScreen(
         var lastDispatchedPrecision: Int by remember(precisionPickerState) {
             mutableIntStateOf(
                 SettingsConstraints.VALID_PRECISIONS[
-                    precisionPickerState.selectedOptionIndex
+                    precisionPickerState.selectedOptionIndex,
                 ],
             )
         }
@@ -102,7 +102,7 @@ internal fun SettingsScreen(
             onDispose {
                 dispatchPrecisionIfChanged(
                     precision = SettingsConstraints.VALID_PRECISIONS[
-                        precisionPickerState.selectedOptionIndex
+                        precisionPickerState.selectedOptionIndex,
                     ],
                 )
             }
@@ -192,7 +192,7 @@ internal fun SettingsScreen(
                     state = precisionPickerState,
                     contentDescription = {
                         SettingsConstraints.VALID_PRECISIONS[
-                            precisionPickerState.selectedOptionIndex
+                            precisionPickerState.selectedOptionIndex,
                         ].toString()
                     },
                     modifier = Modifier

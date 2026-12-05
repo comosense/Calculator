@@ -43,7 +43,7 @@ fun AppState.appendExpression(
 
     val baseInput: List<Symbol> = if (
         (firstSymbol is Symbol.Operator ||
-                firstSymbol is Symbol.PostfixOperator) &&
+            firstSymbol is Symbol.PostfixOperator) &&
         currentInput.lastOrNull() is Symbol.Operator
     ) {
         currentInput.dropLast(1)
@@ -186,24 +186,26 @@ private fun AppState.canAppend(
     return when (symbol) {
         is Symbol.Numeric.Point ->
             symbol.isAppendableAfter(previous) &&
-                    input.takeLastWhile { joiningSymbol -> joiningSymbol is Symbol.Numeric }
-                        .none { joiningSymbol -> joiningSymbol is Symbol.Numeric.Point }
+                input.takeLastWhile { joiningSymbol -> joiningSymbol is Symbol.Numeric }
+                    .none { joiningSymbol -> joiningSymbol is Symbol.Numeric.Point }
 
         is Symbol.PrefixFunction,
-        is Symbol.GroupStart ->
+        is Symbol.GroupStart,
+            ->
             symbol.isAppendableAfter(previous) &&
-                    nestingDepthTracker().depth < MAX_NESTING_DEPTH
+                nestingDepthTracker().depth < MAX_NESTING_DEPTH
 
         is Symbol.GroupEnd ->
             symbol.isAppendableAfter(previous) &&
-                    nestingDepthTracker().openGroupCount > 0
+                nestingDepthTracker().openGroupCount > 0
 
         is Symbol.Operator.Power ->
             symbol.isAppendableAfter(previous ?: result.lastOrNull()) &&
-                    nestingDepthTracker().depth < MAX_NESTING_DEPTH
+                nestingDepthTracker().depth < MAX_NESTING_DEPTH
 
         is Symbol.Operator,
-        is Symbol.PostfixOperator ->
+        is Symbol.PostfixOperator,
+            ->
             symbol.isAppendableAfter(previous ?: result.lastOrNull())
 
         else ->
@@ -224,7 +226,8 @@ private fun AppState.symbolsToAppendOrNull(
             is Symbol.Numeric.Digit,
             is Symbol.Constant,
             is Symbol.PrefixFunction,
-            is Symbol.GroupStart ->
+            is Symbol.GroupStart,
+                ->
                 listOf(Symbol.Operator.Multiply) + symbols
 
             else ->
@@ -238,32 +241,34 @@ private fun Symbol.isAppendableAfter(
     when (this) {
         is Symbol.Sign ->
             previous == null ||
-                    previous is Symbol.PrefixFunction ||
-                    previous is Symbol.GroupStart ||
-                    previous is Symbol.Operator
+                previous is Symbol.PrefixFunction ||
+                previous is Symbol.GroupStart ||
+                previous is Symbol.Operator
 
         is Symbol.Numeric.Digit ->
             previous !is Symbol.Constant &&
-                    previous !is Symbol.GroupEnd &&
-                    previous !is Symbol.PostfixOperator
+                previous !is Symbol.GroupEnd &&
+                previous !is Symbol.PostfixOperator
 
         is Symbol.Numeric.Point ->
             previous is Symbol.Numeric.Digit
 
         is Symbol.Constant,
         is Symbol.PrefixFunction,
-        is Symbol.GroupStart ->
+        is Symbol.GroupStart,
+            ->
             previous == null ||
-                    previous is Symbol.Sign ||
-                    previous is Symbol.PrefixFunction ||
-                    previous is Symbol.GroupStart ||
-                    previous is Symbol.Operator
+                previous is Symbol.Sign ||
+                previous is Symbol.PrefixFunction ||
+                previous is Symbol.GroupStart ||
+                previous is Symbol.Operator
 
         is Symbol.GroupEnd,
         is Symbol.Operator,
-        is Symbol.PostfixOperator ->
+        is Symbol.PostfixOperator,
+            ->
             previous is Symbol.Numeric.Digit ||
-                    previous is Symbol.Constant ||
-                    previous is Symbol.GroupEnd ||
-                    previous is Symbol.PostfixOperator
+                previous is Symbol.Constant ||
+                previous is Symbol.GroupEnd ||
+                previous is Symbol.PostfixOperator
     }

@@ -161,13 +161,13 @@ internal class UnifiedValue private constructor(
             val exactValueRational: Rational = exactValue.toRational()
             val otherExactValueRational: Rational = other.exactValue.toRational()
             val newApproximateValue: Rational = approximateValue * other.approximateValue +
-                    exactValueRational * other.approximateValue +
-                    approximateValue * otherExactValueRational +
-                    piSquaredTerm
+                exactValueRational * other.approximateValue +
+                approximateValue * otherExactValueRational +
+                piSquaredTerm
 
             val newPiCoefficient: Rational =
                 (exactValueRational + approximateValue) * other.piCoefficient +
-                        (otherExactValueRational + other.approximateValue) * piCoefficient
+                    (otherExactValueRational + other.approximateValue) * piCoefficient
 
             UnifiedValue(
                 exactValue = newExactValue,
@@ -348,7 +348,7 @@ internal class UnifiedValue private constructor(
         val termsWithoutExactValueAbs: BigDecimal = termsWithoutExactValue.abs()
         if (exactValue.abs() <= termsWithoutExactValueAbs ||
             (exactValue.signum() != termsWithoutExactValue.signum() &&
-                    total.abs() < termsWithoutExactValueAbs)
+                total.abs() < termsWithoutExactValueAbs)
         ) {
             return total.round(mc)
         }
