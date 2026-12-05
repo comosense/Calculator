@@ -112,13 +112,12 @@ internal suspend fun UnifiedValue.sqrt(
     mc: MathContext,
 ): UnifiedValue =
     UnifiedValue.fromApproximateValue(
-        approximateValue =
-            BigDecimalMath.sqrt(
-                value = toBigDecimal(
-                    mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
-                ),
-                mc = mc,
+        approximateValue = BigDecimalMath.sqrt(
+            value = toBigDecimal(
+                mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
             ),
+            mc = mc,
+        ),
     )
 
 internal suspend fun UnifiedValue.exp(
@@ -133,11 +132,10 @@ internal suspend fun UnifiedValue.exp(
     }
 
     return UnifiedValue.fromApproximateValue(
-        approximateValue =
-            BigDecimalMath.exp(
-                value = value,
-                mc = mc,
-            ),
+        approximateValue = BigDecimalMath.exp(
+            value = value,
+            mc = mc,
+        ),
     )
 }
 
@@ -145,26 +143,24 @@ internal suspend fun UnifiedValue.ln(
     mc: MathContext,
 ): UnifiedValue =
     UnifiedValue.fromApproximateValue(
-        approximateValue =
-            BigDecimalMath.ln(
-                value = toBigDecimal(
-                    mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
-                ),
-                mc = mc,
+        approximateValue = BigDecimalMath.ln(
+            value = toBigDecimal(
+                mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
             ),
+            mc = mc,
+        ),
     )
 
 internal suspend fun UnifiedValue.log(
     mc: MathContext,
 ): UnifiedValue =
     UnifiedValue.fromApproximateValue(
-        approximateValue =
-            BigDecimalMath.log(
-                value = toBigDecimal(
-                    mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
-                ),
-                mc = mc,
+        approximateValue = BigDecimalMath.log(
+            value = toBigDecimal(
+                mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
             ),
+            mc = mc,
+        ),
     )
 
 internal suspend fun UnifiedValue.sin(
@@ -216,8 +212,7 @@ internal suspend fun UnifiedValue.tan(
     isRadians: Boolean,
     mc: MathContext,
 ): UnifiedValue {
-    val workingMc: MathContext =
-        mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+    val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
 
     val cos: UnifiedValue = cos(
         isRadians = isRadians,
@@ -275,8 +270,7 @@ private suspend fun UnifiedValue.inverseTrigonometricFunction(
     specialValues: List<Pair<BigDecimal, Rational>>,
     calculate: suspend (BigDecimal, MathContext) -> BigDecimal,
 ): UnifiedValue {
-    val workingMc: MathContext =
-        mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+    val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
     val value: BigDecimal = toBigDecimal(workingMc)
 
     value.toSpecialAngleOrNull(
@@ -285,14 +279,13 @@ private suspend fun UnifiedValue.inverseTrigonometricFunction(
     )?.let { angle -> return angle }
 
     return UnifiedValue.fromApproximateValue(
-        approximateValue =
-            if (isRadians) {
-                calculate(value, mc)
-            } else {
-                calculate(value, workingMc)
-                    .multiply(BIG_DECIMAL_ONE_HUNDRED_EIGHTY)
-                    .divide(BigDecimalMath.pi(workingMc), mc)
-            },
+        approximateValue = if (isRadians) {
+            calculate(value, mc)
+        } else {
+            calculate(value, workingMc)
+                .multiply(BIG_DECIMAL_ONE_HUNDRED_EIGHTY)
+                .divide(BigDecimalMath.pi(workingMc), mc)
+        },
     )
 }
 
