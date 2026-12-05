@@ -357,7 +357,7 @@ private fun ExpressionBox(
                         scrollState.maxValue
                     } else {
                         0
-                    }
+                    },
                 )
             }
         }

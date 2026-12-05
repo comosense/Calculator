@@ -100,11 +100,11 @@ internal fun HistoryEntry.toProtoHistoryEntry(): ProtoHistoryEntry =
         .addAllExpression(
             expression.map { symbol ->
                 symbol.toProtoSymbol()
-            }
+            },
         )
         .addAllResult(
             result.map { symbol ->
                 symbol.toProtoSymbol()
-            }
+            },
         )
         .build()

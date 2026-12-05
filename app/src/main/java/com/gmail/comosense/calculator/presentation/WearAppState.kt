@@ -14,21 +14,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 internal sealed interface AppScreen {
-    val key: String
-
-    data object Calculator : AppScreen {
-        override val key: String = "Calculator"
-    }
-
-    data class History(
-        val isDeleteMode: Boolean = false,
-    ) : AppScreen {
-        override val key: String = "History"
-    }
-
-    data object Settings : AppScreen {
-        override val key: String = "Settings"
-    }
+    data object Calculator : AppScreen
+    data class History(val isDeleteMode: Boolean = false) : AppScreen
+    data object Settings : AppScreen
 }
 
 internal data class KeyState(
@@ -43,6 +31,13 @@ internal class WearAppState(
     initialScreen: AppScreen = AppScreen.Calculator,
     initialKeyState: KeyState = KeyState(),
 ) {
+    private enum class ScreenKey {
+        Settings,
+        History,
+        Calculator,
+        Background,
+    }
+
     var currentScreen: AppScreen by mutableStateOf(initialScreen)
         private set
     var keyState: KeyState by mutableStateOf(initialKeyState)
@@ -52,18 +47,22 @@ internal class WearAppState(
         get() = currentScreen is AppScreen.Calculator
     val isSwipeDismissEnabled: Boolean
         get() = when (val screen: AppScreen = currentScreen) {
-            is AppScreen.Calculator -> false
-            is AppScreen.History -> !screen.isDeleteMode
             is AppScreen.Settings -> true
+            is AppScreen.History -> !screen.isDeleteMode
+            is AppScreen.Calculator -> false
         }
-    val backgroundKey: String
+    val backgroundKey: Any
         get() = if (isCalculator) {
-            "Background"
+            ScreenKey.Background
         } else {
-            AppScreen.Calculator.key
+            ScreenKey.Calculator
         }
-    val contentKey: String
-        get() = currentScreen.key
+    val contentKey: Any
+        get() = when (currentScreen) {
+            is AppScreen.Settings -> ScreenKey.Settings
+            is AppScreen.History -> ScreenKey.History
+            is AppScreen.Calculator -> ScreenKey.Calculator
+        }
 
     fun navigateTo(
         screen: AppScreen,

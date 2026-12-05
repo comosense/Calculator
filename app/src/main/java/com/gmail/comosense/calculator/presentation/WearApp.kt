@@ -55,7 +55,11 @@ fun WearApp(
         calculatorEventChannel.receiveAsFlow()
     }
     val wearAppState: WearAppState = rememberWearAppState()
-    val symbolFormatter: SymbolFormatter = remember(locale) { SymbolFormatter(locale) }
+    val symbolFormatter: SymbolFormatter = remember(locale) {
+        SymbolFormatter(
+            locale = locale,
+        )
+    }
 
     HandleEvent(
         appEvents = appEvents,
@@ -78,7 +82,7 @@ fun WearApp(
 
     LaunchedEffect(appState.historyEntries.isEmpty()) {
         wearAppState.onHistoryEmptyChanged(
-            isEmpty = appState.historyEntries.isEmpty()
+            isEmpty = appState.historyEntries.isEmpty(),
         )
     }
 
@@ -143,7 +147,7 @@ private fun HandleEvent(
     val view: View = LocalView.current
     val lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current
     val currentOnCalculatorEvent: (CalculatorEvent) -> Unit by rememberUpdatedState(
-        onCalculatorEvent
+        onCalculatorEvent,
     )
 
     var currentToast: Toast? by remember { mutableStateOf(null) }

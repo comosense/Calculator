@@ -83,7 +83,9 @@ internal fun SettingsScreen(
 
         var lastDispatchedPrecision: Int by remember(precisionPickerState) {
             mutableIntStateOf(
-                SettingsConstraints.VALID_PRECISIONS[precisionPickerState.selectedOptionIndex]
+                SettingsConstraints.VALID_PRECISIONS[
+                    precisionPickerState.selectedOptionIndex
+                ],
             )
         }
 
