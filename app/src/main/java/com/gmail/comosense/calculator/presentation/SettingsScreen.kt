@@ -46,13 +46,13 @@ import com.gmail.comosense.calculator.R
 import com.gmail.comosense.calculator.data.Settings
 import com.gmail.comosense.calculator.data.SettingsConstraints
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
 

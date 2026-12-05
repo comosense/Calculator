@@ -4,10 +4,10 @@ import androidx.datastore.core.DataStore
 import com.gmail.comosense.calculator.common.Result
 import com.gmail.comosense.calculator.data.proto.HistoryStore
 import com.gmail.comosense.calculator.domain.Symbol
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 internal enum class HistoryRepositoryError {
     AddHistoryEntryFailed,
