@@ -1,13 +1,13 @@
 package com.gmail.comosense.calculator.domain
 
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 import java.util.EnumMap
 import kotlin.coroutines.CoroutineContext
 import kotlin.enums.enumEntries
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 internal class SqrtInvalidArgumentException : ArithmeticException()
 internal class LogInvalidArgumentException : ArithmeticException()
@@ -695,21 +695,25 @@ internal object BigDecimalMath {
         )
 
         val normalized: BigDecimal = radians.abs().remainder(twoPi)
-        val [reduced: BigDecimal, quadrant: Quadrant] = when {
-            normalized <= halfPi ->
+        val (reduced: BigDecimal, quadrant: Quadrant) = when {
+            normalized <= halfPi -> {
                 normalized to Quadrant.FIRST
+            }
 
-            normalized <= pi ->
+            normalized <= pi -> {
                 pi.subtract(normalized) to Quadrant.SECOND
+            }
 
-            normalized <= threeHalvesPi ->
+            normalized <= threeHalvesPi -> {
                 normalized.subtract(pi) to Quadrant.THIRD
+            }
 
-            else ->
+            else -> {
                 twoPi.subtract(normalized) to Quadrant.FOURTH
+            }
         }
 
-        val [angle: BigDecimal, useCos: Boolean] = if (reduced <= quarterPi) {
+        val (angle: BigDecimal, useCos: Boolean) = if (reduced <= quarterPi) {
             reduced to useCosOnPrimary
         } else {
             halfPi.subtract(reduced).max(ZERO) to !useCosOnPrimary
