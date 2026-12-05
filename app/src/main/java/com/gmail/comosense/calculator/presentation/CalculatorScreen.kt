@@ -127,17 +127,17 @@ internal fun CalculatorScreen(
                     }
 
                     is CalculatorAction.Ui -> {
-                        onKeyStateChange { currentKeyState ->
+                        onKeyStateChange { state ->
                             when (calculatorAction.action) {
                                 UiAction.ToggleKeypad -> {
-                                    currentKeyState.copy(
-                                        showFunctionKeypad = !currentKeyState.showFunctionKeypad,
+                                    state.copy(
+                                        showFunctionKeypad = !state.showFunctionKeypad,
                                     )
                                 }
 
                                 UiAction.ToggleFunctionMode -> {
-                                    currentKeyState.copy(
-                                        isInverse = !currentKeyState.isInverse,
+                                    state.copy(
+                                        isInverse = !state.isInverse,
                                     )
                                 }
                             }

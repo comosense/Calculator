@@ -10,56 +10,40 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.MaterialTheme
 
-private val LocalSettingsScreenColors: ProvidableCompositionLocal<SettingsScreenColors> =
+private val LocalColors: ProvidableCompositionLocal<AppColors> =
     staticCompositionLocalOf {
-        error("SettingsScreenColors is not provided")
+        error("AppColors is not provided")
     }
-private val LocalHistoryScreenColors: ProvidableCompositionLocal<HistoryScreenColors> =
+private val LocalDimensions: ProvidableCompositionLocal<AppDimensions> =
     staticCompositionLocalOf {
-        error("HistoryScreenColors is not provided")
-    }
-private val LocalCalculatorScreenColors: ProvidableCompositionLocal<CalculatorScreenColors> =
-    staticCompositionLocalOf {
-        error("CalculatorScreenColors is not provided")
-    }
-private val LocalSettingsScreenDimensions: ProvidableCompositionLocal<SettingsScreenDimensions> =
-    staticCompositionLocalOf {
-        error("SettingsScreenDimensions is not provided")
-    }
-private val LocalHistoryScreenDimensions: ProvidableCompositionLocal<HistoryScreenDimensions> =
-    staticCompositionLocalOf {
-        error("HistoryScreenDimensions is not provided")
-    }
-private val LocalCalculatorScreenDimensions: ProvidableCompositionLocal<CalculatorScreenDimensions> =
-    staticCompositionLocalOf {
-        error("CalculatorScreenDimensions is not provided")
+        error("AppDimensions is not provided")
     }
 
 internal object AppTheme {
     val settingsScreenColors: SettingsScreenColors
         @Composable
         @ReadOnlyComposable
-        get() = LocalSettingsScreenColors.current
+        get() = LocalColors.current.settingsScreen
     val historyScreenColors: HistoryScreenColors
         @Composable
         @ReadOnlyComposable
-        get() = LocalHistoryScreenColors.current
+        get() = LocalColors.current.historyScreen
     val calculatorScreenColors: CalculatorScreenColors
         @Composable
         @ReadOnlyComposable
-        get() = LocalCalculatorScreenColors.current
+        get() = LocalColors.current.calculatorScreen
     val settingsScreenDimensions: SettingsScreenDimensions
         @Composable
         @ReadOnlyComposable
-        get() = LocalSettingsScreenDimensions.current
+        get() = LocalDimensions.current.settingsScreen
     val historyScreenDimensions: HistoryScreenDimensions
         @Composable
         @ReadOnlyComposable
-        get() = LocalHistoryScreenDimensions.current
+        get() = LocalDimensions.current.historyScreen
     val calculatorScreenDimensions: CalculatorScreenDimensions
         @Composable
         @ReadOnlyComposable
-        get() = LocalCalculatorScreenDimensions.current
+        get() = LocalDimensions.current.calculatorScreen
 }
 
 @Composable
@@ -144,14 +128,20 @@ internal fun AppTheme(
             keyIconSize = 20.dp,
             keyIconSizeLarge = 26.dp,
         )
+        val appColors = AppColors(
+            settingsScreen = settingsScreenColors,
+            historyScreen = historyScreenColors,
+            calculatorScreen = calculatorScreenColors,
+        )
+        val appDimensions = AppDimensions(
+            settingsScreen = settingsScreenDimensions,
+            historyScreen = historyScreenDimensions,
+            calculatorScreen = calculatorScreenDimensions,
+        )
 
         CompositionLocalProvider(
-            LocalSettingsScreenColors provides settingsScreenColors,
-            LocalHistoryScreenColors provides historyScreenColors,
-            LocalCalculatorScreenColors provides calculatorScreenColors,
-            LocalSettingsScreenDimensions provides settingsScreenDimensions,
-            LocalHistoryScreenDimensions provides historyScreenDimensions,
-            LocalCalculatorScreenDimensions provides calculatorScreenDimensions,
+            LocalColors provides appColors,
+            LocalDimensions provides appDimensions,
         ) {
             content()
         }

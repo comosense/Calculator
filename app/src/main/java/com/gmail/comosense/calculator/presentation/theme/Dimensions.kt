@@ -30,3 +30,10 @@ internal data class CalculatorScreenDimensions(
     val keyIconSize: Dp,
     val keyIconSizeLarge: Dp,
 )
+
+@Immutable
+internal data class AppDimensions(
+    val settingsScreen: SettingsScreenDimensions,
+    val historyScreen: HistoryScreenDimensions,
+    val calculatorScreen: CalculatorScreenDimensions,
+)

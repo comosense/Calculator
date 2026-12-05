@@ -48,3 +48,10 @@ internal data class CalculatorScreenColors(
     val cancelButton: Color,
     val keySwitcher: Color,
 )
+
+@Immutable
+internal data class AppColors(
+    val settingsScreen: SettingsScreenColors,
+    val historyScreen: HistoryScreenColors,
+    val calculatorScreen: CalculatorScreenColors,
+)
