@@ -378,10 +378,9 @@ private suspend fun BigInteger.powIntegerExponentOrNull(
 
 private suspend fun Rational.powIntegerExponentOrNull(
     exponent: Int,
-): UnifiedValue? =
-    UnifiedValue.withRational {
-        powOrNull(exponent)
-    }?.let(UnifiedValue::fromApproximateValue)
+): UnifiedValue? = UnifiedValue.withRational {
+    powOrNull(exponent)
+}?.let(UnifiedValue::fromApproximateValue)
 
 private suspend fun BigDecimal.powIntegerExponentOrNull(
     exponent: Int,
