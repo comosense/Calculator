@@ -11,7 +11,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -22,9 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.wear.compose.foundation.SwipeToDismissBoxState
 import androidx.wear.compose.foundation.SwipeToDismissValue
-import androidx.wear.compose.foundation.rememberSwipeToDismissBoxState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.SwipeToDismissBox
 import com.gmail.comosense.calculator.R
@@ -32,22 +29,14 @@ import com.gmail.comosense.calculator.data.HistoryRepositoryError
 import com.gmail.comosense.calculator.data.SettingsRepositoryError
 import com.gmail.comosense.calculator.domain.CalculatorError
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
-
-internal enum class AppScreen {
-    Settings,
-    History,
-    Calculator,
-}
 
 @Composable
 fun WearApp(
@@ -65,26 +54,8 @@ fun WearApp(
     val calculatorEvents: Flow<CalculatorEvent> = remember(calculatorEventChannel) {
         calculatorEventChannel.receiveAsFlow()
     }
-    val coroutineScope: CoroutineScope = rememberCoroutineScope()
-    val swipeToDismissBoxState: SwipeToDismissBoxState = rememberSwipeToDismissBoxState()
+    val wearAppState: WearAppState = rememberWearAppState()
     val symbolFormatter: SymbolFormatter = remember(locale) { SymbolFormatter(locale) }
-
-    var currentScreen: AppScreen by remember { mutableStateOf(AppScreen.Calculator) }
-    var isHistoryDeleteMode: Boolean by remember { mutableStateOf(false) }
-
-    fun changeScreen(
-        appScreen: AppScreen,
-    ) {
-        coroutineScope.launch {
-            swipeToDismissBoxState.snapTo(
-                targetValue = SwipeToDismissValue.Default,
-            )
-            currentScreen = appScreen
-            if (appScreen == AppScreen.Calculator) {
-                isHistoryDeleteMode = false
-            }
-        }
-    }
 
     HandleEvent(
         appEvents = appEvents,
@@ -99,66 +70,63 @@ fun WearApp(
         }
     }
 
-    LaunchedEffect(swipeToDismissBoxState.currentValue) {
-        if (swipeToDismissBoxState.currentValue == SwipeToDismissValue.Dismissed) {
-            swipeToDismissBoxState.snapTo(SwipeToDismissValue.Default)
-            currentScreen = AppScreen.Calculator
-            isHistoryDeleteMode = false
+    LaunchedEffect(wearAppState.swipeToDismissBoxState.currentValue) {
+        if (wearAppState.swipeToDismissBoxState.currentValue == SwipeToDismissValue.Dismissed) {
+            wearAppState.onSwipeDismissed()
         }
+    }
+
+    LaunchedEffect(appState.historyEntries.isEmpty()) {
+        wearAppState.onHistoryEmptyChanged(
+            isEmpty = appState.historyEntries.isEmpty()
+        )
     }
 
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Ltr,
     ) {
         AppScaffold {
-            val isCalculator: Boolean = (currentScreen == AppScreen.Calculator)
-
             SwipeToDismissBox(
-                state = swipeToDismissBoxState,
-                userSwipeEnabled = !isCalculator && !isHistoryDeleteMode,
+                state = wearAppState.swipeToDismissBoxState,
+                userSwipeEnabled = wearAppState.isSwipeDismissEnabled,
                 backgroundScrimColor = AppTheme.calculatorScreenColors.background,
-                backgroundKey = if (isCalculator) {
-                    "Background"
-                } else {
-                    AppScreen.Calculator
-                },
-                contentKey = currentScreen,
+                backgroundKey = wearAppState.backgroundKey,
+                contentKey = wearAppState.contentKey,
             ) { isBackground ->
-                if (isBackground || isCalculator) {
+                if (isBackground || wearAppState.isCalculator) {
                     CalculatorScreen(
                         appState = appState,
-                        calculatorEvents = if (isCalculator && !isBackground) {
+                        keyState = wearAppState.keyState,
+                        calculatorEvents = if (wearAppState.isCalculator && !isBackground) {
                             calculatorEvents
                         } else {
                             emptyFlow()
                         },
                         onAppAction = onAppAction,
-                        onNavigate = { screen -> changeScreen(screen) },
+                        onKeyStateChange = wearAppState::updateKeyState,
+                        onNavigate = wearAppState::navigateTo,
                         symbolFormatter = symbolFormatter,
                     )
                 } else {
-                    val onBack: () -> Unit = { changeScreen(AppScreen.Calculator) }
-
-                    when (currentScreen) {
-                        AppScreen.Settings ->
+                    when (val screen: AppScreen = wearAppState.currentScreen) {
+                        is AppScreen.Settings ->
                             SettingsScreen(
                                 settings = appState.settings,
                                 onAppAction = onAppAction,
-                                onBack = onBack,
+                                onBack = wearAppState::navigateBack,
                             )
 
-                        AppScreen.History ->
+                        is AppScreen.History ->
                             HistoryScreen(
                                 historyEntries = appState.historyEntries,
+                                isDeleteMode = screen.isDeleteMode,
                                 onAppAction = onAppAction,
-                                onBack = onBack,
-                                onDeleteModeChanged = { deleteMode ->
-                                    isHistoryDeleteMode = deleteMode
-                                },
+                                onDeleteModeChange = wearAppState::updateHistoryDeleteMode,
+                                onBack = wearAppState::navigateBack,
                                 symbolFormatter = symbolFormatter,
                             )
 
-                        AppScreen.Calculator -> Unit
+                        is AppScreen.Calculator -> Unit
                     }
                 }
             }

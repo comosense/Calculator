@@ -28,10 +28,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -90,11 +87,6 @@ internal sealed interface CalculatorEvent {
     data object HistoryEntryAdded : CalculatorEvent
 }
 
-private data class KeyState(
-    val showFunctionKeyGrid: Boolean = false,
-    val isInverseFunctionMode: Boolean = false,
-)
-
 private data class KeyAppearance(
     val containerColor: Color,
     val contentColor: Color,
@@ -106,14 +98,14 @@ private data class KeyAppearance(
 @Composable
 internal fun CalculatorScreen(
     appState: AppState,
+    keyState: KeyState,
     calculatorEvents: Flow<CalculatorEvent>,
     onAppAction: (AppAction) -> Unit,
+    onKeyStateChange: ((KeyState) -> KeyState) -> Unit,
     onNavigate: (AppScreen) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
     ScreenScaffold {
-        var keyState by remember { mutableStateOf(KeyState()) }
-
         MainPanel(
             modifier = Modifier.fillMaxSize(),
             onCalculatorAction = { calculatorAction ->
@@ -125,21 +117,23 @@ internal fun CalculatorScreen(
                         onNavigate(calculatorAction.screen)
 
                     is CalculatorAction.Ui ->
-                        keyState = when (calculatorAction.action) {
-                            UiAction.ToggleKeyGrid ->
-                                keyState.copy(
-                                    showFunctionKeyGrid = !keyState.showFunctionKeyGrid,
-                                )
+                        onKeyStateChange { currentKeyState ->
+                            when (calculatorAction.action) {
+                                UiAction.ToggleKeyGrid ->
+                                    currentKeyState.copy(
+                                        showFunctionKeyGrid = !currentKeyState.showFunctionKeyGrid,
+                                    )
 
-                            UiAction.ToggleFunctionMode ->
-                                keyState.copy(
-                                    isInverseFunctionMode = !keyState.isInverseFunctionMode,
-                                )
+                                UiAction.ToggleFunctionMode ->
+                                    currentKeyState.copy(
+                                        isInverseFunctionMode = !currentKeyState.isInverseFunctionMode,
+                                    )
+                            }
                         }
                 }
             },
-            keyState = keyState,
             appState = appState,
+            keyState = keyState,
             calculatorEvents = calculatorEvents,
             symbolFormatter = symbolFormatter,
         )
@@ -150,8 +144,8 @@ internal fun CalculatorScreen(
 private fun MainPanel(
     modifier: Modifier,
     onCalculatorAction: (CalculatorAction) -> Unit,
-    keyState: KeyState,
     appState: AppState,
+    keyState: KeyState,
     calculatorEvents: Flow<CalculatorEvent>,
     symbolFormatter: SymbolFormatter,
 ) {
@@ -298,7 +292,7 @@ private fun ExpressionBox(
             .combinedClickable(
                 enabled = !appState.isCalculating,
                 onClick = {
-                    onCalculatorAction(CalculatorAction.Navigate(AppScreen.History))
+                    onCalculatorAction(CalculatorAction.Navigate(AppScreen.History()))
                 },
                 onLongClick = {
                     onCalculatorAction(CalculatorAction.Navigate(AppScreen.Settings))

@@ -1,0 +1,130 @@
+package com.gmail.comosense.calculator.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.wear.compose.foundation.SwipeToDismissBoxState
+import androidx.wear.compose.foundation.SwipeToDismissValue
+import androidx.wear.compose.foundation.rememberSwipeToDismissBoxState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+internal sealed interface AppScreen {
+    val key: String
+
+    data object Calculator : AppScreen {
+        override val key: String = "Calculator"
+    }
+
+    data class History(
+        val isDeleteMode: Boolean = false,
+    ) : AppScreen {
+        override val key: String = "History"
+    }
+
+    data object Settings : AppScreen {
+        override val key: String = "Settings"
+    }
+}
+
+internal data class KeyState(
+    val showFunctionKeyGrid: Boolean = false,
+    val isInverseFunctionMode: Boolean = false,
+)
+
+@Stable
+internal class WearAppState(
+    val swipeToDismissBoxState: SwipeToDismissBoxState,
+    private val coroutineScope: CoroutineScope,
+    initialScreen: AppScreen = AppScreen.Calculator,
+    initialKeyState: KeyState = KeyState(),
+) {
+    var currentScreen: AppScreen by mutableStateOf(initialScreen)
+        private set
+    var keyState: KeyState by mutableStateOf(initialKeyState)
+        private set
+
+    val isCalculator: Boolean
+        get() = currentScreen is AppScreen.Calculator
+    val isSwipeDismissEnabled: Boolean
+        get() = when (val screen: AppScreen = currentScreen) {
+            is AppScreen.Calculator -> false
+            is AppScreen.History -> !screen.isDeleteMode
+            is AppScreen.Settings -> true
+        }
+    val backgroundKey: String
+        get() = if (isCalculator) {
+            "Background"
+        } else {
+            AppScreen.Calculator.key
+        }
+    val contentKey: String
+        get() = currentScreen.key
+
+    fun navigateTo(
+        screen: AppScreen,
+    ) {
+        coroutineScope.launch {
+            changeScreen(screen)
+        }
+    }
+
+    fun navigateBack() {
+        navigateTo(AppScreen.Calculator)
+    }
+
+    suspend fun onSwipeDismissed() =
+        changeScreen(AppScreen.Calculator)
+
+    fun updateHistoryDeleteMode(
+        isDeleteMode: Boolean,
+    ) {
+        if (currentScreen is AppScreen.History) {
+            currentScreen = AppScreen.History(
+                isDeleteMode = isDeleteMode,
+            )
+        }
+    }
+
+    fun onHistoryEmptyChanged(
+        isEmpty: Boolean,
+    ) {
+        val historyScreen: AppScreen.History = currentScreen as? AppScreen.History ?: return
+        if (isEmpty && historyScreen.isDeleteMode) {
+            currentScreen = historyScreen.copy(
+                isDeleteMode = false,
+            )
+        }
+    }
+
+    fun updateKeyState(
+        transform: (KeyState) -> KeyState,
+    ) {
+        keyState = transform(keyState)
+    }
+
+    private suspend fun changeScreen(
+        screen: AppScreen,
+    ) {
+        swipeToDismissBoxState.snapTo(
+            targetValue = SwipeToDismissValue.Default,
+        )
+        currentScreen = screen
+    }
+}
+
+@Composable
+internal fun rememberWearAppState(
+    swipeToDismissBoxState: SwipeToDismissBoxState = rememberSwipeToDismissBoxState(),
+    coroutineScope: CoroutineScope = rememberCoroutineScope(),
+): WearAppState =
+    remember(swipeToDismissBoxState, coroutineScope) {
+        WearAppState(
+            swipeToDismissBoxState = swipeToDismissBoxState,
+            coroutineScope = coroutineScope,
+        )
+    }

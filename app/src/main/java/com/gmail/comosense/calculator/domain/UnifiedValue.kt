@@ -239,17 +239,17 @@ internal class UnifiedValue private constructor(
 
     suspend fun toBigDecimal(
         mc: MathContext,
-    ): BigDecimal =
-        when {
-            !hasApproximateValue() && !hasPiCoefficient() ->
-                exactValue
-
-            !hasPiCoefficient() ->
-                toBigDecimalWithoutPiTerm(mc)
-
-            else ->
-                toBigDecimalWithPiTerm(mc)
+    ): BigDecimal {
+        if (!hasApproximateValue() && !hasPiCoefficient()) {
+            return exactValue
         }
+
+        if (!hasPiCoefficient()) {
+            return toBigDecimalWithoutPiTerm(mc)
+        }
+
+        return toBigDecimalWithPiTerm(mc)
+    }
 
     fun toBigIntegerExactOrNull(): BigInteger? =
         toRationalOrNull()?.toBigIntegerExactOrNull()

@@ -15,11 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -64,35 +59,27 @@ private data class HistoryItemAppearance(
 @Composable
 internal fun HistoryScreen(
     historyEntries: List<HistoryEntry>,
+    isDeleteMode: Boolean,
     onAppAction: (AppAction) -> Unit,
+    onDeleteModeChange: (Boolean) -> Unit,
     onBack: () -> Unit,
-    onDeleteModeChanged: (Boolean) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
-    var deleteMode: Boolean by remember { mutableStateOf(false) }
-
-    LaunchedEffect(historyEntries, deleteMode) {
-        if (deleteMode && historyEntries.isEmpty()) {
-            deleteMode = false
-        }
-        onDeleteModeChanged(deleteMode)
-    }
-
     val onHistoryAction: (HistoryAction) -> Unit = { action ->
         when (action) {
             is HistoryAction.Back -> {
-                if (deleteMode) {
-                    deleteMode = false
+                if (isDeleteMode && historyEntries.isNotEmpty()) {
+                    onDeleteModeChange(false)
                 } else {
                     onBack()
                 }
             }
 
             is HistoryAction.ToggleDeleteMode ->
-                deleteMode = !deleteMode
+                onDeleteModeChange(!isDeleteMode)
 
             is HistoryAction.SelectHistoryEntry ->
-                if (deleteMode) {
+                if (isDeleteMode) {
                     onAppAction(AppAction.DeleteHistoryEntry(action.id))
                 } else {
                     onAppAction(AppAction.ApplyHistoryEntry(action.id))
@@ -100,7 +87,7 @@ internal fun HistoryScreen(
                 }
 
             is HistoryAction.ClearHistory -> {
-                deleteMode = false
+                onDeleteModeChange(false)
                 onAppAction(AppAction.ClearHistory)
             }
         }
@@ -116,7 +103,7 @@ internal fun HistoryScreen(
         )
     } else {
         PopulatedHistoryScreen(
-            deleteMode = deleteMode,
+            deleteMode = isDeleteMode,
             onHistoryAction = onHistoryAction,
             historyEntries = historyEntries,
             symbolFormatter = symbolFormatter,
