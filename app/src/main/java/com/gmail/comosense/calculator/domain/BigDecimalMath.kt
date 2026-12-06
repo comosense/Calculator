@@ -1,13 +1,13 @@
 package com.gmail.comosense.calculator.domain
 
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 import java.util.EnumMap
 import kotlin.coroutines.CoroutineContext
 import kotlin.enums.enumEntries
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 internal class SqrtInvalidArgumentException : ArithmeticException()
 internal class LogInvalidArgumentException : ArithmeticException()
