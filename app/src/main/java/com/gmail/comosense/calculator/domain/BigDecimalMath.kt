@@ -1,13 +1,13 @@
 package com.gmail.comosense.calculator.domain
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 import java.util.EnumMap
 import kotlin.coroutines.CoroutineContext
 import kotlin.enums.enumEntries
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 
 internal class SqrtInvalidArgumentException : ArithmeticException()
 internal class LogInvalidArgumentException : ArithmeticException()
@@ -695,28 +695,38 @@ internal object BigDecimalMath {
         )
 
         val normalized: BigDecimal = radians.abs().remainder(twoPi)
-        val (reduced: BigDecimal, quadrant: Quadrant) = when {
+        val reduced: BigDecimal
+        val quadrant: Quadrant
+        when {
             normalized <= halfPi -> {
-                normalized to Quadrant.FIRST
+                reduced = normalized
+                quadrant = Quadrant.FIRST
             }
 
             normalized <= pi -> {
-                pi.subtract(normalized) to Quadrant.SECOND
+                reduced = pi.subtract(normalized)
+                quadrant = Quadrant.SECOND
             }
 
             normalized <= threeHalvesPi -> {
-                normalized.subtract(pi) to Quadrant.THIRD
+                reduced = normalized.subtract(pi)
+                quadrant = Quadrant.THIRD
             }
 
             else -> {
-                twoPi.subtract(normalized) to Quadrant.FOURTH
+                reduced = twoPi.subtract(normalized)
+                quadrant = Quadrant.FOURTH
             }
         }
 
-        val (angle: BigDecimal, useCos: Boolean) = if (reduced <= quarterPi) {
-            reduced to useCosOnPrimary
+        val angle: BigDecimal
+        val useCos: Boolean
+        if (reduced <= quarterPi) {
+            angle = reduced
+            useCos = useCosOnPrimary
         } else {
-            halfPi.subtract(reduced).max(ZERO) to !useCosOnPrimary
+            angle = halfPi.subtract(reduced).max(ZERO)
+            useCos = !useCosOnPrimary
         }
 
         val result: BigDecimal = if (useCos) {

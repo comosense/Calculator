@@ -41,7 +41,6 @@ private val RATIONAL_ONE: Rational = Rational.ONE
 private val RATIONAL_THREE_HALVES: Rational = Rational.ONE + Rational.HALF
 private val RATIONAL_TWO: Rational = 2.toRational()
 private val RATIONAL_ONE_HUNDRED_EIGHTY: Rational = 180.toRational()
-private val RATIONAL_THREE_HUNDRED_SIXTY: Rational = 360.toRational()
 private val SIN_SPECIAL_ANGLES: Map<Rational, UnifiedValue> = mapOf(
     RATIONAL_ZERO to ZERO,
     RATIONAL_ONE to ZERO,
@@ -188,15 +187,40 @@ private suspend fun UnifiedValue.trigonometricFunction(
     specialAngles: Map<Rational, UnifiedValue>,
     calculate: suspend (BigDecimal, MathContext) -> BigDecimal,
 ): UnifiedValue {
-    toNormalizedPiMultipleOrNull(
-        isRadians = isRadians,
-    )?.let { piMultiple -> specialAngles[piMultiple] }?.let { value -> return value }
+    val normalizedPiMultiple: Rational? = toNormalizedPiMultipleOrNull(isRadians)
+
+    if (normalizedPiMultiple != null) {
+        specialAngles[normalizedPiMultiple]?.let { value ->
+            return value
+        }
+
+        val signedPiMultiple: Rational = UnifiedValue.withRational {
+            if (normalizedPiMultiple > RATIONAL_ONE) {
+                normalizedPiMultiple - RATIONAL_TWO
+            } else {
+                normalizedPiMultiple
+            }
+        }
+        val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+        val normalizedRadians: BigDecimal = signedPiMultiple
+            .toBigDecimal(workingMc)
+            .multiply(BigDecimalMath.pi(workingMc), workingMc)
+
+        return UnifiedValue.fromApproximateValue(
+            approximateValue = calculate(normalizedRadians, mc),
+        )
+    }
 
     val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+    val value: BigDecimal = toBigDecimal(workingMc)
+
     val radians: BigDecimal = if (isRadians) {
-        toBigDecimal(workingMc)
+        value
     } else {
-        toNormalizedRadians(workingMc)
+        value
+            .remainder(BIG_DECIMAL_THREE_HUNDRED_SIXTY)
+            .multiply(BigDecimalMath.pi(workingMc))
+            .divide(BIG_DECIMAL_ONE_HUNDRED_EIGHTY, workingMc)
     }
 
     return UnifiedValue.fromApproximateValue(
@@ -272,7 +296,9 @@ private suspend fun UnifiedValue.inverseTrigonometricFunction(
     value.toSpecialAngleOrNull(
         isRadians = isRadians,
         specialValues = specialValues,
-    )?.let { angle -> return angle }
+    )?.let { angle ->
+        return angle
+    }
 
     return UnifiedValue.fromApproximateValue(
         approximateValue = if (isRadians) {
@@ -435,41 +461,23 @@ private fun UnifiedValue.toNormalizedPiMultipleOrNull(
     }
 }
 
-private suspend fun UnifiedValue.toNormalizedRadians(
-    mc: MathContext,
-): BigDecimal {
-    val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
-    val normalizedDegrees: BigDecimal = toRationalOrNull()?.let { rational ->
-        UnifiedValue.withRational {
-            val modulo: Rational = rational.modulo(RATIONAL_THREE_HUNDRED_SIXTY)
-
-            if (modulo > RATIONAL_ONE_HUNDRED_EIGHTY) {
-                modulo - RATIONAL_THREE_HUNDRED_SIXTY
-            } else {
-                modulo
-            }
-        }.toBigDecimal(workingMc)
-    } ?: toBigDecimal(workingMc).remainder(BIG_DECIMAL_THREE_HUNDRED_SIXTY)
-
-    return normalizedDegrees.multiply(BigDecimalMath.pi(workingMc))
-        .divide(BIG_DECIMAL_ONE_HUNDRED_EIGHTY, mc)
-}
-
 private fun BigDecimal.toSpecialAngleOrNull(
     isRadians: Boolean,
     specialValues: List<Pair<BigDecimal, Rational>>,
 ): UnifiedValue? {
-    val value: Rational =
-        specialValues.firstOrNull { (key, _) -> compareTo(key) == 0 }?.second ?: return null
+    val piMultiple: Rational = specialValues
+        .firstOrNull { entry -> compareTo(entry.first) == 0 }
+        ?.second
+        ?: return null
 
     return if (isRadians) {
         UnifiedValue.fromPiCoefficient(
-            piCoefficient = value,
+            piCoefficient = piMultiple,
         )
     } else {
         UnifiedValue.fromApproximateValue(
             approximateValue = UnifiedValue.withRational {
-                value * RATIONAL_ONE_HUNDRED_EIGHTY
+                piMultiple * RATIONAL_ONE_HUNDRED_EIGHTY
             },
         )
     }
