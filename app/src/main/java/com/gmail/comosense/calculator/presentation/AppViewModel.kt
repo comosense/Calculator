@@ -71,7 +71,7 @@ internal class AppViewModel(
     private val settingsRepository: SettingsRepository,
     private val historyRepository: HistoryRepository,
 ) : ViewModel() {
-    class Factory(
+    internal class Factory(
         private val application: Application,
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(

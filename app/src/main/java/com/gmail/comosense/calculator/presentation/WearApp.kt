@@ -9,10 +9,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -29,7 +27,6 @@ import com.gmail.comosense.calculator.data.HistoryRepositoryError
 import com.gmail.comosense.calculator.data.SettingsRepositoryError
 import com.gmail.comosense.calculator.domain.CalculatorError
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -37,6 +34,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 @Composable
 internal fun WearApp(
@@ -152,7 +150,7 @@ private fun HandleEvent(
         onCalculatorEvent,
     )
 
-    var currentToast: Toast? by remember { mutableStateOf(null) }
+    var currentToast: Toast? = null
 
     LaunchedEffect(
         appEvents,
