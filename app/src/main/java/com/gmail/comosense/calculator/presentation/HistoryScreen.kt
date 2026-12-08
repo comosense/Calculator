@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,6 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.AlertDialog
+import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
@@ -68,6 +74,8 @@ internal fun HistoryScreen(
     onBack: () -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
+    var showClearDialog: Boolean by remember { mutableStateOf(false) }
+
     val onHistoryAction: (HistoryAction) -> Unit = { action ->
         when (action) {
             is HistoryAction.Back -> {
@@ -92,8 +100,7 @@ internal fun HistoryScreen(
             }
 
             is HistoryAction.ClearHistory -> {
-                onDeleteModeChange(false)
-                onAppAction(AppAction.ClearHistory)
+                showClearDialog = true
             }
         }
     }
@@ -114,6 +121,18 @@ internal fun HistoryScreen(
             symbolFormatter = symbolFormatter,
         )
     }
+
+    ClearDialog(
+        visible = showClearDialog,
+        onConfirm = {
+            onDeleteModeChange(false)
+            onAppAction(AppAction.ClearHistory)
+            showClearDialog = false
+        },
+        onDismiss = {
+            showClearDialog = false
+        },
+    )
 }
 
 @Composable
@@ -344,4 +363,43 @@ private fun HistoryItem(
             }
         }
     }
+}
+
+@Composable
+private fun ClearDialog(
+    visible: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        visible = visible,
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            AlertDialogDefaults.ConfirmButton(
+                onClick = onConfirm,
+            )
+        },
+        title = {
+            Text(
+                text = stringResource(R.string.history_screen_clear_dialog_title),
+            )
+        },
+        dismissButton = {
+            AlertDialogDefaults.DismissButton(
+                onClick = onDismiss,
+            )
+        },
+        icon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_delete_alert),
+                contentDescription = null,
+                tint = AppTheme.historyScreenColors.clearDialogIcon,
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(R.string.history_screen_clear_dialog_text),
+            )
+        },
+    )
 }

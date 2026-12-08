@@ -4,6 +4,8 @@
     <string name="settings_screen_sub_label_precision">for division and\nfunction calculations</string>
     <string name="history_screen_no_history">No history yet</string>
     <string name="history_screen_clear">Delete all</string>
+    <string name="history_screen_clear_dialog_title">Delete all history?</string>
+    <string name="history_screen_clear_dialog_text">All saved calculations will be deleted.</string>
     <string name="app_view_model_error_history_entry_not_found">History not found</string>
     <string name="app_view_model_error_history_entry_not_appendable">Cannot insert here</string>
     <string name="app_view_model_error_expression_too_large">Expression too large</string>

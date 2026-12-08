@@ -30,6 +30,7 @@ internal data class HistoryScreenColors(
     val backButtonContent: Color,
     val clearButtonContainer: Color,
     val clearButtonContent: Color,
+    val clearDialogIcon: Color,
 )
 
 @Immutable

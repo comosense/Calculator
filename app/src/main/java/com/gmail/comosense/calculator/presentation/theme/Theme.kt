@@ -66,6 +66,7 @@ internal fun AppTheme(
         val tertiaryDim: Color = MaterialTheme.colorScheme.tertiaryDim
         val errorContainer: Color = MaterialTheme.colorScheme.errorContainer
         val onErrorContainer: Color = MaterialTheme.colorScheme.onErrorContainer
+        val error: Color = MaterialTheme.colorScheme.error
 
         val settingsScreenColors = SettingsScreenColors(
             background = background,
@@ -91,6 +92,7 @@ internal fun AppTheme(
             backButtonContent = onPrimaryContainer,
             clearButtonContainer = errorContainer,
             clearButtonContent = onErrorContainer,
+            clearDialogIcon = error,
         )
         val calculatorScreenColors = CalculatorScreenColors(
             background = background,

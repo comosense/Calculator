@@ -2,7 +2,7 @@
 # Build tools
 agp = "9.5.3"
 kotlin = "2.5.0"
-ktlingRradle = "14.2.0"
+ktlingRradle = "15.0.0"
 
 # Compose
 composeBom = "2026.12.00"
