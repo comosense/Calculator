@@ -127,6 +127,7 @@ internal fun AppTheme(
             expressionMaxFontSize = 32.sp,
             keyMinFontSize = 8.sp,
             keyMaxFontSize = 18.sp,
+            keySpacing = 2.dp,
             keyIconSize = 20.dp,
             keyIconSizeLarge = 26.dp,
         )

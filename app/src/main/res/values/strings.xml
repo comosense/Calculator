@@ -6,6 +6,8 @@
     <string name="history_screen_clear">Delete all</string>
     <string name="history_screen_clear_dialog_title">Delete all history?</string>
     <string name="history_screen_clear_dialog_text">All saved calculations will be deleted.</string>
+    <string name="calculator_screen_open_history">open history</string>
+    <string name="calculator_screen_open_settings">open settings</string>
     <string name="app_view_model_error_history_entry_not_found">History not found</string>
     <string name="app_view_model_error_history_entry_not_appendable">Cannot insert here</string>
     <string name="app_view_model_error_expression_too_large">Expression too large</string>

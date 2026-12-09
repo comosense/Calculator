@@ -218,7 +218,7 @@ private fun MainPanel(
                             appState = appState,
                         )
                     },
-                    itemSpacing = 2.dp,
+                    itemSpacing = AppTheme.calculatorScreenDimensions.keySpacing,
                     modifier = Modifier.fillMaxSize(),
                     onCalculatorAction = onCalculatorAction,
                     symbolFormatter = symbolFormatter,
@@ -304,9 +304,11 @@ private fun ExpressionBox(
         modifier = modifier
             .combinedClickable(
                 enabled = !appState.isCalculating,
+                onClickLabel = stringResource(R.string.calculator_screen_open_history),
                 onClick = {
                     onCalculatorAction(CalculatorAction.Navigate(AppScreen.History()))
                 },
+                onLongClickLabel = stringResource(R.string.calculator_screen_open_settings),
                 onLongClick = {
                     onCalculatorAction(CalculatorAction.Navigate(AppScreen.Settings))
                 },

@@ -27,6 +27,7 @@ internal data class CalculatorScreenDimensions(
     val expressionMaxFontSize: TextUnit,
     val keyMinFontSize: TextUnit,
     val keyMaxFontSize: TextUnit,
+    val keySpacing: Dp,
     val keyIconSize: Dp,
     val keyIconSizeLarge: Dp,
 )
