@@ -1,12 +1,14 @@
 package com.gmail.comosense.calculator.data
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.IOException
 import com.gmail.comosense.calculator.common.Result
 import com.gmail.comosense.calculator.data.proto.HistoryStore
 import com.gmail.comosense.calculator.domain.Symbol
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
 internal enum class HistoryRepositoryError {
@@ -20,11 +22,19 @@ internal enum class HistoryRepositoryError {
 internal class HistoryRepository(
     private val dataStore: DataStore<HistoryStore>,
 ) {
-    val historyEntries: Flow<List<HistoryEntry>> = dataStore.data.map { store ->
-        store.historyEntriesList
-            .take(HistoryConstraints.MAX_HISTORY_ENTRY_COUNT)
-            .mapNotNull { protoHistoryEntry -> protoHistoryEntry.toHistoryEntryOrNull() }
-    }
+    val historyEntries: Flow<List<HistoryEntry>> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(HistoryStore.getDefaultInstance())
+            } else {
+                throw exception
+            }
+        }
+        .map { store ->
+            store.historyEntriesList
+                .take(HistoryConstraints.MAX_HISTORY_ENTRY_COUNT)
+                .mapNotNull { protoHistoryEntry -> protoHistoryEntry.toHistoryEntryOrNull() }
+        }
 
     suspend fun addHistoryEntry(
         expression: List<Symbol>,

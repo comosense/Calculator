@@ -150,12 +150,12 @@ private fun HandleEvent(
         onCalculatorEvent,
     )
 
-    var currentToast: Toast? = null
-
     LaunchedEffect(
         appEvents,
         lifecycleOwner,
     ) {
+        var currentToast: Toast? = null
+
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             withContext(Dispatchers.Main.immediate) {
                 appEvents.collect { event ->

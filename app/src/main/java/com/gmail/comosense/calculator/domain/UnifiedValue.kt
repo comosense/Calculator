@@ -199,10 +199,14 @@ internal class UnifiedValue private constructor(
         }
 
         val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+        val divisor: BigDecimal = other.toBigDecimal(workingMc)
+
+        if (divisor.signum() == 0) {
+            throw DivisionByZeroException()
+        }
 
         return fromApproximateValue(
-            approximateValue = toBigDecimal(workingMc)
-                .divide(other.toBigDecimal(workingMc), mc),
+            approximateValue = toBigDecimal(workingMc).divide(divisor, mc),
         )
     }
 
