@@ -16,6 +16,7 @@ internal class ArccosInvalidArgumentException : ArithmeticException()
 
 internal object BigDecimalMath {
     private const val EXTRA_PRECISION_FOR_CALCULATIONS: Int = 8
+    private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
     private const val EXTRA_PRECISION_FOR_ROUNDING: Int = 2
     private const val EXTRA_PRECISION_FOR_CACHE: Int = 8
     private val NEGATIVE_ONE: BigDecimal = BigDecimal.ONE.negate()
@@ -473,24 +474,29 @@ internal object BigDecimalMath {
         }
 
         val coroutineContext: CoroutineContext = currentCoroutineContext()
-        val orderOfMagnitude: Int = value.precision() - value.scale() - 1
-        val sqrtExponent: Int = Math.floorDiv(orderOfMagnitude, 2)
+        val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
+
+        val orderOfMagnitude: Long = value.precision().toLong() - value.scale().toLong() - 1L
+        val sqrtExponent: Int = Math.floorDiv(orderOfMagnitude, 2L).toInt()
 
         var x: BigDecimal = ONE.scaleByPowerOfTen(sqrtExponent)
-        var previousX: BigDecimal? = null
 
         while (true) {
             coroutineContext.ensureActive()
 
             val next: BigDecimal = x
-                .add(value.divide(x, mc), mc)
-                .divide(TWO)
-            if (next.compareTo(x) == 0 ||
-                (previousX != null && next.compareTo(previousX) == 0)
-            ) {
-                return minOf(x, next)
+                .add(value.divide(x, workingMc), workingMc)
+                .divide(TWO, workingMc)
+
+            val nextOrderOfMagnitude: Long =
+                next.precision().toLong() - next.scale().toLong() - 1L
+            val epsilon: BigDecimal =
+                ONE.scaleByPowerOfTen((nextOrderOfMagnitude - mc.precision).toInt())
+
+            if (next.subtract(x).abs() <= epsilon) {
+                return next.round(mc)
             }
-            previousX = x
+
             x = next
         }
     }

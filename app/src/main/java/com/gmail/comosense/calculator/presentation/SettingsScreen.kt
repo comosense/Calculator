@@ -57,12 +57,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 // Ratios derived from the geometry of the display circle:
-// INSCRIBED_LENGTH_RATIO = 1 / sqrt(2)
 // LABEL_WIDTH_RATIO = cos(60 deg) = 1 / 2
 // LABEL_TOP_MARGIN_RATIO = (1 - sin(60 deg)) / 2 = (2 - sqrt(3)) / 4
-private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
+// INSCRIBED_LENGTH_RATIO = 1 / sqrt(2)
 private const val LABEL_WIDTH_RATIO: Float = 0.5f
 private const val LABEL_TOP_MARGIN_RATIO: Float = 0.0669873f
+private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
 
 @Composable
 internal fun SettingsScreen(
@@ -155,12 +155,10 @@ private fun SettingsContent(
             .background(AppTheme.settingsScreenColors.background),
     ) {
         val diameter: Dp = minOf(maxWidth, maxHeight)
-        val inscribedLength: Dp = diameter * INSCRIBED_LENGTH_RATIO
-
         val topMargin: Dp = diameter * LABEL_TOP_MARGIN_RATIO
-        val headerHeight: Dp = (maxHeight - inscribedLength) - topMargin
-        val headerItemHeight: Dp = headerHeight / 2f
         val labelWidth: Dp = diameter * LABEL_WIDTH_RATIO
+        val headerItemHeight: Dp = labelWidth / 5f
+        val inscribedLength: Dp = diameter * INSCRIBED_LENGTH_RATIO
 
         Column(
             modifier = Modifier.fillMaxSize(),

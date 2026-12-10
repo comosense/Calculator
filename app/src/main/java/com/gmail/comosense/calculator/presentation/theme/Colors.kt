@@ -37,6 +37,7 @@ internal data class HistoryScreenColors(
 internal data class CalculatorScreenColors(
     val background: Color,
     val expression: Color,
+    val expressionInCalculating: Color,
     val expressionBlinkBackground: Color,
     val digitKeyContainer: Color,
     val digitKeyContent: Color,

@@ -3,7 +3,6 @@ package com.gmail.comosense.calculator.presentation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -113,38 +112,40 @@ internal fun CalculatorScreen(
     onNavigate: (AppScreen) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
-    ScreenScaffold {
-        MainPanel(
-            modifier = Modifier.fillMaxSize(),
-            onCalculatorAction = { calculatorAction ->
-                when (calculatorAction) {
-                    is CalculatorAction.App -> {
-                        onAppAction(calculatorAction.action)
-                    }
+    val onCalculatorAction: (CalculatorAction) -> Unit = { calculatorAction ->
+        when (calculatorAction) {
+            is CalculatorAction.App -> {
+                onAppAction(calculatorAction.action)
+            }
 
-                    is CalculatorAction.Navigate -> {
-                        onNavigate(calculatorAction.screen)
-                    }
+            is CalculatorAction.Navigate -> {
+                onNavigate(calculatorAction.screen)
+            }
 
-                    is CalculatorAction.Ui -> {
-                        onKeyStateChange { state ->
-                            when (calculatorAction.action) {
-                                UiAction.ToggleKeypad -> {
-                                    state.copy(
-                                        showFunctionKeypad = !state.showFunctionKeypad,
-                                    )
-                                }
+            is CalculatorAction.Ui -> {
+                onKeyStateChange { state ->
+                    when (calculatorAction.action) {
+                        UiAction.ToggleKeypad -> {
+                            state.copy(
+                                showFunctionKeypad = !state.showFunctionKeypad,
+                            )
+                        }
 
-                                UiAction.ToggleFunctionMode -> {
-                                    state.copy(
-                                        isInverse = !state.isInverse,
-                                    )
-                                }
-                            }
+                        UiAction.ToggleFunctionMode -> {
+                            state.copy(
+                                isInverse = !state.isInverse,
+                            )
                         }
                     }
                 }
-            },
+            }
+        }
+    }
+
+    ScreenScaffold {
+        MainPanel(
+            modifier = Modifier.fillMaxSize(),
+            onCalculatorAction = onCalculatorAction,
             appState = appState,
             keyState = keyState,
             calculatorEvents = calculatorEvents,
@@ -166,10 +167,12 @@ private fun MainPanel(
         modifier = modifier.background(AppTheme.calculatorScreenColors.background),
         contentAlignment = Alignment.Center,
     ) {
-        val displayDiameter: Dp = minOf(maxWidth, maxHeight)
-        val inscribedLength: Dp = displayDiameter * INSCRIBED_LENGTH_RATIO
-        val panelWidth: Dp = displayDiameter * PANEL_WIDTH_RATIO
-        val keySwitcherLength: Dp = displayDiameter * KEY_SWITCHER_LENGTH_RATIO
+        val diameter: Dp = minOf(maxWidth, maxHeight)
+        val inscribedLength: Dp = diameter * INSCRIBED_LENGTH_RATIO
+        val expressionBoxHeight: Dp = inscribedLength / 5f
+        val panelWidth: Dp = diameter * PANEL_WIDTH_RATIO
+        val panelHeight: Dp = inscribedLength * (4f / 5f)
+        val keySwitcherLength: Dp = diameter * KEY_SWITCHER_LENGTH_RATIO
 
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -183,7 +186,7 @@ private fun MainPanel(
             ExpressionBox(
                 modifier = Modifier.size(
                     width = inscribedLength,
-                    height = inscribedLength / 5f,
+                    height = expressionBoxHeight,
                 ),
                 onCalculatorAction = onCalculatorAction,
                 appState = appState,
@@ -204,7 +207,7 @@ private fun MainPanel(
                 },
                 modifier = Modifier.size(
                     width = panelWidth,
-                    height = inscribedLength * (4f / 5f),
+                    height = panelHeight,
                 ),
             ) { showFunctionKeypad ->
                 Keypad(
@@ -252,12 +255,10 @@ private fun ExpressionBox(
 ) {
     val scrollState: ScrollState = rememberScrollState()
     val textMeasurer: TextMeasurer = rememberTextMeasurer()
-    val blinkProgress: Animatable<Float, AnimationVector1D> =
-        remember { Animatable(0f) }
-    val blinkColor: Color =
-        AppTheme.calculatorScreenColors.expressionBlinkBackground
+    val blinkProgress: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) }
+    val blinkColor: Color = AppTheme.calculatorScreenColors.expressionBlinkBackground
     val expressionColor: Color = if (appState.isCalculating) {
-        AppTheme.calculatorScreenColors.expression.copy(alpha = 0.375f)
+        AppTheme.calculatorScreenColors.expressionInCalculating
     } else {
         AppTheme.calculatorScreenColors.expression
     }
@@ -284,17 +285,11 @@ private fun ExpressionBox(
                 repeat(2) {
                     blinkProgress.animateTo(
                         targetValue = 1f,
-                        animationSpec = tween(
-                            durationMillis = 180,
-                            easing = FastOutSlowInEasing,
-                        ),
+                        animationSpec = tween(180),
                     )
                     blinkProgress.animateTo(
                         targetValue = 0f,
-                        animationSpec = tween(
-                            durationMillis = 350,
-                            easing = FastOutSlowInEasing,
-                        ),
+                        animationSpec = tween(350),
                     )
                 }
             }

@@ -97,6 +97,7 @@ internal fun AppTheme(
         val calculatorScreenColors = CalculatorScreenColors(
             background = background,
             expression = onBackground,
+            expressionInCalculating = onBackground.copy(alpha = 0.375f),
             expressionBlinkBackground = primaryDim,
             digitKeyContainer = background,
             digitKeyContent = onBackground,

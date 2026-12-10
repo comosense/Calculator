@@ -239,7 +239,7 @@ internal suspend fun UnifiedValue.tan(
         mc = workingMc,
     )
 
-    if (cos.isZero()) {
+    if (cos.isExactZero()) {
         throw TanInvalidArgumentException()
     }
 
@@ -248,7 +248,11 @@ internal suspend fun UnifiedValue.tan(
         mc = workingMc,
     )
 
-    return sin.divide(cos, mc)
+    return try {
+        sin.divide(cos, mc)
+    } catch (_: DivisionByZeroException) {
+        throw TanInvalidArgumentException()
+    }
 }
 
 internal suspend fun UnifiedValue.arcsin(

@@ -93,11 +93,11 @@ internal class UnifiedValue private constructor(
     fun add(
         other: UnifiedValue,
     ): UnifiedValue {
-        if (other.isZero()) {
+        if (other.isExactZero()) {
             return this
         }
 
-        if (isZero()) {
+        if (isExactZero()) {
             return other
         }
 
@@ -117,7 +117,7 @@ internal class UnifiedValue private constructor(
         other: UnifiedValue,
         mc: MathContext,
     ): UnifiedValue {
-        if (other.isZero() || isZero()) {
+        if (other.isExactZero() || isExactZero()) {
             return ZERO
         }
 
@@ -181,11 +181,11 @@ internal class UnifiedValue private constructor(
         other: UnifiedValue,
         mc: MathContext,
     ): UnifiedValue {
-        if (other.isZero()) {
+        if (other.isExactZero()) {
             throw DivisionByZeroException()
         }
 
-        if (isZero()) {
+        if (isExactZero()) {
             return ZERO
         }
 
@@ -224,7 +224,7 @@ internal class UnifiedValue private constructor(
             ?.signum()
             ?: toBigDecimal(mc).signum()
 
-    fun isZero(): Boolean {
+    fun isExactZero(): Boolean {
         if (hasPiCoefficient()) {
             return false
         }
