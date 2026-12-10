@@ -159,7 +159,7 @@ It does not rely on a general-purpose expression evaluation library.
 
 The engine includes:
 
-* Tokenization and recursive-descent parsing
+* Recursive-descent parsing
 * Operator precedence for arithmetic expressions
 * Unary `+` and `-`
 * Parentheses and grouped expressions
@@ -173,6 +173,7 @@ To keep calculations and displayed results within defined limits:
 * Factorial arguments: Non-negative integers up to 258
 * Integer exponents: Absolute value of 1024 or less
 * Noninteger exponents: Absolute value of 1024 or less
+* Exponential arguments: Absolute value of 1024 or less
 * Nesting depth: Up to 64 nested levels of parentheses and function calls
 * Result size: Limited to 512 characters when represented in plain decimal notation
 * Expression length: Up to 1024 input symbols
