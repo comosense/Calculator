@@ -224,8 +224,7 @@ KEY\\_SWITCHER\\_LENGTH\\_RATIO &= \frac{ \sqrt{ 2 } }{ 10 } \approx 0.141421356
 \end{aligned}
 $$
 
-The application stores these values as `Float`, so the values are rounded to `Float` precision in
-the source code:
+The application stores these values as `Float`, so the values are rounded to `Float` precision in the source code:
 
 ```kotlin
 private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f

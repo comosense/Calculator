@@ -56,10 +56,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-// Ratios derived from the geometry of the display circle:
-// LABEL_WIDTH_RATIO = cos(60 deg) = 1 / 2
-// LABEL_TOP_MARGIN_RATIO = (1 - sin(60 deg)) / 2 = (2 - sqrt(3)) / 4
-// INSCRIBED_LENGTH_RATIO = 1 / sqrt(2)
+// Ratios derived from the geometry of the display area and panels.
+// See doc/settings-screen-constants.md for the derivation.
 private const val LABEL_WIDTH_RATIO: Float = 0.5f
 private const val LABEL_TOP_MARGIN_RATIO: Float = 0.0669873f
 private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
