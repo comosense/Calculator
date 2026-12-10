@@ -44,8 +44,7 @@ internal fun AppState.appendExpression(
         input
     }
 
-    val baseInput: List<Symbol> = if (
-        (
+    val baseInput: List<Symbol> = if ((
             firstSymbol is Symbol.Operator ||
                 firstSymbol is Symbol.PostfixOperator
             ) &&

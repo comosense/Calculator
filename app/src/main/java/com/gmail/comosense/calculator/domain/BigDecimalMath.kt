@@ -90,11 +90,13 @@ internal object BigDecimalMath {
         private suspend fun constantsMap(
             mc: MathContext,
         ): Map<E, BigDecimal> {
-            cache?.takeIf { cached ->
-                cached.mc.precision.toLong() >=
-                    mc.precision.toLong() + EXTRA_PRECISION_FOR_ROUNDING &&
-                    cached.mc.roundingMode == mc.roundingMode
-            }?.let { cached -> return cached.map }
+            cache
+                ?.takeIf { cached ->
+                    cached.mc.precision.toLong() >=
+                        mc.precision.toLong() + EXTRA_PRECISION_FOR_ROUNDING &&
+                        cached.mc.roundingMode == mc.roundingMode
+                }
+                ?.let { cached -> return cached.map }
 
             val newMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_CACHE)
             val map: EnumMap<E, BigDecimal> = calculateConstants(newMc)
