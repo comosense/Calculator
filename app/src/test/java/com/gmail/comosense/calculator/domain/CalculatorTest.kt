@@ -12,9 +12,2529 @@ class CalculatorTest {
     @Test
     fun calculate_basicArithmetic() =
         runTest {
-            assertCalculates("1 + 2 * 3", "7")
-            assertCalculates("(1 + 2) * 3", "9")
-            assertCalculates("-5 + 2", "-3")
+            assertCalculates(
+                expression = "2 + 3",
+                expected = "5",
+            )
+            assertCalculates(
+                expression = "-2 + 3",
+                expected = "1",
+            )
+            assertCalculates(
+                expression = "2 + -3",
+                expected = "-1",
+            )
+            assertCalculates(
+                expression = "-2 + -3",
+                expected = "-5",
+            )
+
+            assertCalculates(
+                expression = "2 - 3",
+                expected = "-1",
+            )
+            assertCalculates(
+                expression = "-2 - 3",
+                expected = "-5",
+            )
+            assertCalculates(
+                expression = "2 - -3",
+                expected = "5",
+            )
+            assertCalculates(
+                expression = "-2 - -3",
+                expected = "1",
+            )
+
+            assertCalculates(
+                expression = "2 * 3",
+                expected = "6",
+            )
+            assertCalculates(
+                expression = "-2 * 3",
+                expected = "-6",
+            )
+            assertCalculates(
+                expression = "2 * -3",
+                expected = "-6",
+            )
+            assertCalculates(
+                expression = "-2 * -3",
+                expected = "6",
+            )
+
+            assertCalculates(
+                expression = "2 / 3",
+                expected = "0.6666666666666667",
+            )
+            assertCalculates(
+                expression = "-2 / 3",
+                expected = "-0.6666666666666667",
+            )
+            assertCalculates(
+                expression = "2 / -3",
+                expected = "-0.6666666666666667",
+            )
+            assertCalculates(
+                expression = "-2 / -3",
+                expected = "0.6666666666666667",
+            )
+
+            assertCalculates(
+                expression = "2 * 3 + 5 / 7 - 11",
+                expected = "-4.2857142857142857",
+            )
+            assertCalculates(
+                expression = "2 * (3 + 5) / (7 - 11)",
+                expected = "-4",
+            )
+            assertCalculates(
+                expression = "2 * 3 + 5 / 7 - 11 - 13 / 17 + 19 * 23",
+                expected = "431.94957983193277311",
+            )
+            assertCalculates(
+                expression = "2 * (3 + (5 / (7 - (11 - (13 / (17 + (19 * 23)))))))",
+                expected = "3.481974486966167",
+            )
+        }
+
+    @Test
+    fun calculate_lazyEvaluation() =
+        runTest {
+            assertCalculates(
+                expression = "1 / 3",
+                expected = "0.33333333",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "1 / 3 * 3",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "15!",
+                expected = "1307674368000",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "15! + 1 / 3",
+                expected = "1307674368000.33333333",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(15! + 1 / 3) * 3",
+                expected = "3923023104001",
+                precision = 8,
+            )
+        }
+
+    @Test
+    fun calculate_precision() =
+        runTest {
+            assertCalculates(
+                expression = "1 / 7",
+                expected = "0.14285714",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "1 / 7",
+                expected = "0.1428571428571428571428571428571428571428571428571428571428571429",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "20!",
+                expected = "2432902008176640000",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "20!",
+                expected = "2432902008176640000",
+                precision = 16,
+            )
+            assertCalculates(
+                expression = "20! + 1 / 7",
+                expected = "2432902008176640000" +
+                    ".14285714",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "20! + 1 / 7",
+                expected = "2432902008176640000" +
+                    ".1428571428571428571428571428571428571428571428571428571428571429",
+                precision = 64,
+            )
+        }
+
+    @Test
+    fun calculate_e() =
+        runTest {
+            assertCalculates(
+                expression = "e",
+                expected = "2.7182818",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "e",
+                expected = "2.718281828459045235360287471352662497757247093699959574966967628",
+                precision = 64,
+            )
+        }
+
+    @Test
+    fun calculate_pi() =
+        runTest {
+            assertCalculates(
+                expression = "pi",
+                expected = "3.1415927",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "pi",
+                expected = "3.141592653589793238462643383279502884197169399375105820974944592",
+                precision = 64,
+            )
+        }
+
+    @Test
+    fun calculate_sqrt() =
+        runTest {
+            assertCalculates(
+                expression = "√0",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "√0",
+                expected = "0",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "√2",
+                expected = "1.4142136",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "√2",
+                expected = "1.414213562373095048801688724209698078569671875376948073176679738",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "√25",
+                expected = "5",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "√25",
+                expected = "5",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "√0.25",
+                expected = "0.5",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "√0.25",
+                expected = "0.5",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "√(258!)",
+                expected = "75417813" + "0".repeat(248),
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "√(258!)",
+                expected = "7541781315570117021398600158695227198619858088682133551997258984" +
+                    "0".repeat(192),
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "√-2",
+                expected = CalculatorError.SqrtInvalidArgument,
+            )
+        }
+
+    @Test
+    fun calculate_exp() =
+        runTest {
+            assertCalculates(
+                expression = "exp(0)",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "exp(0)",
+                expected = "1",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "exp(0.5)",
+                expected = "1.6487213",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "exp(0.5)",
+                expected = "1.648721270700128146848650787814163571653776100710148011575079312",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "exp(-0.5)",
+                expected = "0.60653066",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "exp(-0.5)",
+                expected = "0.6065306597126334236037995349911804534419181354871869556828921587",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "exp(1)",
+                expected = "2.7182818",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "exp(1)",
+                expected = "2.718281828459045235360287471352662497757247093699959574966967628",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "exp(-1)",
+                expected = "0.36787944",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "exp(-1)",
+                expected = "0.3678794411714423215955237701614608674458111310317678345078368017",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "exp(2)",
+                expected = "7.3890561",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "exp(2)",
+                expected = "7.389056098930650227230427460575007813180315570551847324087127823",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "exp(1024)",
+                expected = "52185454" + "0".repeat(437),
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "exp(1024)",
+                expected = "5218545434367434201121209533698016901173987930431095259410683377" +
+                    "0".repeat(381),
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "exp(-1024)",
+                expected = "0." + "0".repeat(444) + "19162428",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "exp(-1024)",
+                expected = "0." + "0".repeat(444) + "19162427" +
+                    "77947979989883594191447230444219972163390973828931641287",
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "exp(1024.0001)",
+                expected = CalculatorError.ExpArgumentTooLarge,
+            )
+            assertCalculatorError(
+                expression = "exp(1025)",
+                expected = CalculatorError.ExpArgumentTooLarge,
+            )
+            assertCalculatorError(
+                expression = "exp(-1025)",
+                expected = CalculatorError.ExpArgumentTooLarge,
+            )
+        }
+
+    @Test
+    fun calculate_ln() =
+        runTest {
+            assertCalculates(
+                expression = "ln(1)",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "ln(1)",
+                expected = "0",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "ln(e)",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "ln(e)",
+                expected = "1",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "ln(2)",
+                expected = "0.69314718",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "ln(2)",
+                expected = "0.6931471805599453094172321214581765680755001343602552541206800095",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "ln(0.8)",
+                expected = "-0.22314355",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "ln(0.8)",
+                expected = "-0.2231435513142097557662950903098345033746010855480072136712878725",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "ln(0.5)",
+                expected = "-0.69314718",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "ln(0.5)",
+                expected = "-0.6931471805599453094172321214581765680755001343602552541206800095",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "ln(10)",
+                expected = "2.3025851",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "ln(10)",
+                expected = "2.302585092994045684017991454684364207601101488628772976033327901",
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "ln(0)",
+                expected = CalculatorError.LogInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "ln(-1)",
+                expected = CalculatorError.LogInvalidArgument,
+            )
+        }
+
+    @Test
+    fun calculate_log() =
+        runTest {
+            assertCalculates(
+                expression = "log(1)",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "log(10)",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "log(100)",
+                expected = "2",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "log(0.1)",
+                expected = "-1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "log(0.01)",
+                expected = "-2",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "log(10 ^ 100)",
+                expected = "100",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "log(2)",
+                expected = "0.30103",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "log(2)",
+                expected = "0.3010299956639811952137388947244930267681898814621085413104274611",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "log(0.5)",
+                expected = "-0.30103",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "log(0.5)",
+                expected = "-0.3010299956639811952137388947244930267681898814621085413104274611",
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "log(0)",
+                expected = CalculatorError.LogInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "log(-1)",
+                expected = CalculatorError.LogInvalidArgument,
+            )
+        }
+
+    @Test
+    fun calculate_sin() =
+        runTest {
+            val sin45P8 = "0.70710678"
+            val sin45P64 = "0.707106781186547524400844362104849039284835937688474036588339869"
+            val sin60P8 = "0.8660254"
+            val sin60P64 = "0.8660254037844386467637231707529361834714026269051903140279034897"
+            val sin1P8 = "0.84147098"
+            val sin1P64 = "0.84147098480789650665250232163029899962256306079837106567275171"
+
+            assertCalculates(
+                expression = "sin(0)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(0)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(pi / 2)",
+                expected = "1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(pi / 2)",
+                expected = "1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(pi)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(pi)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(3 * pi / 2)",
+                expected = "-1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(3 * pi / 2)",
+                expected = "-1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(2 * pi)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(2 * pi)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(-pi / 2)",
+                expected = "-1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(-pi / 2)",
+                expected = "-1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(5 * pi / 2)",
+                expected = "1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(5 * pi / 2)",
+                expected = "1",
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "sin(0)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(0)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(90)",
+                expected = "1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(90)",
+                expected = "1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(180)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(180)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(270)",
+                expected = "-1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(270)",
+                expected = "-1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(360)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(360)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(-90)",
+                expected = "-1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(-90)",
+                expected = "-1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(450)",
+                expected = "1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(450)",
+                expected = "1",
+                isRadians = false,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "sin(pi / 6)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(pi / 6)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(pi / 4)",
+                expected = sin45P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(pi / 4)",
+                expected = sin45P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(pi / 3)",
+                expected = sin60P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(pi / 3)",
+                expected = sin60P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(5 * pi / 6)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(5 * pi / 6)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(7 * pi / 6)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(7 * pi / 6)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(11 * pi / 6)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(11 * pi / 6)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(-pi / 6)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(-pi / 6)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "sin(30)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(30)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(45)",
+                expected = sin45P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(45)",
+                expected = sin45P64,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(60)",
+                expected = sin60P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(60)",
+                expected = sin60P64,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(150)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(150)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(210)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(210)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(330)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(330)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(-30)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(-30)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "sin(1)",
+                expected = sin1P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(1)",
+                expected = sin1P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(-1)",
+                expected = "-$sin1P8",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(-1)",
+                expected = "-$sin1P64",
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "sin(180 / pi)",
+                expected = sin1P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(180 / pi)",
+                expected = sin1P64,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(-180 / pi)",
+                expected = "-$sin1P8",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(-180 / pi)",
+                expected = "-$sin1P64",
+                isRadians = false,
+                precision = 64,
+            )
+        }
+
+    @Test
+    fun calculate_cos() =
+        runTest {
+            val cos45P8 = "0.70710678"
+            val cos45P64 = "0.707106781186547524400844362104849039284835937688474036588339869"
+            val cos30P8 = "0.8660254"
+            val cos30P64 = "0.8660254037844386467637231707529361834714026269051903140279034897"
+            val cos1P8 = "0.54030231"
+            val cos1P64 = "0.5403023058681397174009366074429766037323104206179222276700972554"
+
+            assertCalculates(
+                expression = "cos(0)",
+                expected = "1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(0)",
+                expected = "1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(pi / 2)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(pi / 2)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(pi)",
+                expected = "-1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(pi)",
+                expected = "-1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(3 * pi / 2)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(3 * pi / 2)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(2 * pi)",
+                expected = "1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(2 * pi)",
+                expected = "1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(-pi / 2)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(-pi / 2)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(3 * pi)",
+                expected = "-1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(3 * pi)",
+                expected = "-1",
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "cos(0)",
+                expected = "1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(0)",
+                expected = "1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(90)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(90)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(180)",
+                expected = "-1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(180)",
+                expected = "-1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(270)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(270)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(360)",
+                expected = "1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(360)",
+                expected = "1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(-90)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(-90)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(540)",
+                expected = "-1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(540)",
+                expected = "-1",
+                isRadians = false,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "cos(pi / 6)",
+                expected = cos30P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(pi / 6)",
+                expected = cos30P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(pi / 4)",
+                expected = cos45P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(pi / 4)",
+                expected = cos45P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(pi / 3)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(pi / 3)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(2 * pi / 3)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(2 * pi / 3)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(4 * pi / 3)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(4 * pi / 3)",
+                expected = "-0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(5 * pi / 3)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(5 * pi / 3)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(-pi / 3)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(-pi / 3)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "cos(30)",
+                expected = cos30P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(30)",
+                expected = cos30P64,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(45)",
+                expected = cos45P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(45)",
+                expected = cos45P64,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(60)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(60)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(120)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(120)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(240)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(240)",
+                expected = "-0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(300)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(300)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(-60)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(-60)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "cos(1)",
+                expected = cos1P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(1)",
+                expected = cos1P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(-1)",
+                expected = cos1P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(-1)",
+                expected = cos1P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(180 / pi)",
+                expected = cos1P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(180 / pi)",
+                expected = cos1P64,
+                isRadians = false,
+                precision = 64,
+            )
+        }
+
+    @Test
+    fun calculate_tan() =
+        runTest {
+            val tan30P8 = "0.57735027"
+            val tan30P64 = "0.5773502691896257645091487805019574556476017512701268760186023265"
+            val tan60P8 = "1.7320508"
+            val tan60P64 = "1.732050807568877293527446341505872366942805253810380628055806979"
+            val tan1P8 = "1.5574077"
+            val tan1P64 = "1.557407724654902230506974807458360173087250772381520038383946606"
+
+            assertCalculates(
+                expression = "tan(0)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(0)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(pi / 6)",
+                expected = tan30P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(pi / 6)",
+                expected = tan30P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(pi / 4)",
+                expected = "1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(pi / 4)",
+                expected = "1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(pi / 3)",
+                expected = tan60P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(pi / 3)",
+                expected = tan60P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(3 * pi / 4)",
+                expected = "-1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(3 * pi / 4)",
+                expected = "-1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(pi)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(pi)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(5 * pi / 4)",
+                expected = "1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(5 * pi / 4)",
+                expected = "1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(7 * pi / 4)",
+                expected = "-1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(7 * pi / 4)",
+                expected = "-1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(-pi / 4)",
+                expected = "-1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(-pi / 4)",
+                expected = "-1",
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "tan(0)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(0)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(30)",
+                expected = tan30P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(30)",
+                expected = tan30P64,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(45)",
+                expected = "1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(45)",
+                expected = "1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(60)",
+                expected = tan60P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(60)",
+                expected = tan60P64,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(135)",
+                expected = "-1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(135)",
+                expected = "-1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(180)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(180)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(225)",
+                expected = "1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(225)",
+                expected = "1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(315)",
+                expected = "-1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(315)",
+                expected = "-1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(405)",
+                expected = "1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(405)",
+                expected = "1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(-45)",
+                expected = "-1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(-45)",
+                expected = "-1",
+                isRadians = false,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "tan(1)",
+                expected = tan1P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(1)",
+                expected = tan1P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(180 / pi)",
+                expected = tan1P8,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(180 / pi)",
+                expected = tan1P64,
+                isRadians = false,
+                precision = 64,
+            )
+
+            for (expr in listOf(
+                "tan(pi / 2)",
+                "tan(3 * pi / 2)",
+                "tan(-pi / 2)",
+                "tan(5 * pi / 2)",
+            )) {
+                assertCalculatorError(
+                    expression = expr,
+                    expected = CalculatorError.TanInvalidArgument,
+                    isRadians = true,
+                )
+            }
+            for (expr in listOf(
+                "tan(90)",
+                "tan(270)",
+                "tan(-90)",
+                "tan(450)",
+            )) {
+                assertCalculatorError(
+                    expression = expr,
+                    expected = CalculatorError.TanInvalidArgument,
+                    isRadians = false,
+                )
+            }
+        }
+
+    @Test
+    fun calculate_asin() =
+        runTest {
+            val halfPiP8 = "1.5707963"
+            val halfPiP64 = "1.570796326794896619231321691639751442098584699687552910487472296"
+            val piDiv6P8 = "0.52359878"
+            val piDiv6P64 = "0.5235987755982988730771072305465838140328615665625176368291574321"
+            val asin08P8 = "0.92729522"
+            val asin08P64 = "0.9272952180016122324285124629224288040570741085722405276218661774"
+
+            assertCalculates(
+                expression = "asin(0)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(0)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(1)",
+                expected = halfPiP8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(1)",
+                expected = halfPiP64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(-1)",
+                expected = "-$halfPiP8",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(-1)",
+                expected = "-$halfPiP64",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(0.5)",
+                expected = piDiv6P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(0.5)",
+                expected = piDiv6P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(-0.5)",
+                expected = "-$piDiv6P8",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(-0.5)",
+                expected = "-$piDiv6P64",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(0.8)",
+                expected = asin08P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(0.8)",
+                expected = asin08P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(-0.8)",
+                expected = "-$asin08P8",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(-0.8)",
+                expected = "-$asin08P64",
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "asin(1)",
+                expected = "90",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(1)",
+                expected = "90",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(-1)",
+                expected = "-90",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(-1)",
+                expected = "-90",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(0.5)",
+                expected = "30",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(0.5)",
+                expected = "30",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(-0.5)",
+                expected = "-30",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(-0.5)",
+                expected = "-30",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "asin(√3 / 2)",
+                expected = "60",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "asin(√3 / 2)",
+                expected = "60",
+                isRadians = false,
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "asin(1.0001)",
+                expected = CalculatorError.ArcsinInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "asin(-1.0001)",
+                expected = CalculatorError.ArcsinInvalidArgument,
+            )
+        }
+
+    @Test
+    fun calculate_acos() =
+        runTest {
+            val piP8 = "3.1415927"
+            val piP64 = "3.141592653589793238462643383279502884197169399375105820974944592"
+            val halfPiP8 = "1.5707963"
+            val halfPiP64 = "1.570796326794896619231321691639751442098584699687552910487472296"
+            val piDiv3P8 = "1.0471976"
+            val piDiv3P64 = "1.047197551196597746154214461093167628065723133125035273658314864"
+            val twoPiDiv3P8 = "2.0943951"
+            val twoPiDiv3P64 = "2.094395102393195492308428922186335256131446266250070547316629728"
+            val acos08P8 = "0.64350111"
+            val acos08P64 = "0.6435011087932843868028092287173226380415105911153123828656061187"
+            val acosNeg08P8 = "2.4980915"
+            val acosNeg08P64 = "2.498091544796508851659834154562180246155658808259793438109338474"
+
+            assertCalculates(
+                expression = "acos(1)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(1)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(0)",
+                expected = halfPiP8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(0)",
+                expected = halfPiP64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(-1)",
+                expected = piP8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(-1)",
+                expected = piP64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(0.5)",
+                expected = piDiv3P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(0.5)",
+                expected = piDiv3P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(0.8)",
+                expected = acos08P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(0.8)",
+                expected = acos08P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(-0.5)",
+                expected = twoPiDiv3P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(-0.5)",
+                expected = twoPiDiv3P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(-0.8)",
+                expected = acosNeg08P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(-0.8)",
+                expected = acosNeg08P64,
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "acos(0)",
+                expected = "90",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(0)",
+                expected = "90",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(-1)",
+                expected = "180",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(-1)",
+                expected = "180",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(0.5)",
+                expected = "60",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(0.5)",
+                expected = "60",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "acos(-0.5)",
+                expected = "120",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "acos(-0.5)",
+                expected = "120",
+                isRadians = false,
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "acos(1.0001)",
+                expected = CalculatorError.ArccosInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "acos(-1.0001)",
+                expected = CalculatorError.ArccosInvalidArgument,
+            )
+        }
+
+    @Test
+    fun calculate_atan() =
+        runTest {
+            val piDiv4P8 = "0.78539816"
+            val piDiv4P64 = "0.7853981633974483096156608458198757210492923498437764552437361481"
+            val halfPiP8 = "1.5707963"
+            val halfPiP64 = "1.570796326794896619231321691639751442098584699687552910487472296"
+            val atan05P8 = "0.46364761"
+            val atan05P64 = "0.4636476090008061162142562314612144020285370542861202638109330887"
+            val atan2P8 = "1.1071487"
+            val atan2P64 = "1.107148717794090503017065460178537040070047645401432646676539207"
+
+            assertCalculates(
+                expression = "atan(0)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(0)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(0.5)",
+                expected = atan05P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(0.5)",
+                expected = atan05P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(1)",
+                expected = piDiv4P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(1)",
+                expected = piDiv4P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(2)",
+                expected = atan2P8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(2)",
+                expected = atan2P64,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(-0.5)",
+                expected = "-$atan05P8",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(-0.5)",
+                expected = "-$atan05P64",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(-1)",
+                expected = "-$piDiv4P8",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(-1)",
+                expected = "-$piDiv4P64",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(10 ^ 100)",
+                expected = halfPiP8,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(10 ^ 100)",
+                expected = halfPiP64,
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "atan(1 / √3)",
+                expected = "30",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(1 / √3)",
+                expected = "30",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(1)",
+                expected = "45",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(1)",
+                expected = "45",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(√3)",
+                expected = "60",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(√3)",
+                expected = "60",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(-1)",
+                expected = "-45",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(-1)",
+                expected = "-45",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "atan(10 ^ 100)",
+                expected = "90",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "atan(10 ^ 100)",
+                expected = "90",
+                isRadians = false,
+                precision = 64,
+            )
+        }
+
+    @Test
+    fun calculate_power() =
+        runTest {
+            assertCalculates(
+                expression = "2 ^ 3 ^ 2",
+                expected = "512",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ 3 ^ 2",
+                expected = "512",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "-2 ^ 2",
+                expected = "-4",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "-2 ^ 2",
+                expected = "-4",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(-2) ^ 2",
+                expected = "4",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(-2) ^ 2",
+                expected = "4",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "0 ^ 2",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "0 ^ 2",
+                expected = "0",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "0 ^ 0.5",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "0 ^ 0.5",
+                expected = "0",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "2 ^ 0",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ 0",
+                expected = "1",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(-2) ^ 0",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(-2) ^ 0",
+                expected = "1",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "0.5 ^ 0",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "0.5 ^ 0",
+                expected = "1",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "pi ^ 0",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "pi ^ 0",
+                expected = "1",
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "0 ^ 0",
+                expected = CalculatorError.PowInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "0 ^ -1",
+                expected = CalculatorError.PowInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "0 ^ -0.5",
+                expected = CalculatorError.PowInvalidArgument,
+            )
+
+            assertCalculates(
+                expression = "2 ^ 10",
+                expected = "1024",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ 10",
+                expected = "1024",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(-2) ^ 3",
+                expected = "-8",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(-2) ^ 3",
+                expected = "-8",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "2 ^ -3",
+                expected = "0.125",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ -3",
+                expected = "0.125",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(-2) ^ -3",
+                expected = "-0.125",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(-2) ^ -3",
+                expected = "-0.125",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "3 ^ -1",
+                expected = "0." + "3".repeat(8),
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "3 ^ -1",
+                expected = "0." + "3".repeat(64),
+                precision = 64,
+            )
+            val twoPow1024 = "1797693134862315907729305190789024733617976978942306572734300811" +
+                "5773267580550096313270847732240753602112011387987139335765878976" +
+                "8814416622492847430639474124377767893424865485276302219601246094" +
+                "1194530829520850057688381506823424628814739131105408272371633505" +
+                "10684586298239947245938479716304835356329624224137216"
+            assertCalculates(
+                expression = "2 ^ 1024",
+                expected = twoPow1024,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ 1024",
+                expected = twoPow1024,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "2 ^ 1024.0",
+                expected = twoPow1024,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ 1024.0",
+                expected = twoPow1024,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "2 ^ -1024 * 2 ^ 1024",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ -1024 * 2 ^ 1024",
+                expected = "1",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "10 ^ 511",
+                expected = "1" + "0".repeat(511),
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "10 ^ 511",
+                expected = "1" + "0".repeat(511),
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "10 ^ 512",
+                expected = CalculatorError.ResultTooLarge,
+            )
+            assertCalculatorError(
+                expression = "2 ^ 1025",
+                expected = CalculatorError.PowExponentTooLarge,
+            )
+            assertCalculatorError(
+                expression = "2 ^ -1025",
+                expected = CalculatorError.PowExponentTooLarge,
+            )
+            assertCalculatorError(
+                expression = "(10 ^ 100) ^ 100",
+                expected = CalculatorError.CalculationLimitExceeded,
+            )
+
+            assertCalculates(
+                expression = "0.5 ^ 3",
+                expected = "0.125",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "0.5 ^ 3",
+                expected = "0.125",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "0.5 ^ -3",
+                expected = "8",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "0.5 ^ -3",
+                expected = "8",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(-0.5) ^ 3",
+                expected = "-0.125",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(-0.5) ^ 3",
+                expected = "-0.125",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(-0.5) ^ -2",
+                expected = "4",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(-0.5) ^ -2",
+                expected = "4",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(1 / 3) ^ 2",
+                expected = "0." + "1".repeat(8),
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(1 / 3) ^ 2",
+                expected = "0." + "1".repeat(64),
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(1 / 3) ^ -2",
+                expected = "9",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(1 / 3) ^ -2",
+                expected = "9",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "1." + "0".repeat(29) + "1 ^ 100",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "1." + "0".repeat(29) + "1 ^ 100",
+                expected = "1." + "0".repeat(27) + "1" + "0".repeat(28) + "495",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "pi ^ 2",
+                expected = "9.8696044",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "pi ^ 2",
+                expected = "9.869604401089358618834490999876151135313699407240790626413349376",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "pi ^ -2",
+                expected = "0.10132118",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "pi ^ -2",
+                expected = "0.1013211836423377714438794632097276389043587746722465488456090319",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "4 ^ 0.5",
+                expected = "2",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "4 ^ 0.5",
+                expected = "2",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "4 ^ -0.5",
+                expected = "0.5",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "4 ^ -0.5",
+                expected = "0.5",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "2 ^ 0.5",
+                expected = "1.4142136",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ 0.5",
+                expected = "1.414213562373095048801688724209698078569671875376948073176679738",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "2 ^ -0.5",
+                expected = "0.70710678",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2 ^ -0.5",
+                expected = "0.707106781186547524400844362104849039284835937688474036588339869",
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "(-2) ^ 0.5",
+                expected = CalculatorError.PowInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "(-2) ^ (1 / 3)",
+                expected = CalculatorError.PowInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "2 ^ 1024.5",
+                expected = CalculatorError.PowExponentTooLarge,
+            )
+            assertCalculatorError(
+                expression = "2 ^ -1024.5",
+                expected = CalculatorError.PowExponentTooLarge,
+            )
+        }
+
+    @Test
+    fun calculate_factorial() =
+        runTest {
+            assertCalculates(
+                expression = "0!",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "0!",
+                expected = "1",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "1!",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "1!",
+                expected = "1",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "2.0!",
+                expected = "2",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "2.0!",
+                expected = "2",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "(6 / 3)!",
+                expected = "2",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(6 / 3)!",
+                expected = "2",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "5!",
+                expected = "120",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "5!",
+                expected = "120",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "-5!",
+                expected = "-120",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "-5!",
+                expected = "-120",
+                precision = 64,
+            )
+
+            val factorial258: String =
+                "5687846541188252502401986910609581044371186148365157351041432755" +
+                    "3915228320989004061260555958946091088710623453508969559004059093" +
+                    "3212002384927197135631103300587140329729467307538680223169022401" +
+                    "0782346375971968092816049395248181961081900737484444182469765205" +
+                    "1115339179081141100212631179271854890626131975300539844183321097" +
+                    "5200811023205447488150635111242957849257597776540066364794827117" +
+                    "4012676495609910835763730166491840141662449164555552700258425241" +
+                    "6000000000000000000000000000000000000000000000000000000000000000"
+            assertCalculates(
+                expression = "258!",
+                expected = factorial258,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "258!",
+                expected = factorial258,
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "259!",
+                expected = CalculatorError.FactorialArgumentTooLarge,
+            )
+            assertCalculatorError(
+                expression = "(-1)!",
+                expected = CalculatorError.FactorialInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "1.5!",
+                expected = CalculatorError.FactorialInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "(1 / 2)!",
+                expected = CalculatorError.FactorialInvalidArgument,
+            )
+            assertCalculatorError(
+                expression = "pi!",
+                expected = CalculatorError.FactorialInvalidArgument,
+            )
         }
 
     @Test
@@ -46,7 +2566,7 @@ class CalculatorTest {
 
     private suspend fun assertCalculatorError(
         expression: String,
-        expectedError: CalculatorError,
+        expected: CalculatorError,
         isRadians: Boolean = true,
         precision: Int = 16,
     ) {
@@ -56,6 +2576,6 @@ class CalculatorTest {
             precision = precision,
         )
 
-        assertEquals(Result.Err(expectedError), result)
+        assertEquals(Result.Err(expected), result)
     }
 }
