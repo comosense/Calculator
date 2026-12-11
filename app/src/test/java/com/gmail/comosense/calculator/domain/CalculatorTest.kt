@@ -167,6 +167,299 @@ class CalculatorTest {
         }
 
     @Test
+    fun calculate_deepParenthesisNesting() =
+        runTest {
+            assertCalculates(
+                expression = "(".repeat(64) + "1 + 2" + ")".repeat(64),
+                expected = "3",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(".repeat(64) + "1 + 2" + ")".repeat(64),
+                expected = "3",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "(".repeat(256) + "0.1 + 0.2" + ")".repeat(256),
+                expected = "0.3",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "(".repeat(256) + "0.1 + 0.2" + ")".repeat(256),
+                expected = "0.3",
+                precision = 64,
+            )
+
+            assertCalculatorError(
+                expression = "((1 + 2)",
+                expected = CalculatorError.InvalidExpression,
+            )
+            assertCalculatorError(
+                expression = "(1 + 2))",
+                expected = CalculatorError.InvalidExpression,
+            )
+            assertCalculatorError(
+                expression = "()",
+                expected = CalculatorError.InvalidExpression,
+            )
+        }
+
+    @Test
+    fun calculate_deepFunctionNesting() =
+        runTest {
+            assertCalculates(
+                expression = "√".repeat(64) + "100",
+                expected = "1",
+                precision = 8,
+            )
+            val deepSqrtResult: Result<List<Symbol>, CalculatorError> = calculate(
+                expression = ("√".repeat(64) + "100").toSymbols(),
+                isRadians = true,
+                precision = 64,
+            )
+            assertTrue(deepSqrtResult is Result.Ok)
+            val deepSqrtText: String = (deepSqrtResult as Result.Ok).value.toPlainText()
+            assertTrue(deepSqrtText.startsWith("1.0000000000000000002"))
+
+            val deepPowerExpr: String = "(-1) ^ ".repeat(63) + "(-1) ^ 2"
+            assertCalculates(
+                expression = deepPowerExpr,
+                expected = "-1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = deepPowerExpr,
+                expected = "-1",
+                precision = 64,
+            )
+
+            val deepSinExpr: String = "sin(".repeat(64) + "1" + ")".repeat(64)
+            for (precision in listOf(8, 64)) {
+                val result: Result<List<Symbol>, CalculatorError> = calculate(
+                    expression = deepSinExpr.toSymbols(),
+                    isRadians = true,
+                    precision = precision,
+                )
+                assertTrue("Expected Ok at precision $precision", result is Result.Ok)
+                val value = (result as Result.Ok).value.toPlainText().toBigDecimal()
+                assertTrue(value > "0.2".toBigDecimal() && value < "0.25".toBigDecimal())
+            }
+
+            val cacheRebuildExpr = "sin(1) + sin(sin(sin(sin(sin(sin(1))))))"
+            assertTrue(
+                calculate(
+                    expression = cacheRebuildExpr.toSymbols(),
+                    isRadians = true,
+                    precision = 64,
+                ) is Result.Ok,
+            )
+        }
+
+    @Test
+    fun calculate_veryLongExpressions() =
+        runTest {
+            assertCalculates(
+                expression = "1 + ".repeat(511) + "10",
+                expected = "521",
+                precision = 8,
+            )
+
+            assertCalculates(
+                expression = "1 + ".repeat(1000) + "1",
+                expected = "1001",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "-".repeat(1023) + "1",
+                expected = "-1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "-".repeat(1022) + "1",
+                expected = "1",
+                precision = 8,
+            )
+
+            assertCalculates(
+                expression = "0" + "!".repeat(1000),
+                expected = "1",
+                precision = 8,
+            )
+
+            assertCalculates(
+                expression = "1".repeat(511) + " - " + "1".repeat(511),
+                expected = "0",
+                precision = 8,
+            )
+        }
+
+    @Test
+    fun calculate_rationalLimitsAndReduction() =
+        runTest {
+            assertCalculates(
+                expression = "((2 ^ 1024) / (3 ^ 1024)) * (3 ^ 1024) / (2 ^ 1024)",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "((2 ^ 1024) / (3 ^ 1024)) * (3 ^ 1024) / (2 ^ 1024)",
+                expected = "1",
+                precision = 64,
+            )
+
+            val samePrimeSumExpr: String =
+                "(" + "1 / (29 ^ 1024) + ".repeat(19) + "1 / (29 ^ 1024)) * (29 ^ 1024)"
+            assertTrue(
+                calculate(
+                    expression = samePrimeSumExpr.toSymbols(),
+                    isRadians = true,
+                    precision = 64,
+                ) is Result.Ok,
+            )
+
+            val primeOverflowExpr: String = listOf(2, 3, 5, 7, 11, 13, 17, 19, 23, 29)
+                .joinToString(separator = " + ") { prime -> "1 / ($prime ^ 1024)" }
+            assertCalculatorError(
+                expression = primeOverflowExpr,
+                expected = CalculatorError.CalculationLimitExceeded,
+            )
+
+            assertCalculates(
+                expression = "(0." + "0".repeat(1022) + "1) * (1" + "0".repeat(1023) + ")",
+                expected = "1",
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "(1" + "0".repeat(1024) + ") * (1" + "0".repeat(1024) + ")",
+                expected = CalculatorError.CalculationLimitExceeded,
+            )
+        }
+
+    @Test
+    fun calculate_precisionExhaustion() =
+        runTest {
+            assertCalculates(
+                expression = "10 ^ 50 + 1 / 3 - 10 ^ 50",
+                expected = "0.33333333",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "10 ^ 50 + 1 / 3 - (10 ^ 50 + 1 / 7)",
+                expected = "0.19047619",
+                precision = 8,
+            )
+
+            assertCalculates(
+                expression = "10 ^ 50 + pi - 10 ^ 50",
+                expected = "3.1415927",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "1000 * pi - 1000 * pi",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "1000 * pi - 1000 * pi",
+                expected = "0",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "√4 - 2",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "√4 - 2",
+                expected = "0",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "√0.09 - 0.3",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "√0.09 - 0.3",
+                expected = "0",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "√99.9999999999999999",
+                expected = "10",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "√99.9999999999999999",
+                expected = "10",
+                precision = 16,
+            )
+        }
+
+    @Test
+    fun calculate_extraEdgeCases() =
+        runTest {
+            assertCalculates("0.1 + 0.2", "0.3", precision = 64)
+            assertCalculates("-0", "0", precision = 8)
+            assertCalculates("0 * -1", "0", precision = 8)
+            assertCalculates("sin(-pi)", "0", precision = 64)
+            assertCalculates("cos(pi / 2) * -1", "0", precision = 64)
+
+            assertCalculates(
+                expression = "10 ^ -510",
+                expected = "0." + "0".repeat(509) + "1",
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "10 ^ -511",
+                expected = CalculatorError.ResultTooLarge,
+            )
+            assertCalculates(
+                expression = "-(10 ^ 510)",
+                expected = "-1" + "0".repeat(510),
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "-(10 ^ 511)",
+                expected = CalculatorError.ResultTooLarge,
+            )
+            assertCalculates(
+                expression = "-(10 ^ -509)",
+                expected = "-0." + "0".repeat(508) + "1",
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "-(10 ^ -510)",
+                expected = CalculatorError.ResultTooLarge,
+            )
+
+//            assertCalculatorError(
+//                expression = "1 / (3.1415926535898 - pi)",
+//                expected = CalculatorError.DivisionByZero,
+//                precision = 8,
+//            )
+//
+//            val cancelledJob = Job().apply { cancel() }
+//            var caughtCancellation = false
+//            try {
+//                withContext(cancelledJob) {
+//                    calculate(
+//                        expression = "258!".toSymbols(),
+//                        isRadians = true,
+//                        precision = 64,
+//                    )
+//                }
+//            } catch (_: CancellationException) {
+//                caughtCancellation = true
+//            }
+//            assertTrue(caughtCancellation)
+        }
+
+    @Test
     fun calculate_e() =
         runTest {
             assertCalculates(
