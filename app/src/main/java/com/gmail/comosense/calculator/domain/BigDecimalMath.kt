@@ -17,7 +17,7 @@ internal class ArccosInvalidArgumentException : ArithmeticException()
 internal object BigDecimalMath {
     private const val EXTRA_PRECISION_FOR_CALCULATIONS: Int = 8
     private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
-    private const val EXTRA_PRECISION_FOR_ROUNDING: Int = 2
+    private const val EXTRA_PRECISION_FOR_ROUNDING: Int = 4
     private const val EXTRA_PRECISION_FOR_CACHE: Int = 8
     private val NEGATIVE_ONE: BigDecimal = BigDecimal.ONE.negate()
     private val ZERO: BigDecimal = BigDecimal.ZERO

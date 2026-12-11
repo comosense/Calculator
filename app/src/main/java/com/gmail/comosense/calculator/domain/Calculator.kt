@@ -8,7 +8,7 @@ import java.math.RoundingMode
 import kotlin.coroutines.cancellation.CancellationException
 
 private const val MAX_RESULT_SIZE: Int = Constraints.MAX_RESULT_SIZE
-private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
+private const val EXTRA_PRECISION_FOR_PARSE: Int = 4
 
 internal suspend fun calculate(
     expression: List<Symbol>,
@@ -62,7 +62,7 @@ private suspend fun parse(
         Result.Ok(
             parser
                 .parse(
-                    mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
+                    mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_PARSE),
                 )
                 .toBigDecimal(
                     mc = mc,
