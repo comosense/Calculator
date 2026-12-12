@@ -12,7 +12,7 @@ class UnifiedValueTest {
     private val mc8: MathContext = MathContext(8, RoundingMode.HALF_UP)
 
     @Test
-    fun toBigDecimal_exactOnly_isNOtRoundedByMathContext() =
+    fun toBigDecimal_exactOnly_isNotRoundedByMathContext() =
         runTest {
             val exactValue = "12345678901234567890.0001"
             val value: UnifiedValue = UnifiedValue.fromExactValue(
@@ -154,7 +154,7 @@ class UnifiedValueTest {
         }
 
     @Test
-    fun toBigDecimal_withPi_handlesTinyExactOppositeSingleAndFallback() =
+    fun toBigDecimal_withPi_handlesTinyExactOppositeSignAndFallback() =
         runTest {
             val pi: UnifiedValue = UnifiedValue.pi()
 

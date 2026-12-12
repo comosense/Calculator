@@ -7,7 +7,7 @@ import org.junit.Test
 
 class AppStateExtensionsTest {
     @Test
-    fun appendExpression_insetsImplicitMultiplyBeforePi() {
+    fun appendExpression_insertsImplicitMultiplyBeforePi() {
         val state = AppState(
             input = "2".toSymbols(),
         )
