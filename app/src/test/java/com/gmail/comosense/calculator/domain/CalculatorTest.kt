@@ -557,6 +557,21 @@ class CalculatorTest {
                 expected = "9.869604401089358618834490999876151135313699407240790626413349376",
                 precision = 64,
             )
+            assertCalculates(
+                expression = "100." + "0".repeat(7) + "5" + "+ pi * pi",
+                expected = "109.8696045",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "pi * pi - pi^2",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "pi * pi - pi^2",
+                expected = "0",
+                precision = 64,
+            )
         }
 
     @Test

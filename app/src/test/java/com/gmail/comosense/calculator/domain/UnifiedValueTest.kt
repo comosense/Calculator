@@ -298,6 +298,25 @@ class UnifiedValueTest {
         }
 
     @Test
+    fun multiply_withPi_computesPiSquaredAndCrossTerms() =
+        runTest {
+            val pi: UnifiedValue = UnifiedValue.pi()
+            assertBigDecimalEquals(
+                expected = "9.8696044",
+                actual = pi.multiply(pi, mc8).toBigDecimal(mc8),
+            )
+
+            val left: UnifiedValue = UnifiedValue.fromExactValue(BigDecimal.ONE)
+                .add(UnifiedValue.fromPiCoefficient(2.toRational()))
+            val right: UnifiedValue = UnifiedValue.fromExactValue(3.toBigDecimal())
+                .add(UnifiedValue.fromPiCoefficient(4.toRational()))
+            assertBigDecimalEquals(
+                expected = "113.37276",
+                actual = left.multiply(right, mc8).toBigDecimal(mc8),
+            )
+        }
+
+    @Test
     fun multiply_piByPi_retainsWorkingPrecisionForSubsequentAddition() =
         runTest {
             val piSquared: UnifiedValue = UnifiedValue.pi().multiply(UnifiedValue.pi(), mc8)
