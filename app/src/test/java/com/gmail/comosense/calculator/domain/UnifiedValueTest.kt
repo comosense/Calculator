@@ -1,5 +1,6 @@
 package com.gmail.comosense.calculator.domain
 
+import com.gmail.comosense.calculator.domain.Rational.Companion.toRational
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -22,9 +23,23 @@ class UnifiedValueTest {
                 expected = exactValue,
                 actual = value.toBigDecimal(mc8),
             )
+        }
+
+    @Test
+    fun toBigDecimal_withoutPi_absorbsTinyExactValueIntoApproximateRounding() =
+        runTest {
+            val oneThird: UnifiedValue = UnifiedValue.fromApproximateValue(
+                approximateValue = 1.toRational() / 3.toRational(),
+            )
+
+            val tinyAdded: UnifiedValue = oneThird.add(
+                UnifiedValue.fromExactValue(
+                    exactValue = ("0." + "0".repeat(19) + "1").toBigDecimal(),
+                ),
+            )
             assertBigDecimalEquals(
-                expected = "1",
-                actual = "1".toBigDecimal(mc8),
+                expected = "0." + "3".repeat(8),
+                actual = tinyAdded.toBigDecimal(mc8),
             )
         }
 
