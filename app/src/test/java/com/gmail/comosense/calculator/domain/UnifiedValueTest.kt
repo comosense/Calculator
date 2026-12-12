@@ -41,6 +41,25 @@ class UnifiedValueTest {
                 expected = "0." + "3".repeat(8),
                 actual = tinyAdded.toBigDecimal(mc8),
             )
+
+            val significantAdded: UnifiedValue = oneThird.add(
+                UnifiedValue.fromExactValue(
+                    exactValue = ("0." + "0".repeat(7) + "1").toBigDecimal(),
+                ),
+            )
+            assertBigDecimalEquals(
+                expected = "0." + "3".repeat(7) + "4",
+                actual = significantAdded.toBigDecimal(mc8),
+            )
+
+            val largeApprox: UnifiedValue = UnifiedValue.fromApproximateValue(
+                approximateValue = 100000000.toRational() / 3.toRational(),
+            )
+            val plusOne: UnifiedValue = largeApprox.add(UnifiedValue.ONE)
+            assertBigDecimalEquals(
+                expected = "33333334",
+                actual = plusOne.toBigDecimal(mc8),
+            )
         }
 
     private fun assertBigDecimalEquals(
