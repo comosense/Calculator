@@ -58,7 +58,7 @@ Thus,
 
 $$
 \begin{aligned}
-INSCRIBED\\_LENGTH\\_RATIO = \frac{ 1 } { \sqrt{ 2 } } \approx 0.70710678118654752440084436210485...\\
+INSCRIBED\\_LENGTH\\_RATIO = \frac{ 1 } { \sqrt{ 2 } } \approx 0.7071067811865475...\\
 \end{aligned}
 $$
 
@@ -134,7 +134,7 @@ Thus,
 
 $$
 \begin{aligned}
-PANEL\\_WIDTH\\_RATIO = \sqrt{ \frac{ 41 }{ 50 } } \approx 0.90553851381374166265738081669841...\\
+PANEL\\_WIDTH\\_RATIO = \sqrt{ \frac{ 41 }{ 50 } } \approx 0.9055385138137416...\\
 \end{aligned}
 $$
 
@@ -208,7 +208,7 @@ Thus,
 
 $$
 \begin{aligned}
-KEY\\_SWITCHER\\_LENGTH\\_RATIO = \frac{ \sqrt{ 2 } }{ 10 } \approx 0.14142135623730950488016887242097...\\
+KEY\\_SWITCHER\\_LENGTH\\_RATIO = \frac{ \sqrt{ 2 } }{ 10 } \approx 0.1414213562373095...\\
 \end{aligned}
 $$
 
@@ -218,9 +218,9 @@ The mathematical values of the ratios are:
 
 $$
 \begin{aligned}
-INSCRIBED\\_LENGTH\\_RATIO &= \frac{ 1 } { \sqrt{ 2 } } \approx 0.70710678118654752440084436210485...\\
-PANEL\\_WIDTH\\_RATIO &= \sqrt{ \frac{ 41 }{ 50 } } \approx 0.90553851381374166265738081669841...\\
-KEY\\_SWITCHER\\_LENGTH\\_RATIO &= \frac{ \sqrt{ 2 } }{ 10 } \approx 0.14142135623730950488016887242097...\\
+INSCRIBED\\_LENGTH\\_RATIO &= \frac{ 1 } { \sqrt{ 2 } } \approx 0.7071067811865475...\\
+PANEL\\_WIDTH\\_RATIO &= \sqrt{ \frac{ 41 }{ 50 } } \approx 0.9055385138137416...\\
+KEY\\_SWITCHER\\_LENGTH\\_RATIO &= \frac{ \sqrt{ 2 } }{ 10 } \approx 0.1414213562373095...\\
 \end{aligned}
 $$
 

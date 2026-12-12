@@ -95,7 +95,7 @@ Thus,
 
 $$
 \begin{aligned}
-LABEL\\_TOP\\_MARGIN\\_RATIO = \frac{ 2 - \sqrt{ 3 } }{ 4 } \approx 0.06698729810778067661813841462353...\\
+LABEL\\_TOP\\_MARGIN\\_RATIO = \frac{ 2 - \sqrt{ 3 } }{ 4 } \approx 0.0669872981077806...\\
 \end{aligned}
 $$
 
@@ -131,7 +131,7 @@ Thus,
 
 $$
 \begin{aligned}
-INSCRIBED\\_LENGTH\\_RATIO = \frac{ 1 }{ \sqrt{ 2 } } \approx 0.70710678118654752440084436210485...\\
+INSCRIBED\\_LENGTH\\_RATIO = \frac{ 1 }{ \sqrt{ 2 } } \approx 0.7071067811865475...\\
 \end{aligned}
 $$
 
@@ -170,8 +170,8 @@ The mathematical values of the ratios are:
 $$
 \begin{aligned}
 LABEL\\_WIDTH\\_RATIO &= \frac{ 1 }{ 2 } = 0.5\\
-LABEL\\_TOP\\_MARGIN\\_RATIO &= \frac{ 2 - \sqrt{ 3 } }{ 4 } \approx 0.06698729810778067661813841462353...\\
-INSCRIBED\\_LENGTH\\_RATIO &= \frac{ 1 }{ \sqrt{ 2 } } \approx 0.70710678118654752440084436210485...\\
+LABEL\\_TOP\\_MARGIN\\_RATIO &= \frac{ 2 - \sqrt{ 3 } }{ 4 } \approx 0.0669872981077806...\\
+INSCRIBED\\_LENGTH\\_RATIO &= \frac{ 1 }{ \sqrt{ 2 } } \approx 0.7071067811865475...\\
 \end{aligned}
 $$
 
