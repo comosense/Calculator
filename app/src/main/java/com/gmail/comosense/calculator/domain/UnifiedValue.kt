@@ -22,6 +22,7 @@ internal class UnifiedValue private constructor(
         private val BIG_DECIMAL_ZERO: BigDecimal = BigDecimal.ZERO
         private val BIG_DECIMAL_ONE: BigDecimal = BigDecimal.ONE
         private val RATIONAL_ZERO: Rational = Rational.ZERO
+        private val RATIONAL_HALF: Rational = Rational.HALF
         private val RATIONAL_ONE: Rational = Rational.ONE
 
         val ZERO: UnifiedValue = UnifiedValue()
@@ -327,7 +328,7 @@ internal class UnifiedValue private constructor(
         if (hasExactValue() && hasApproximateValue()) {
             val rationalTerm: Rational = rationalTerm()
             if (rationalTerm.isZero() ||
-                rationalTerm.abs() < approximateValue.abs()
+                rationalTerm.abs() < approximateValue.abs() * RATIONAL_HALF
             ) {
                 return rationalTerm.toBigDecimal(workingMc)
                     .add(piTerm)
