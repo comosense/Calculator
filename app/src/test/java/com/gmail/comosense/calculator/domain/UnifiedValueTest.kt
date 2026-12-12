@@ -125,6 +125,40 @@ class UnifiedValueTest {
         }
 
     @Test
+    fun toBigDecimal_withoutPi_doesNotRoundExactScaleWhenApproximateIsExact() =
+        runTest {
+            val half: UnifiedValue = UnifiedValue.fromApproximateValue(
+                approximateValue = 1.toRational() / 2.toRational(),
+            )
+            val exactOnePointTwoFive: UnifiedValue = UnifiedValue.fromExactValue(
+                exactValue = "1.25".toBigDecimal(),
+            )
+            assertBigDecimalEquals(
+                expected = "1.75",
+                actual = exactOnePointTwoFive.add(half).toBigDecimal(mc8),
+            )
+
+            val four: UnifiedValue = UnifiedValue.fromApproximateValue(
+                approximateValue = 4.toRational(),
+            )
+            val exactTenPointSevenFive: UnifiedValue = UnifiedValue.fromExactValue(
+                exactValue = "10.75".toBigDecimal(),
+            )
+            assertBigDecimalEquals(
+                expected = "14.75",
+                actual = exactTenPointSevenFive.add(four).toBigDecimal(mc8),
+            )
+
+            val exactLargeScale: UnifiedValue = UnifiedValue.fromExactValue(
+                exactValue = "100.00000001".toBigDecimal(),
+            )
+            assertBigDecimalEquals(
+                expected = "100.50000001",
+                actual = exactLargeScale.add(half).toBigDecimal(mc8),
+            )
+        }
+
+    @Test
     fun toBigDecimal_withPi_preservesPiWhenRationalTermsCancel() =
         runTest {
             val pi: UnifiedValue = UnifiedValue.pi()
@@ -244,6 +278,36 @@ class UnifiedValueTest {
             assertBigDecimalEquals(
                 expected = "1" + "0".repeat(7) + "3.1415927",
                 actual = largeExactPlusPi.toBigDecimal(mc8),
+            )
+        }
+
+    @Test
+    fun multiply_exactOnly_preservesFullExactPrecision() =
+        runTest {
+            val left: UnifiedValue = UnifiedValue.fromExactValue(
+                exactValue = ("123456789." + "0".repeat(7) + "1").toBigDecimal(),
+            )
+            val right: UnifiedValue = UnifiedValue.fromExactValue(
+                exactValue = "2".toBigDecimal(),
+            )
+
+            assertBigDecimalEquals(
+                expected = "246913578." + "0".repeat(7) + "2",
+                actual = left.multiply(right, mc8).toBigDecimal(mc8),
+            )
+        }
+
+    @Test
+    fun multiply_piByPi_retainsWorkingPrecisionForSubsequentAddition() =
+        runTest {
+            val piSquared: UnifiedValue = UnifiedValue.pi().multiply(UnifiedValue.pi(), mc8)
+            val exactOffset: UnifiedValue = UnifiedValue.fromExactValue(
+                exactValue = ("100." + "0".repeat(7) + "5").toBigDecimal(),
+            )
+
+            assertBigDecimalEquals(
+                expected = "109.8696045",
+                actual = exactOffset.add(piSquared).toBigDecimal(mc8),
             )
         }
 

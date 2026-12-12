@@ -100,6 +100,15 @@ class CalculatorTest {
                 expression = "2 * (3 + (5 / (7 - (11 - (13 / (17 + (19 * 23)))))))",
                 expected = "3.481974486966167",
             )
+
+            assertCalculates(
+                expression = "1.25 + 1 / 2",
+                expected = "1.75",
+            )
+            assertCalculates(
+                expression = "10.75 + 12 / 3",
+                expected = "14.75",
+            )
         }
 
     @Test
@@ -166,6 +175,32 @@ class CalculatorTest {
                 expression = "20! + 1 / 7",
                 expected = "2432902008176640000" +
                     ".1428571428571428571428571428571428571428571428571428571428571429",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "1.25 + 1 / 2",
+                expected = "1.75",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "1.25 + 1 / 2",
+                expected = "1.75",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "100.00000001 + 1 / 2",
+                expected = "100.50000001",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "10.75 + √16",
+                expected = "14.75",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "10.75 + √16",
+                expected = "14.75",
                 precision = 64,
             )
         }
@@ -509,6 +544,17 @@ class CalculatorTest {
             assertCalculates(
                 expression = "pi",
                 expected = "3.141592653589793238462643383279502884197169399375105820974944592",
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "pi * pi",
+                expected = "9.8696044",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "pi * pi",
+                expected = "9.869604401089358618834490999876151135313699407240790626413349376",
                 precision = 64,
             )
         }
