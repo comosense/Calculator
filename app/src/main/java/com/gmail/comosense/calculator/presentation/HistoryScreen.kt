@@ -61,7 +61,7 @@ private data class HistoryItemAppearance(
     val expressionColor: Color,
     val resultColor: Color,
     val icon: Painter? = null,
-    val iconDescription: String = "",
+    val iconDescription: String? = null,
     val iconColor: Color = contentColor,
 )
 
@@ -220,7 +220,6 @@ private fun PopulatedHistoryScreen(
                     expressionColor = AppTheme.historyScreenColors.deleteEntryExpression,
                     resultColor = AppTheme.historyScreenColors.deleteEntryResult,
                     icon = painterResource(R.drawable.ic_delete),
-                    iconDescription = stringResource(R.string.content_description_delete),
                     iconColor = AppTheme.historyScreenColors.deleteEntryIcon,
                 )
             } else {

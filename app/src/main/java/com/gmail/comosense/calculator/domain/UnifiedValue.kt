@@ -143,12 +143,20 @@ internal class UnifiedValue private constructor(
                 product
             }
 
+        if ((!hasApproximateValue() && !hasPiCoefficient()) &&
+            (!other.hasApproximateValue() && !other.hasPiCoefficient())
+        ) {
+            return UnifiedValue(
+                exactValue = newExactValue,
+            )
+        }
+
         val piSquared: BigDecimal? =
             if (hasPiCoefficient() && other.hasPiCoefficient()) {
                 val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
                 val pi: BigDecimal = BigDecimalMath.pi(workingMc)
 
-                pi.multiply(pi, mc)
+                pi.multiply(pi, workingMc)
             } else {
                 null
             }
@@ -310,10 +318,15 @@ internal class UnifiedValue private constructor(
             val workingApproximateValue: BigDecimal = approximateValue.toBigDecimal(
                 mc = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING),
             )
+            val isApproximateValueRounded: Boolean =
+                roundedApproximateValue.precision() >= mc.precision ||
+                    workingApproximateValue.compareTo(roundedApproximateValue) != 0
 
-            return exactValue
-                .add(workingApproximateValue)
-                .setScale(roundedApproximateValue.scale(), mc.roundingMode)
+            if (isApproximateValueRounded) {
+                return exactValue
+                    .add(workingApproximateValue)
+                    .setScale(roundedApproximateValue.scale(), mc.roundingMode)
+            }
         }
 
         return exactValue.add(roundedApproximateValue)
