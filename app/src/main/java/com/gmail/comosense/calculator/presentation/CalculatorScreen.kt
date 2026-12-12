@@ -9,6 +9,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +28,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -37,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -61,6 +66,8 @@ import androidx.wear.compose.material3.ScreenScaffold
 import com.gmail.comosense.calculator.R
 import com.gmail.comosense.calculator.domain.Symbol
 import com.gmail.comosense.calculator.presentation.theme.AppTheme
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
@@ -257,23 +264,15 @@ private fun ExpressionBox(
     val textMeasurer: TextMeasurer = rememberTextMeasurer()
     val blinkProgress: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) }
     val blinkColor: Color = AppTheme.calculatorScreenColors.expressionBlinkBackground
-    val expressionColor: Color = if (appState.isCalculating) {
-        AppTheme.calculatorScreenColors.expressionInCalculating
-    } else {
-        AppTheme.calculatorScreenColors.expression
+
+    var isCalculatingDelayElapsed: Boolean by remember(appState.isCalculating) {
+        mutableStateOf(false)
     }
-    val expression: AnnotatedString = buildAnnotatedString {
-        withStyle(style = SpanStyle(color = expressionColor)) {
-            append(symbolFormatter.format(appState.baseExpression))
-        }
-        withStyle(style = SpanStyle(color = expressionColor.copy(alpha = 0.375f))) {
-            append(symbolFormatter.format(appState.completionExpression))
-        }
-    }.ifEmpty {
-        buildAnnotatedString {
-            withStyle(style = SpanStyle(color = expressionColor)) {
-                append("0")
-            }
+
+    LaunchedEffect(appState.isCalculating) {
+        if (appState.isCalculating) {
+            delay(150.milliseconds)
+            isCalculatingDelayElapsed = true
         }
     }
 
@@ -330,9 +329,29 @@ private fun ExpressionBox(
             },
         contentAlignment = Alignment.Center,
     ) {
-        val density: Density = LocalDensity.current
+        val showCalculatingIndicator: Boolean = appState.isCalculating && isCalculatingDelayElapsed
+        val expressionColor: Color = if (showCalculatingIndicator) {
+            AppTheme.calculatorScreenColors.expressionInCalculating
+        } else {
+            AppTheme.calculatorScreenColors.expression
+        }
+        val expression: AnnotatedString = buildAnnotatedString {
+            withStyle(style = SpanStyle(color = expressionColor)) {
+                append(symbolFormatter.format(appState.baseExpression))
+            }
+            withStyle(style = SpanStyle(color = expressionColor.copy(alpha = 0.375f))) {
+                append(symbolFormatter.format(appState.completionExpression))
+            }
+        }.ifEmpty {
+            buildAnnotatedString {
+                withStyle(style = SpanStyle(color = expressionColor)) {
+                    append("0")
+                }
+            }
+        }
         val minFontSize: TextUnit = AppTheme.calculatorScreenDimensions.expressionMinFontSize
         val maxFontSize: TextUnit = AppTheme.calculatorScreenDimensions.expressionMaxFontSize
+        val density: Density = LocalDensity.current
         val baseStyle: TextStyle = LocalTextStyle.current.copy(
             fontWeight = FontWeight.Bold,
             lineHeight = TextUnit.Unspecified,
@@ -403,18 +422,23 @@ private fun ExpressionBox(
             )
         }
 
-        if (appState.isCalculating) {
+        if (showCalculatingIndicator) {
             val size: Dp = maxHeight * 0.75f
-            IconButton(
-                onClick = {
-                    onCalculatorAction(CalculatorAction.App(AppAction.CancelCalculation))
-                },
-                modifier = Modifier.size(size),
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(
+                        role = Role.Button,
+                        onClick = {
+                            onCalculatorAction(CalculatorAction.App(AppAction.CancelCalculation))
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_cancel),
                     contentDescription = stringResource(R.string.content_description_cancel),
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.size(size),
                     tint = AppTheme.calculatorScreenColors.cancelButton,
                 )
             }
