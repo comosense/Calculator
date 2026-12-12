@@ -3,8 +3,12 @@ package com.gmail.comosense.calculator.domain
 import com.gmail.comosense.calculator.common.Result
 import com.gmail.comosense.calculator.toPlainText
 import com.gmail.comosense.calculator.toSymbols
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -213,14 +217,11 @@ class CalculatorTest {
                 expected = "1",
                 precision = 8,
             )
-            val deepSqrtResult: Result<List<Symbol>, CalculatorError> = calculate(
-                expression = ("√".repeat(64) + "100").toSymbols(),
-                isRadians = true,
+            assertCalculates(
+                expression = "√".repeat(64) + "100",
+                expected = "1.000000000000000000249646776015688158631922180949484173770785024",
                 precision = 64,
             )
-            assertTrue(deepSqrtResult is Result.Ok)
-            val deepSqrtText: String = (deepSqrtResult as Result.Ok).value.toPlainText()
-            assertTrue(deepSqrtText.startsWith("1.0000000000000000002"))
 
             val deepPowerExpr: String = "(-1) ^ ".repeat(63) + "(-1) ^ 2"
             assertCalculates(
@@ -342,13 +343,23 @@ class CalculatorTest {
         runTest {
             assertCalculates(
                 expression = "10 ^ 50 + 1 / 3 - 10 ^ 50",
-                expected = "0.33333333",
+                expected = "0." + "3".repeat(8),
                 precision = 8,
+            )
+            assertCalculates(
+                expression = "10 ^ 50 + 1 / 3 - 10 ^ 50",
+                expected = "0." + "3".repeat(64),
+                precision = 64,
             )
             assertCalculates(
                 expression = "10 ^ 50 + 1 / 3 - (10 ^ 50 + 1 / 7)",
                 expected = "0.19047619",
                 precision = 8,
+            )
+            assertCalculates(
+                expression = "10 ^ 50 + 1 / 3 - (10 ^ 50 + 1 / 7)",
+                expected = "0.1904761904761904761904761904761904761904761904761904761904761905",
+                precision = 64,
             )
 
             assertCalculates(
@@ -389,25 +400,45 @@ class CalculatorTest {
             )
 
             assertCalculates(
-                expression = "√99.9999999999999999",
+                expression = "√99.99999999",
                 expected = "10",
                 precision = 8,
             )
             assertCalculates(
-                expression = "√99.9999999999999999",
-                expected = "10",
-                precision = 16,
+                expression = "√99.99999999",
+                expected = "9.999999999499999999987499999999374999999960937499997265624999795",
+                precision = 64,
             )
         }
 
     @Test
     fun calculate_extraEdgeCases() =
         runTest {
-            assertCalculates("0.1 + 0.2", "0.3", precision = 64)
-            assertCalculates("-0", "0", precision = 8)
-            assertCalculates("0 * -1", "0", precision = 8)
-            assertCalculates("sin(-pi)", "0", precision = 64)
-            assertCalculates("cos(pi / 2) * -1", "0", precision = 64)
+            assertCalculates(
+                expression = "0.1 + 0.2",
+                expected = "0.3",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "-0",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "0 * -1",
+                expected = "0",
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(-pi)",
+                expected = "0",
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(pi / 2) * -1",
+                expected = "0",
+                precision = 64,
+            )
 
             assertCalculates(
                 expression = "10 ^ -510",
@@ -437,26 +468,19 @@ class CalculatorTest {
                 expected = CalculatorError.ResultTooLarge,
             )
 
-//            assertCalculatorError(
-//                expression = "1 / (3.1415926535898 - pi)",
-//                expected = CalculatorError.DivisionByZero,
-//                precision = 8,
-//            )
-//
-//            val cancelledJob = Job().apply { cancel() }
-//            var caughtCancellation = false
-//            try {
-//                withContext(cancelledJob) {
-//                    calculate(
-//                        expression = "258!".toSymbols(),
-//                        isRadians = true,
-//                        precision = 64,
-//                    )
-//                }
-//            } catch (_: CancellationException) {
-//                caughtCancellation = true
-//            }
-//            assertTrue(caughtCancellation)
+            var completedWithResult = false
+            val job: Job = launch {
+                cancel()
+                calculate(
+                    expression = "258!".toSymbols(),
+                    isRadians = true,
+                    precision = 64,
+                )
+                completedWithResult = true
+            }
+            job.join()
+            assertTrue(job.isCancelled)
+            assertFalse(completedWithResult)
         }
 
     @Test
