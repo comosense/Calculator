@@ -156,7 +156,7 @@ internal class UnifiedValue private constructor(
                 val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
                 val pi: BigDecimal = BigDecimalMath.pi(workingMc)
 
-                pi.multiply(pi, workingMc)
+                pi.multiply(pi, mc)
             } else {
                 null
             }
