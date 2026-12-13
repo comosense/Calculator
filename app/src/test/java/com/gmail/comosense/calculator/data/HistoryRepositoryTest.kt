@@ -1,6 +1,7 @@
 package com.gmail.comosense.calculator.data
 
 import androidx.datastore.core.CorruptionException
+import androidx.datastore.core.IOException
 import com.gmail.comosense.calculator.FakeDataStore
 import com.gmail.comosense.calculator.common.Result
 import com.gmail.comosense.calculator.data.proto.HistoryStore
@@ -10,7 +11,6 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import okio.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,11 +39,11 @@ class HistoryRepositoryTest {
                 entries.size,
             )
             assertEquals(
-                (HistoryConstraints.MAX_HISTORY_ENTRY_COUNT + 5).toString().toSymbols(),
+                (HistoryConstraints.MAX_HISTORY_ENTRY_COUNT + extra).toString().toSymbols(),
                 entries.first().expression,
             )
             assertEquals(
-                (-(HistoryConstraints.MAX_HISTORY_ENTRY_COUNT + 5)).toString().toSymbols(),
+                (-(HistoryConstraints.MAX_HISTORY_ENTRY_COUNT + extra)).toString().toSymbols(),
                 entries.first().result,
             )
             assertEquals(

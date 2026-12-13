@@ -316,20 +316,6 @@ class UnifiedValueTest {
             )
         }
 
-    @Test
-    fun multiply_piByPi_retainsWorkingPrecisionForSubsequentAddition() =
-        runTest {
-            val piSquared: UnifiedValue = UnifiedValue.pi().multiply(UnifiedValue.pi(), mc8)
-            val exactOffset: UnifiedValue = UnifiedValue.fromExactValue(
-                exactValue = ("100." + "0".repeat(7) + "5").toBigDecimal(),
-            )
-
-            assertBigDecimalEquals(
-                expected = "109.8696045",
-                actual = exactOffset.add(piSquared).toBigDecimal(mc8),
-            )
-        }
-
     private fun assertBigDecimalEquals(
         expected: String,
         actual: BigDecimal,

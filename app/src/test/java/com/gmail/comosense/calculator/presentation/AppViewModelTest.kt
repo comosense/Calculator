@@ -107,7 +107,7 @@ class AppViewModelTest {
         }
 
     @Test
-    fun actions_areIgnoreWhileCalculatingExceptCancel() =
+    fun actions_areIgnoredWhileCalculatingExceptCancel() =
         runTest {
             val appViewModel: AppViewModel = createTestModel(
                 testDispatcher = StandardTestDispatcher(testScheduler),

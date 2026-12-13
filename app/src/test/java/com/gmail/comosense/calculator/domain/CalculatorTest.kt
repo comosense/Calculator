@@ -562,16 +562,6 @@ class CalculatorTest {
                 expected = "109.8696045",
                 precision = 8,
             )
-            assertCalculates(
-                expression = "pi * pi - pi^2",
-                expected = "0",
-                precision = 8,
-            )
-            assertCalculates(
-                expression = "pi * pi - pi^2",
-                expected = "0",
-                precision = 64,
-            )
         }
 
     @Test

@@ -1,5 +1,6 @@
 package com.gmail.comosense.calculator.data
 
+import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -8,7 +9,6 @@ import com.gmail.comosense.calculator.FakeDataStore
 import com.gmail.comosense.calculator.common.Result
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import okio.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
