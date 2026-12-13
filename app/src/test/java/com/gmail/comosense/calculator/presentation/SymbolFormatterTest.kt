@@ -8,6 +8,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SymbolFormatterTest {
+    private data class SymbolMap(
+        val symbol: Symbol,
+        val string: String,
+    )
+
     @Test
     fun format_formatsIntegerGroupingAndDecimalSeparatorsByLocale() {
         val usFormatter = SymbolFormatter(Locale.US)
@@ -75,37 +80,36 @@ class SymbolFormatterTest {
     @Test
     fun text_handlesAllSymbolVariants() {
         val formatter = SymbolFormatter(Locale.US)
-        val expected: Map<Symbol, String> = mapOf(
-            Symbol.Sign.Positive to "+",
-            Symbol.Sign.Negative to "-",
-            Symbol.Numeric.Digit(7) to "7",
-            Symbol.Numeric.Point to ".",
-            Symbol.Constant.Euler to "e",
-            Symbol.Constant.Pi to "π",
-            Symbol.PrefixFunction.Sqrt to "√",
-            Symbol.GroupStart.OpeningParenthesis to "(",
-            Symbol.GroupStart.Function.Exp to "exp",
-            Symbol.GroupStart.Function.Ln to "ln",
-            Symbol.GroupStart.Function.Log to "log",
-            Symbol.GroupStart.Function.Sin to "sin",
-            Symbol.GroupStart.Function.Cos to "cos",
-            Symbol.GroupStart.Function.Tan to "tan",
-            Symbol.GroupStart.Function.Arcsin to "asin",
-            Symbol.GroupStart.Function.Arccos to "acos",
-            Symbol.GroupStart.Function.Arctan to "atan",
-            Symbol.GroupEnd.ClosingParenthesis to ")",
-            Symbol.Operator.Add to "+",
-            Symbol.Operator.Subtract to "-",
-            Symbol.Operator.Multiply to "×",
-            Symbol.Operator.Divide to "÷",
-            Symbol.Operator.Power to "^",
-            Symbol.PostfixOperator.Factorial to "!",
+        val symbolMaps: List<SymbolMap> = listOf(
+            SymbolMap(Symbol.Sign.Positive, "+"),
+            SymbolMap(Symbol.Sign.Negative, "-"),
+            SymbolMap(Symbol.Numeric.Digit(7), "7"),
+            SymbolMap(Symbol.Numeric.Point, "."),
+            SymbolMap(Symbol.Constant.Euler, "e"),
+            SymbolMap(Symbol.Constant.Pi, "π"),
+            SymbolMap(Symbol.PrefixFunction.Sqrt, "√"),
+            SymbolMap(Symbol.GroupStart.OpeningParenthesis, "("),
+            SymbolMap(Symbol.GroupStart.Function.Exp, "exp"),
+            SymbolMap(Symbol.GroupStart.Function.Ln, "ln"),
+            SymbolMap(Symbol.GroupStart.Function.Log, "log"),
+            SymbolMap(Symbol.GroupStart.Function.Sin, "sin"),
+            SymbolMap(Symbol.GroupStart.Function.Cos, "cos"),
+            SymbolMap(Symbol.GroupStart.Function.Tan, "tan"),
+            SymbolMap(Symbol.GroupStart.Function.Arcsin, "asin"),
+            SymbolMap(Symbol.GroupStart.Function.Arccos, "acos"),
+            SymbolMap(Symbol.GroupStart.Function.Arctan, "atan"),
+            SymbolMap(Symbol.GroupEnd.ClosingParenthesis, ")"),
+            SymbolMap(Symbol.Operator.Add, "+"),
+            SymbolMap(Symbol.Operator.Subtract, "-"),
+            SymbolMap(Symbol.Operator.Multiply, "×"),
+            SymbolMap(Symbol.Operator.Divide, "÷"),
+            SymbolMap(Symbol.Operator.Power, "^"),
+            SymbolMap(Symbol.PostfixOperator.Factorial, "!"),
         )
-
-        expected.forEach { (symbol, text) ->
+        symbolMaps.forEach { map ->
             assertEquals(
-                text,
-                formatter.text(symbol),
+                map.string,
+                formatter.text(map.symbol),
             )
         }
     }
