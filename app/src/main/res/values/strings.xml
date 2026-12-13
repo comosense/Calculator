@@ -34,7 +34,6 @@
     <string name="calculator_error_calculation_limit_exceeded">Calculation limit</string>
     <string name="calculator_error_arithmetic">Math error</string>
     <string name="content_description_back">Back</string>
-    <string name="content_description_delete">Delete</string>
     <string name="content_description_cancel">Cancel</string>
     <string name="content_description_positive">Positive sign</string>
     <string name="content_description_negative">Negative sign</string>
