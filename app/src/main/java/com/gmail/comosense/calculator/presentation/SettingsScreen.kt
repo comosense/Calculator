@@ -104,6 +104,7 @@ private fun rememberPrecisionPickerState(
         shouldRepeatOptions = false,
     )
     val currentOnPrecisionChange: (Int) -> Unit by rememberUpdatedState(onPrecisionChange)
+    val targetPrecision: Int = SettingsConstraints.VALID_PRECISIONS[precisionIndex]
     var lastPrecision: Int by remember(pickerState) {
         mutableIntStateOf(
             SettingsConstraints.VALID_PRECISIONS[
@@ -128,6 +129,19 @@ private fun rememberPrecisionPickerState(
                     pickerState.selectedOptionIndex,
                 ],
             )
+        }
+    }
+
+    LaunchedEffect(precisionIndex, pickerState) {
+        val currentPickerPrecision: Int =
+            SettingsConstraints.VALID_PRECISIONS[pickerState.selectedOptionIndex]
+
+        if (targetPrecision != lastPrecision &&
+            !pickerState.isScrollInProgress &&
+            currentPickerPrecision == lastPrecision
+        ) {
+            lastPrecision = targetPrecision
+            pickerState.scrollToOption(precisionIndex)
         }
     }
 
