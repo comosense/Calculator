@@ -17,8 +17,8 @@ android {
         applicationId = "com.gmail.comosense.calculator"
         minSdk = 30
         targetSdk = 37
-        versionCode = 125
-        versionName = "2026.12.15.1355"
+        versionCode = 1
+        versionName = "YYYY.MM.DD.hhmm"
     }
 
     buildTypes {
