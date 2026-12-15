@@ -1,5 +1,6 @@
 package com.gmail.comosense.calculator.domain
 
+import com.gmail.comosense.calculator.common.Constraints
 import java.math.BigDecimal
 import java.math.MathContext
 import kotlin.coroutines.CoroutineContext
@@ -15,7 +16,8 @@ internal class Parser(
     private val isRadians: Boolean,
 ) {
     companion object {
-        private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
+        private const val EXTRA_PRECISION_FOR_WORKING: Int =
+            Constraints.EXTRA_PRECISION_FOR_WORKING
     }
 
     private class Cursor(

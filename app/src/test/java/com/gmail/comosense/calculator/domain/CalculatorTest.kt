@@ -1,5 +1,6 @@
 package com.gmail.comosense.calculator.domain
 
+import com.gmail.comosense.calculator.common.Constraints
 import com.gmail.comosense.calculator.common.Result
 import com.gmail.comosense.calculator.toPlainText
 import com.gmail.comosense.calculator.toSymbols
@@ -108,6 +109,11 @@ class CalculatorTest {
             assertCalculates(
                 expression = "10.75 + 12 / 3",
                 expected = "14.75",
+            )
+
+            assertCalculatorError(
+                expression = "1 / 0",
+                expected = CalculatorError.DivisionByZero,
             )
         }
 
@@ -464,6 +470,7 @@ class CalculatorTest {
                 expected = "0",
                 precision = 8,
             )
+
             assertCalculates(
                 expression = "sin(-pi)",
                 expected = "0",
@@ -2800,6 +2807,302 @@ class CalculatorTest {
         }
 
     @Test
+    fun calculate_trigonometrics() =
+        runTest {
+            assertCalculates(
+                expression = "sin(pi/6)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(pi/6)",
+                expected = "0.5",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(pi/6)",
+                expected = "0.8660254",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(pi/6)",
+                expected = "0.8660254037844386467637231707529361834714026269051903140279034897",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(pi/6)",
+                expected = "0.57735027",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(pi/6)",
+                expected = "0.5773502691896257645091487805019574556476017512701268760186023265",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(pi/2)",
+                expected = "1",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(pi/2)",
+                expected = "1",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(pi/2)",
+                expected = "0",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(pi/2)",
+                expected = "0",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "tan(pi / 2)",
+                expected = CalculatorError.TanInvalidArgument,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "tan(pi / 2)",
+                expected = CalculatorError.TanInvalidArgument,
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "sin(30)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(30)",
+                expected = "0.5",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(30)",
+                expected = "0.8660254",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(30)",
+                expected = "0.8660254037844386467637231707529361834714026269051903140279034897",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(30)",
+                expected = "0.57735027",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(30)",
+                expected = "0.5773502691896257645091487805019574556476017512701268760186023265",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "sin(90)",
+                expected = "1",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(90)",
+                expected = "1",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(90)",
+                expected = "0",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(90)",
+                expected = "0",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "tan(90)",
+                expected = CalculatorError.TanInvalidArgument,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "tan(90)",
+                expected = CalculatorError.TanInvalidArgument,
+                isRadians = false,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
+                expected = "0.93163903",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
+                expected = "0.9316390271097260080275166536120429704729018385275364343082838951",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
+                expected = "-0.36338509",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
+                expected = "-0.3633850893556905538723753525471001109242591608743450338614273002",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
+                expected = "-2.5637789",
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
+                expected = "-2.563778906728377257898403196030834707297088596676808058286790708",
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = true,
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = true,
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = true,
+                precision = 64,
+            )
+
+            assertCalculates(
+                expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
+                expected = "-0.99284429",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
+                expected = "-0.9928442911290816736952424219158622000969930157410906923187482982",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
+                expected = "0.11941614",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
+                expected = "0.1194161361474709303920938343079993822469109586859818647358364436",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculates(
+                expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
+                expected = "-8.3141552",
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculates(
+                expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
+                expected = "-8.314155215196256799717345583720540484572434719209006659220626721",
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = false,
+                precision = 64,
+            )
+            assertCalculatorError(
+                expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = false,
+                precision = 8,
+            )
+            assertCalculatorError(
+                expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
+                expected = CalculatorError.TrigonometricArgumentTooLarge,
+                isRadians = false,
+                precision = 64,
+            )
+        }
+
+    @Test
     fun calculate_factorial() =
         runTest {
             assertCalculates(
@@ -2903,16 +3206,6 @@ class CalculatorTest {
                 expression = "pi!",
                 expected = CalculatorError.FactorialInvalidArgument,
             )
-        }
-
-    @Test
-    fun calculate_errors() =
-        runTest {
-            assertCalculatorError("1 / 0", CalculatorError.DivisionByZero)
-            assertCalculatorError("√-1", CalculatorError.SqrtInvalidArgument)
-            assertCalculatorError("tan(pi / 2)", CalculatorError.TanInvalidArgument)
-            assertCalculatorError("tan(90)", CalculatorError.TanInvalidArgument, isRadians = false)
-            assertCalculatorError("259!", CalculatorError.FactorialArgumentTooLarge)
         }
 
     private suspend fun assertCalculates(

@@ -7,8 +7,10 @@ import java.math.MathContext
 import java.math.RoundingMode
 import kotlin.coroutines.cancellation.CancellationException
 
-private const val MAX_RESULT_SIZE: Int = Constraints.MAX_RESULT_SIZE
-private const val EXTRA_PRECISION_FOR_PARSE: Int = 4
+private const val MAX_RESULT_SIZE: Int =
+    Constraints.MAX_RESULT_SIZE
+private const val EXTRA_PRECISION_FOR_PARSE: Int =
+    Constraints.EXTRA_PRECISION_FOR_PARSE
 
 internal suspend fun calculate(
     expression: List<Symbol>,
@@ -86,6 +88,8 @@ private suspend fun parse(
         Result.Err(CalculatorError.PowInvalidArgument)
     } catch (_: PowExponentTooLargeException) {
         Result.Err(CalculatorError.PowExponentTooLarge)
+    } catch (_: TrigonometricArgumentTooLargeException) {
+        Result.Err(CalculatorError.TrigonometricArgumentTooLarge)
     } catch (_: DivisionByZeroException) {
         Result.Err(CalculatorError.DivisionByZero)
     } catch (_: SqrtInvalidArgumentException) {

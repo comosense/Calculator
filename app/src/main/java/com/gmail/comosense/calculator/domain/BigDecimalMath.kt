@@ -1,5 +1,6 @@
 package com.gmail.comosense.calculator.domain
 
+import com.gmail.comosense.calculator.common.Constraints
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
@@ -15,10 +16,12 @@ internal class ArcsinInvalidArgumentException : ArithmeticException()
 internal class ArccosInvalidArgumentException : ArithmeticException()
 
 internal object BigDecimalMath {
-    private const val EXTRA_PRECISION_FOR_CALCULATIONS: Int = 8
-    private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
-    private const val EXTRA_PRECISION_FOR_ROUNDING: Int = 4
+    private const val EXTRA_PRECISION_FOR_CALCULATIONS: Int =
+        Constraints.EXTRA_PRECISION_FOR_CALCULATIONS
+    private const val EXTRA_PRECISION_FOR_WORKING: Int =
+        Constraints.EXTRA_PRECISION_FOR_WORKING
     private const val EXTRA_PRECISION_FOR_CACHE: Int = 8
+    private const val EXTRA_PRECISION_FOR_ROUNDING: Int = 4
     private val NEGATIVE_ONE: BigDecimal = BigDecimal.ONE.negate()
     private val ZERO: BigDecimal = BigDecimal.ZERO
     private val HALF: BigDecimal = "0.5".toBigDecimal()

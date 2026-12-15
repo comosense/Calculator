@@ -11,6 +11,7 @@ internal enum class CalculatorError {
     ExpArgumentTooLarge,
     PowInvalidArgument,
     PowExponentTooLarge,
+    TrigonometricArgumentTooLarge,
     LogInvalidArgument,
     TanInvalidArgument,
     ArcsinInvalidArgument,

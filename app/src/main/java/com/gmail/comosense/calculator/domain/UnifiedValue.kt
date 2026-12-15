@@ -16,9 +16,12 @@ internal class UnifiedValue private constructor(
     private val piCoefficient: Rational = RATIONAL_ZERO,
 ) {
     companion object {
-        private const val MAX_INTERMEDIATE_PRECISION: Int = Constraints.MAX_INTERMEDIATE_PRECISION
-        private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE.toLong()
-        private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
+        private const val MAX_INTERMEDIATE_PRECISION: Int =
+            Constraints.MAX_INTERMEDIATE_PRECISION
+        private const val MAX_DECIMAL_SCALE: Long =
+            Constraints.MAX_DECIMAL_SCALE.toLong()
+        private const val EXTRA_PRECISION_FOR_WORKING: Int =
+            Constraints.EXTRA_PRECISION_FOR_WORKING
         private val BIG_DECIMAL_ZERO: BigDecimal = BigDecimal.ZERO
         private val BIG_DECIMAL_ONE: BigDecimal = BigDecimal.ONE
         private val RATIONAL_ZERO: Rational = Rational.ZERO

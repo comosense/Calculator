@@ -290,6 +290,10 @@ private fun CalculatorError.messageResourceId(): Int =
             R.string.calculator_error_pow_exponent_too_large
         }
 
+        CalculatorError.TrigonometricArgumentTooLarge -> {
+            R.string.calculator_error_trigonometric_argument_too_large
+        }
+
         CalculatorError.LogInvalidArgument -> {
             R.string.calculator_error_log_invalid_argument
         }

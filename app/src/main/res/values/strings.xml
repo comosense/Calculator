@@ -27,6 +27,7 @@
     <string name="calculator_error_exp_argument_too_large">exp: value too large</string>
     <string name="calculator_error_pow_invalid_argument">^: invalid value</string>
     <string name="calculator_error_pow_exponent_too_large">^: exponent too large</string>
+    <string name="calculator_error_trigonometric_argument_too_large">sin/cos/tan: angle too large</string>
     <string name="calculator_error_log_invalid_argument">log/ln: positive only</string>
     <string name="calculator_error_tan_invalid_argument">tan: undefined</string>
     <string name="calculator_error_arcsin_invalid_argument">asin: -1 to 1 only</string>

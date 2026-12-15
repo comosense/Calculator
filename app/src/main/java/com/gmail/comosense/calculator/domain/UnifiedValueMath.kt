@@ -14,9 +14,14 @@ internal class PowInvalidArgumentException : ArithmeticException()
 internal class PowExponentTooLargeException : IllegalArgumentException()
 internal class ExpArgumentTooLargeException : IllegalArgumentException()
 internal class TanInvalidArgumentException : ArithmeticException()
+internal class TrigonometricArgumentTooLargeException : IllegalArgumentException()
 
-private const val MAX_DECIMAL_SCALE: Long = Constraints.MAX_DECIMAL_SCALE.toLong()
-private const val MAX_DECIMAL_BITS: Long = Constraints.MAX_DECIMAL_BITS.toLong()
+private const val EXTRA_PRECISION_FOR_WORKING: Int =
+    Constraints.EXTRA_PRECISION_FOR_WORKING
+private const val MAX_DECIMAL_SCALE: Long =
+    Constraints.MAX_DECIMAL_SCALE.toLong()
+private const val MAX_DECIMAL_BITS: Long =
+    Constraints.MAX_DECIMAL_BITS.toLong()
 private val MAX_FACTORIAL_ARGUMENT_BIG_INTEGER: BigInteger =
     Constraints.MAX_FACTORIAL_ARGUMENT.toBigInteger()
 private val MAX_INTEGER_EXPONENT_BIG_INTEGER: BigInteger =
@@ -25,7 +30,8 @@ private val MAX_NON_INTEGER_EXPONENT: BigDecimal =
     Constraints.MAX_NON_INTEGER_EXPONENT.toBigDecimal()
 private val MAX_EXPONENTIAL_ARGUMENT: BigDecimal =
     Constraints.MAX_EXPONENTIAL_ARGUMENT.toBigDecimal()
-private const val EXTRA_PRECISION_FOR_WORKING: Int = 2
+private val MAX_TRIGONOMETRIC_ARGUMENT: BigDecimal =
+    Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toBigDecimal()
 private val NEGATIVE_ONE: UnifiedValue = UnifiedValue.ONE.negate()
 private val ZERO: UnifiedValue = UnifiedValue.ZERO
 private val ONE: UnifiedValue = UnifiedValue.ONE
@@ -213,6 +219,10 @@ private suspend fun UnifiedValue.trigonometricFunction(
 
     val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
     val value: BigDecimal = toBigDecimal(workingMc)
+
+    if (value.abs() > MAX_TRIGONOMETRIC_ARGUMENT) {
+        throw TrigonometricArgumentTooLargeException()
+    }
 
     val radians: BigDecimal = if (isRadians) {
         value
