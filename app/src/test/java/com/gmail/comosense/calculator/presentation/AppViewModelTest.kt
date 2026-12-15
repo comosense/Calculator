@@ -148,20 +148,38 @@ class AppViewModelTest {
             )
 
             appViewModel.append("1+2")
-            val stateAfterCalc: AppState = appViewModel.calculateAndAwaitHistory(
+            val stateAfterCalc1: AppState = appViewModel.calculateAndAwaitHistory(
                 expectedCount = 1,
             )
-            val entryId: String = stateAfterCalc.historyEntries.first().id
+            val entryId1: String = stateAfterCalc1.historyEntries.first().id
 
             appViewModel.onAppAction(AppAction.ClearExpression)
-            appViewModel.onAppAction(AppAction.ApplyHistoryEntry(entryId))
+            appViewModel.onAppAction(AppAction.ApplyHistoryEntry(entryId1))
             appViewModel.appState.value.assertState(
                 result = "3",
                 isRadians = false,
                 precision = 32,
             )
 
-            appViewModel.onAppAction(AppAction.DeleteHistoryEntry(entryId))
+            appViewModel.append("1*2")
+            val stateAfterCalc2: AppState = appViewModel.calculateAndAwaitHistory(
+                expectedCount = 2,
+            )
+            val entryId2: String = stateAfterCalc2.historyEntries.first().id
+
+            appViewModel.onAppAction(AppAction.ClearExpression)
+            appViewModel.onAppAction(AppAction.ApplyHistoryEntry(entryId2))
+            appViewModel.appState.value.assertState(
+                result = "2",
+                isRadians = false,
+                precision = 32,
+            )
+
+            appViewModel.onAppAction(AppAction.DeleteHistoryEntry(entryId1))
+            assertTrue(
+                appViewModel.appState.value.historyEntries.size == 1,
+            )
+            appViewModel.onAppAction(AppAction.DeleteHistoryEntry(entryId2))
             assertTrue(
                 appViewModel.appState.value.historyEntries.isEmpty(),
             )

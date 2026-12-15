@@ -65,9 +65,29 @@ class AppStateExtensionsTest {
             append = Symbol.Sign.Negative,
             expectedInput = "5+-",
         )
+        assertAppendSuccess(
+            initialInput = "5+",
+            append = Symbol.Sign.Positive,
+            expectedInput = "5++",
+        )
         assertAppendFailure(
             initialInput = "5+-",
             append = Symbol.Sign.Negative,
+            expected = AppStateUpdateResult.InvalidInput,
+        )
+        assertAppendSuccess(
+            initialInput = "5-",
+            append = Symbol.Sign.Positive,
+            expectedInput = "5-+",
+        )
+        assertAppendSuccess(
+            initialInput = "5-",
+            append = Symbol.Sign.Negative,
+            expectedInput = "5--",
+        )
+        assertAppendFailure(
+            initialInput = "5-+",
+            append = Symbol.Sign.Positive,
             expected = AppStateUpdateResult.InvalidInput,
         )
     }
@@ -148,8 +168,8 @@ class AppStateExtensionsTest {
         )
         assertApplyHistorySuccess(
             initialInput = "10+",
-            historyResult = "-3",
-            expectedInput = "10+-3",
+            historyResult = "-5",
+            expectedInput = "10+-5",
         )
         assertApplyHistoryFailure(
             initialInput = "10",
@@ -157,7 +177,7 @@ class AppStateExtensionsTest {
             expected = AppStateUpdateResult.HistoryEntryNotAppendable,
         )
         assertApplyHistoryFailure(
-            historyResult = "-3",
+            historyResult = "-5",
             targetId = "missing",
             expected = AppStateUpdateResult.HistoryEntryNotFound,
         )
