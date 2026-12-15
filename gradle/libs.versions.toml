@@ -2,7 +2,7 @@
 # Build tools
 agp = "9.5.3"
 kotlin = "2.5.0"
-ktlingRradle = "15.0.0"
+ktlingRradle = "15.0.1"
 
 # Compose
 composeBom = "2026.12.00"
@@ -18,7 +18,7 @@ wearToolingPreview = "1.0.0"
 # DataStore / Protobuf
 datastore = "1.3.0"
 datastorePreferences = "1.3.0"
-protobufKotlinLite = "4.36.2"
+protobufKotlinLite = "4.37.0"
 
 # Test
 junit = "4.13.2"
