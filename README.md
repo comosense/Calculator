@@ -174,6 +174,7 @@ To keep calculations and displayed results within defined limits:
 * Integer exponents: Absolute value of 1024 or less
 * Noninteger exponents: Absolute value of 1024 or less
 * Exponential arguments: Absolute value of 1024 or less
+* Trigonometric arguments: Absolute value of 100,000,000 or less (except exact rational multiples of π in radians and exact rational angles in degrees)
 * Nesting depth: Up to 64 nested levels of parentheses and function calls
 * Result size: Limited to 512 characters when represented in plain decimal notation
 * Expression length: Up to 1024 input symbols
