@@ -4,6 +4,7 @@ import com.gmail.comosense.calculator.common.Constraints
 import com.gmail.comosense.calculator.common.Result
 import com.gmail.comosense.calculator.toPlainText
 import com.gmail.comosense.calculator.toSymbols
+import java.math.BigDecimal
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -284,7 +285,7 @@ class CalculatorTest {
                     precision = precision,
                 )
                 assertTrue("Expected Ok at precision $precision", result is Result.Ok)
-                val value = (result as Result.Ok).value.toPlainText().toBigDecimal()
+                val value: BigDecimal = (result as Result.Ok).value.toPlainText().toBigDecimal()
                 assertTrue(value > "0.2".toBigDecimal() && value < "0.25".toBigDecimal())
             }
 

@@ -74,7 +74,7 @@ class HistoryMapperTest {
                 .toHistoryEntryOrNull(),
         )
 
-        val tooLongExpression = validProto.toBuilder().clearExpression()
+        val tooLongExpression: ProtoHistoryEntry.Builder = validProto.toBuilder().clearExpression()
         repeat(HistoryConstraints.MAX_EXPRESSION_SIZE + 1) {
             tooLongExpression.addExpression(Symbol.Numeric.Digit(1).toProtoSymbol())
         }
@@ -82,7 +82,7 @@ class HistoryMapperTest {
             tooLongExpression.build().toHistoryEntryOrNull(),
         )
 
-        val tooLongResult = validProto.toBuilder().clearResult()
+        val tooLongResult: ProtoHistoryEntry.Builder = validProto.toBuilder().clearResult()
         repeat(HistoryConstraints.MAX_RESULT_SIZE + 1) {
             tooLongResult.addResult(Symbol.Numeric.Digit(1).toProtoSymbol())
         }

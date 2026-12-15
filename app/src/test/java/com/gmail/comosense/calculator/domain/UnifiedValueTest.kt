@@ -96,7 +96,7 @@ class UnifiedValueTest {
             val tenThirds: UnifiedValue = UnifiedValue.fromApproximateValue(
                 approximateValue = 10.toRational() / 3.toRational(),
             )
-            val roundingUpCase = UnifiedValue.fromExactValue(
+            val roundingUpCase: UnifiedValue = UnifiedValue.fromExactValue(
                 exactValue = ("100." + "0".repeat(7) + "3").toBigDecimal(),
             ).add(tenThirds)
             assertBigDecimalEquals(
@@ -167,7 +167,7 @@ class UnifiedValueTest {
             val exactBig: UnifiedValue = UnifiedValue.fromExactValue(
                 exactValue = big,
             )
-            val approxNegBig = UnifiedValue.fromApproximateValue(
+            val approxNegBig: UnifiedValue = UnifiedValue.fromApproximateValue(
                 approximateValue = big.negate().toRational(),
             )
             assertBigDecimalEquals(
