@@ -90,6 +90,8 @@ internal fun AppTheme(
             deleteEntryResult = onTertiaryContainer,
             backButtonContainer = primaryContainer,
             backButtonContent = onPrimaryContainer,
+            cancelButtonContainer = tertiaryContainer,
+            cancelButtonContent = tertiaryDim,
             clearButtonContainer = errorContainer,
             clearButtonContent = onErrorContainer,
             clearDialogIcon = error,

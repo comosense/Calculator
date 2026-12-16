@@ -7,8 +7,9 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,13 +26,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonColors
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Icon
@@ -162,7 +166,7 @@ private fun EmptyHistoryScreen(
             }
 
             BackEdgeButton(
-                onClick = { onHistoryAction(HistoryAction.Back) },
+                onHistoryAction = onHistoryAction,
             )
         }
     }
@@ -176,131 +180,112 @@ private fun PopulatedHistoryScreen(
     symbolFormatter: SymbolFormatter,
 ) {
     val listState: TransformingLazyColumnState = rememberTransformingLazyColumnState()
+    val edgeButton: @Composable (BoxScope.() -> Unit) = {
+        val edgeButtonModifier: Modifier = Modifier.scrollable(
+            state = listState,
+            orientation = Orientation.Vertical,
+            reverseDirection = true,
+            overscrollEffect = rememberOverscrollEffect(),
+        )
+
+        if (deleteMode) {
+            CancelEdgeButton(
+                onHistoryAction = onHistoryAction,
+                modifier = edgeButtonModifier,
+            )
+        } else {
+            BackEdgeButton(
+                onHistoryAction = onHistoryAction,
+                modifier = edgeButtonModifier,
+            )
+        }
+    }
+    val historyItemAppearance: HistoryItemAppearance = if (deleteMode) {
+        HistoryItemAppearance(
+            containerColor = AppTheme.historyScreenColors.deleteEntryContainer,
+            contentColor = AppTheme.historyScreenColors.deleteEntryContent,
+            expressionColor = AppTheme.historyScreenColors.deleteEntryExpression,
+            resultColor = AppTheme.historyScreenColors.deleteEntryResult,
+            icon = painterResource(R.drawable.ic_delete),
+            iconColor = AppTheme.historyScreenColors.deleteEntryIcon,
+        )
+    } else {
+        HistoryItemAppearance(
+            containerColor = AppTheme.historyScreenColors.entryContainer,
+            contentColor = AppTheme.historyScreenColors.entryContent,
+            expressionColor = AppTheme.historyScreenColors.entryExpression,
+            resultColor = AppTheme.historyScreenColors.entryResult,
+        )
+    }
 
     ScreenScaffold(
         scrollState = listState,
-        edgeButton = {
-            val edgeButtonModifier: Modifier = Modifier.scrollable(
-                state = listState,
-                orientation = Orientation.Vertical,
-                reverseDirection = true,
-                overscrollEffect = rememberOverscrollEffect(),
-            )
+        edgeButton = edgeButton,
+    ) { contentPadding ->
+        val transformationSpec: TransformationSpec = rememberTransformationSpec()
 
+        TransformingLazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(AppTheme.historyScreenColors.background),
+            state = listState,
+            contentPadding = contentPadding,
+        ) {
             if (deleteMode) {
-                EdgeButton(
-                    onClick = { onHistoryAction(HistoryAction.ClearHistory) },
-                    modifier = edgeButtonModifier,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AppTheme.historyScreenColors.clearButtonContainer,
-                        contentColor = AppTheme.historyScreenColors.clearButtonContent,
-                    ),
+                item(
+                    key = "clear_history",
                 ) {
-                    Text(
-                        text = stringResource(R.string.history_screen_clear),
-                        fontSize = AppTheme.historyScreenDimensions.buttonFontSize,
+                    ClearButton(
+                        onHistoryAction = onHistoryAction,
+                        transformationSpec = transformationSpec,
                     )
                 }
-            } else {
-                BackEdgeButton(
-                    onClick = { onHistoryAction(HistoryAction.Back) },
-                    modifier = edgeButtonModifier,
+            }
+
+            items(
+                count = historyEntries.size,
+                key = { index -> historyEntries[index].id },
+            ) { index ->
+                HistoryItem(
+                    historyEntry = historyEntries[index],
+                    transformationSpec = transformationSpec,
+                    historyItemAppearance = historyItemAppearance,
+                    onHistoryAction = onHistoryAction,
+                    symbolFormatter = symbolFormatter,
                 )
             }
-        },
-    ) { contentPadding ->
-        HistoryList(
-            listState = listState,
-            transformationSpec = rememberTransformationSpec(),
-            contentPadding = contentPadding,
-            historyItemAppearance = if (deleteMode) {
-                HistoryItemAppearance(
-                    containerColor = AppTheme.historyScreenColors.deleteEntryContainer,
-                    contentColor = AppTheme.historyScreenColors.deleteEntryContent,
-                    expressionColor = AppTheme.historyScreenColors.deleteEntryExpression,
-                    resultColor = AppTheme.historyScreenColors.deleteEntryResult,
-                    icon = painterResource(R.drawable.ic_delete),
-                    iconColor = AppTheme.historyScreenColors.deleteEntryIcon,
-                )
-            } else {
-                HistoryItemAppearance(
-                    containerColor = AppTheme.historyScreenColors.entryContainer,
-                    contentColor = AppTheme.historyScreenColors.entryContent,
-                    expressionColor = AppTheme.historyScreenColors.entryExpression,
-                    resultColor = AppTheme.historyScreenColors.entryResult,
-                )
-            },
-            onHistoryAction = onHistoryAction,
-            historyEntries = historyEntries,
-            symbolFormatter = symbolFormatter,
-        )
-    }
-}
-
-@Composable
-private fun BackEdgeButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    EdgeButton(
-        onClick = onClick,
-        modifier = modifier,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = AppTheme.historyScreenColors.backButtonContainer,
-            contentColor = AppTheme.historyScreenColors.backButtonContent,
-        ),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_back),
-            contentDescription = stringResource(R.string.content_description_back),
-            tint = AppTheme.historyScreenColors.backButtonContent,
-        )
-    }
-}
-
-@Composable
-private fun HistoryList(
-    listState: TransformingLazyColumnState,
-    transformationSpec: TransformationSpec,
-    contentPadding: PaddingValues,
-    historyItemAppearance: HistoryItemAppearance,
-    onHistoryAction: (HistoryAction) -> Unit,
-    historyEntries: List<HistoryEntry>,
-    symbolFormatter: SymbolFormatter,
-) {
-    TransformingLazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppTheme.historyScreenColors.background),
-        state = listState,
-        contentPadding = contentPadding,
-    ) {
-        items(
-            count = historyEntries.size,
-            key = { index -> historyEntries[index].id },
-        ) { index ->
-            HistoryItem(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .transformedHeight(this, transformationSpec)
-                    .minimumVerticalContentPadding(
-                        ButtonDefaults.minimumVerticalListContentPadding,
-                    ),
-                transformation = SurfaceTransformation(transformationSpec),
-                historyEntry = historyEntries[index],
-                historyItemAppearance = historyItemAppearance,
-                onHistoryAction = onHistoryAction,
-                symbolFormatter = symbolFormatter,
-            )
         }
     }
 }
 
 @Composable
-private fun HistoryItem(
-    modifier: Modifier,
-    transformation: SurfaceTransformation,
+private fun TransformingLazyColumnItemScope.ClearButton(
+    onHistoryAction: (HistoryAction) -> Unit,
+    transformationSpec: TransformationSpec,
+) {
+    HistoryItemButton(
+        onClick = { onHistoryAction(HistoryAction.ClearHistory) },
+        onLongClick = { onHistoryAction(HistoryAction.ToggleDeleteMode) },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = AppTheme.historyScreenColors.clearButtonContainer,
+            contentColor = AppTheme.historyScreenColors.clearButtonContent,
+        ),
+        transformationSpec = transformationSpec,
+    ) {
+        Text(
+            text = stringResource(R.string.history_screen_clear),
+            modifier = Modifier.fillMaxWidth(),
+            fontSize = AppTheme.historyScreenDimensions.buttonFontSize,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun TransformingLazyColumnItemScope.HistoryItem(
     historyEntry: HistoryEntry,
+    transformationSpec: TransformationSpec,
     historyItemAppearance: HistoryItemAppearance,
     onHistoryAction: (HistoryAction) -> Unit,
     symbolFormatter: SymbolFormatter,
@@ -308,19 +293,14 @@ private fun HistoryItem(
     val expressionScrollState: ScrollState = rememberScrollState()
     val resultScrollState: ScrollState = rememberScrollState()
 
-    Button(
-        onClick = {
-            onHistoryAction(HistoryAction.SelectHistoryEntry(historyEntry.id))
-        },
-        onLongClick = {
-            onHistoryAction(HistoryAction.ToggleDeleteMode)
-        },
-        modifier = modifier,
+    HistoryItemButton(
+        onClick = { onHistoryAction(HistoryAction.SelectHistoryEntry(historyEntry.id)) },
+        onLongClick = { onHistoryAction(HistoryAction.ToggleDeleteMode) },
         colors = ButtonDefaults.buttonColors(
             containerColor = historyItemAppearance.containerColor,
             contentColor = historyItemAppearance.contentColor,
         ),
-        transformation = transformation,
+        transformationSpec = transformationSpec,
     ) {
         Box(
             modifier = Modifier.fillMaxWidth(),
@@ -361,6 +341,78 @@ private fun HistoryItem(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TransformingLazyColumnItemScope.HistoryItemButton(
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    colors: ButtonColors,
+    transformationSpec: TransformationSpec,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val transformation: SurfaceTransformation = remember(transformationSpec) {
+        SurfaceTransformation(transformationSpec)
+    }
+
+    Button(
+        modifier = Modifier
+            .fillMaxWidth()
+            .transformedHeight(this, transformationSpec)
+            .minimumVerticalContentPadding(
+                ButtonDefaults.minimumVerticalListContentPadding,
+            ),
+        onClick = onClick,
+        onLongClick = onLongClick,
+        colors = colors,
+        transformation = transformation,
+        content = content,
+    )
+}
+
+@Composable
+private fun BackEdgeButton(
+    onHistoryAction: (HistoryAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    EdgeButton(
+        onClick = { onHistoryAction(HistoryAction.Back) },
+        modifier = modifier,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = AppTheme.historyScreenColors.backButtonContainer,
+            contentColor = AppTheme.historyScreenColors.backButtonContent,
+        ),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_back),
+            contentDescription = stringResource(R.string.content_description_back),
+            tint = AppTheme.historyScreenColors.backButtonContent,
+        )
+    }
+}
+
+@Composable
+private fun CancelEdgeButton(
+    onHistoryAction: (HistoryAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    EdgeButton(
+        onClick = { onHistoryAction(HistoryAction.Back) },
+        modifier = modifier,
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = AppTheme.historyScreenColors.cancelButtonContent,
+        ),
+        border = ButtonDefaults.outlinedButtonBorder(
+            enabled = true,
+            borderColor = AppTheme.historyScreenColors.cancelButtonContainer,
+        ),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_cancel),
+            contentDescription = stringResource(R.string.content_description_cancel),
+            tint = AppTheme.historyScreenColors.cancelButtonContent,
+        )
     }
 }
 

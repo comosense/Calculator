@@ -28,6 +28,8 @@ internal data class HistoryScreenColors(
     val deleteEntryResult: Color,
     val backButtonContainer: Color,
     val backButtonContent: Color,
+    val cancelButtonContainer: Color,
+    val cancelButtonContent: Color,
     val clearButtonContainer: Color,
     val clearButtonContent: Color,
     val clearDialogIcon: Color,
