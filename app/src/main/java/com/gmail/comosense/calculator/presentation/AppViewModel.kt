@@ -104,6 +104,8 @@ internal class AppViewModel(
         capacity = Channel.BUFFERED,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
+
+    @Volatile
     private var calculateJob: Job? = null
 
     init {
@@ -269,6 +271,9 @@ internal class AppViewModel(
         }
 
         calculateJob = job
+        job.invokeOnCompletion {
+            finishCalculation(job)
+        }
         job.start()
     }
 

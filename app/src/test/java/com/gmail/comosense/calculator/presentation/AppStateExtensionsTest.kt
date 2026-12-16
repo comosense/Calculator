@@ -31,6 +31,40 @@ class AppStateExtensionsTest {
     }
 
     @Test
+    fun appendExpression_insertsImplicitMultiplyBeforeAndAfterNonNumericTokens() {
+        assertAppendSuccess(
+            initialInput = "pi",
+            append = "2",
+            expectedInput = "pi*2",
+        )
+        assertAppendSuccess(
+            initialInput = "(1+2)",
+            append = "3",
+            expectedInput = "(1+2)*3",
+        )
+        assertAppendSuccess(
+            initialInput = "5!",
+            append = "2",
+            expectedInput = "5!*2",
+        )
+        assertAppendSuccess(
+            initialInput = "pi",
+            append = "e",
+            expectedInput = "pi*e",
+        )
+        assertAppendSuccess(
+            initialInput = "(1)",
+            append = "(",
+            expectedInput = "(1)*(",
+        )
+        assertAppendSuccess(
+            initialInput = "2",
+            append = "3",
+            expectedInput = "23",
+        )
+    }
+
+    @Test
     fun appendExpression_continuesOrReplacesPreviousResultAppropriately() {
         assertAppendSuccess(
             initialResult = "5",
@@ -45,7 +79,7 @@ class AppStateExtensionsTest {
     }
 
     @Test
-    fun appendExpression_replacesTrailingOperatorWithOperatorOrPostfix() {
+    fun appendExpression_replacesTrailingOperatorOnlyWhenLastIsOperator() {
         assertAppendSuccess(
             initialInput = "5+",
             append = Symbol.Operator.Multiply,
@@ -55,6 +89,11 @@ class AppStateExtensionsTest {
             initialInput = "5+",
             append = Symbol.PostfixOperator.Factorial,
             expectedInput = "5!",
+        )
+        assertAppendFailure(
+            initialInput = "5+-",
+            append = Symbol.Operator.Multiply,
+            expected = AppStateUpdateResult.InvalidInput,
         )
     }
 
@@ -98,6 +137,61 @@ class AppStateExtensionsTest {
             initialResult = "5",
             append = "^2",
             expectedInput = "5^2",
+        )
+        assertAppendSuccess(
+            initialInput = "pi",
+            append = "10^",
+            expectedInput = "pi*10^",
+        )
+        assertAppendSuccess(
+            initialInput = "2",
+            append = "10^",
+            expectedInput = "210^",
+        )
+    }
+
+    @Test
+    fun appendExpression_handlesDecimalPointCompletionAndDuplicateRejection() {
+        assertAppendSuccess(
+            initialInput = "",
+            append = ".",
+            expectedInput = "0.",
+        )
+        assertAppendSuccess(
+            initialResult = "5",
+            append = ".",
+            expectedInput = "0.",
+        )
+        assertAppendSuccess(
+            initialInput = "1+",
+            append = ".",
+            expectedInput = "1+0.",
+        )
+        assertAppendSuccess(
+            initialInput = "1.2+3",
+            append = ".",
+            expectedInput = "1.2+3.",
+        )
+
+        assertAppendFailure(
+            initialInput = "1.2",
+            append = ".",
+            expected = AppStateUpdateResult.InvalidInput,
+        )
+        assertAppendFailure(
+            initialInput = "pi",
+            append = ".",
+            expected = AppStateUpdateResult.InvalidInput,
+        )
+        assertAppendFailure(
+            initialInput = "(1)",
+            append = ".",
+            expected = AppStateUpdateResult.InvalidInput,
+        )
+        assertAppendFailure(
+            initialInput = "5!",
+            append = ".",
+            expected = AppStateUpdateResult.InvalidInput,
         )
     }
 
@@ -161,6 +255,33 @@ class AppStateExtensionsTest {
     }
 
     @Test
+    fun applyResult_enforcesMaxExpressionSize() {
+        val maxValid: List<Symbol> =
+            List(Constraints.MAX_EXPRESSION_SIZE) { Symbol.Numeric.Digit(1) }
+        val tooLarge: List<Symbol> =
+            List(Constraints.MAX_EXPRESSION_SIZE + 1) { Symbol.Numeric.Digit(1) }
+        val state = AppState(
+            input = "1+2".toSymbols(),
+        )
+        val updated: AppState = assertSuccess(
+            state.applyResult(maxValid),
+        )
+
+        assertEquals(
+            maxValid,
+            updated.result,
+        )
+        assertTrue(
+            updated.input.isEmpty(),
+        )
+
+        assertEquals(
+            AppStateUpdateResult.ExpressionTooLarge,
+            state.applyResult(tooLarge),
+        )
+    }
+
+    @Test
     fun applyHistoryEntry_handlesReplaceAppendAndErrors() {
         assertApplyHistorySuccess(
             historyResult = "-3",
@@ -171,6 +292,11 @@ class AppStateExtensionsTest {
             historyResult = "-5",
             expectedInput = "10+-5",
         )
+        assertApplyHistorySuccess(
+            initialInput = "10*",
+            historyResult = "3.14",
+            expectedInput = "10*3.14",
+        )
         assertApplyHistoryFailure(
             initialInput = "10",
             historyResult = "-3",
@@ -180,6 +306,21 @@ class AppStateExtensionsTest {
             historyResult = "-5",
             targetId = "missing",
             expected = AppStateUpdateResult.HistoryEntryNotFound,
+        )
+        assertApplyHistoryFailure(
+            initialInput = "10+-",
+            historyResult = "-5",
+            expected = AppStateUpdateResult.HistoryEntryNotAppendable,
+        )
+        assertApplyHistoryFailure(
+            initialInput = "10.5",
+            historyResult = "3.14",
+            expected = AppStateUpdateResult.HistoryEntryNotAppendable,
+        )
+        assertApplyHistoryFailure(
+            initialInput = "1+".repeat(512),
+            historyResult = "1",
+            expected = AppStateUpdateResult.ExpressionTooLarge,
         )
     }
 
@@ -214,6 +355,18 @@ class AppStateExtensionsTest {
         )
         assertFalse(
             toggled.isRadians,
+        )
+
+        val stateWithEmptyInput = AppState(
+            result = "10".toSymbols(),
+            input = emptyList(),
+        )
+        val emptyButRemoved: AppState = assertSuccess(
+            stateWithEmptyInput.removeLastExpressionSymbol(),
+        )
+        assertEquals(
+            "10",
+            emptyButRemoved.result.toPlainText(),
         )
     }
 

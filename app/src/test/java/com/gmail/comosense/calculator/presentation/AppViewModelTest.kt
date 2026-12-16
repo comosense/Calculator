@@ -6,8 +6,10 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import com.gmail.comosense.calculator.FakeDataStore
 import com.gmail.comosense.calculator.data.HistoryRepository
+import com.gmail.comosense.calculator.data.HistoryRepositoryError
 import com.gmail.comosense.calculator.data.SettingsConstraints
 import com.gmail.comosense.calculator.data.SettingsRepository
+import com.gmail.comosense.calculator.data.SettingsRepositoryError
 import com.gmail.comosense.calculator.data.proto.HistoryStore
 import com.gmail.comosense.calculator.domain.CalculatorError
 import com.gmail.comosense.calculator.domain.Symbol
@@ -107,7 +109,24 @@ class AppViewModelTest {
         }
 
     @Test
-    fun actions_areIgnoredWhileCalculatingExceptCancel() =
+    fun calculate_ignoresWhenInputIsEmpty() =
+        runTest {
+            val appViewModel: AppViewModel = createTestModel().appViewModel
+
+            appViewModel.onAppAction(AppAction.Calculate)
+            appViewModel.appState.value.assertState()
+
+            appViewModel.append("1+2")
+            appViewModel.calculateAndAwaitHistory(expectedCount = 1)
+            appViewModel.onAppAction(AppAction.Calculate)
+            assertEquals(
+                1,
+                appViewModel.appState.value.historyEntries.size,
+            )
+        }
+
+    @Test
+    fun actions_areIgnoredWhileCalculating() =
         runTest {
             val appViewModel: AppViewModel = createTestModel(
                 testDispatcher = StandardTestDispatcher(testScheduler),
@@ -133,6 +152,115 @@ class AppViewModelTest {
 
             testScheduler.advanceUntilIdle()
             appViewModel.appState.first { state -> !state.isCalculating }
+        }
+
+    @Test
+    fun calculate_autoClosesOpenParenthesesWhenSavingHistory() =
+        runTest {
+            val appViewModel: AppViewModel = createTestModel().appViewModel
+
+            appViewModel.append("(1+2")
+            val settledState: AppState = appViewModel.calculateAndAwaitHistory(expectedCount = 1)
+
+            settledState.assertState(
+                result = "3",
+            )
+            assertEquals(
+                "(1+2)",
+                settledState.historyEntries.first().expression.toPlainText(),
+            )
+        }
+
+    @Test
+    fun calculate_cancelStopsCalculationAndPreservesInput() =
+        runTest {
+            val appViewModel: AppViewModel = createTestModel(
+                testDispatcher = StandardTestDispatcher(testScheduler),
+            ).appViewModel
+            testScheduler.runCurrent()
+
+            appViewModel.append("1+2")
+            appViewModel.onAppAction(AppAction.Calculate)
+            appViewModel.appState.value.assertState(
+                input = "1+2",
+                isCalculating = true,
+            )
+
+            appViewModel.onAppAction(AppAction.CancelCalculation)
+            testScheduler.advanceUntilIdle()
+
+            appViewModel.appState.value.assertState(
+                input = "1+2",
+                isCalculating = false,
+            )
+            assertTrue(
+                appViewModel.appState.value.historyEntries.isEmpty(),
+            )
+        }
+
+    @Test
+    fun historyActions_applyDeleteAndClearEntries() =
+        runTest {
+            val appViewModel: AppViewModel = createTestModel().appViewModel
+
+            appViewModel.append("1+2")
+            val state1: AppState = appViewModel.calculateAndAwaitHistory(expectedCount = 1)
+            val entryId1: String = state1.historyEntries.first().id
+
+            appViewModel.onAppAction(AppAction.ApplyHistoryEntry(entryId1))
+            appViewModel.appState.value.assertState(
+                result = "3",
+            )
+
+            appViewModel.append("4*5")
+            appViewModel.calculateAndAwaitHistory(expectedCount = 2)
+
+            appViewModel.onAppAction(AppAction.DeleteHistoryEntry(entryId1))
+            assertEquals(
+                1,
+                appViewModel.appState.value.historyEntries.size,
+            )
+
+            appViewModel.onAppAction(AppAction.ClearHistory)
+            assertTrue(appViewModel.appState.value.historyEntries.isEmpty())
+        }
+
+    @Test
+    fun appActions_emitViewModelAndRepositoryErrorEvents() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher()
+            Dispatchers.setMain(dispatcher)
+
+            val failingSettingsStore = FakeDataStore(
+                initialValue = emptyPreferences(),
+                writeError = RuntimeException("settings write error"),
+            )
+            val failingHistoryStore = FakeDataStore<HistoryStore>(
+                initialValue = HistoryStore.getDefaultInstance(),
+                writeError = RuntimeException("history write error"),
+            )
+            val viewModel = AppViewModel(
+                settingsRepository = SettingsRepository(failingSettingsStore),
+                historyRepository = HistoryRepository(failingHistoryStore),
+            )
+
+            viewModel.onAppAction(AppAction.ApplyHistoryEntry("missing"))
+            assertEquals(
+                AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotFound),
+                viewModel.appEvents.first(),
+            )
+
+            viewModel.onAppAction(AppAction.SetPrecision(32))
+            assertEquals(
+                AppEvent.Error.SettingsRepository(SettingsRepositoryError.PrecisionUpdateFailed),
+                viewModel.appEvents.first(),
+            )
+
+            viewModel.onAppAction(AppAction.ClearHistory)
+            assertEquals(
+                AppEvent.Error.HistoryRepository(HistoryRepositoryError.ClearHistoryFailed),
+                viewModel.appEvents.first(),
+            )
         }
 
     @Test

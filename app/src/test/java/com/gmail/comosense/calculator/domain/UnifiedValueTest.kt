@@ -1,11 +1,16 @@
 package com.gmail.comosense.calculator.domain
 
+import com.gmail.comosense.calculator.common.Constraints
 import com.gmail.comosense.calculator.domain.Rational.Companion.toRational
 import java.math.BigDecimal
+import java.math.BigInteger
 import java.math.MathContext
 import java.math.RoundingMode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UnifiedValueTest {
@@ -314,6 +319,99 @@ class UnifiedValueTest {
                 expected = "113.37276",
                 actual = left.multiply(right, mc8).toBigDecimal(mc8),
             )
+        }
+
+    @Test
+    fun multiply_exceedsIntermediatePrecisionOrScale_throwsException() =
+        runTest {
+            val tooManyDigits: UnifiedValue = UnifiedValue.fromExactValue(
+                ("1".repeat(Constraints.MAX_INTERMEDIATE_PRECISION / 2 + 1)).toBigDecimal(),
+            )
+            var threwPrecisionLimit = false
+            try {
+                tooManyDigits.multiply(tooManyDigits, mc8)
+            } catch (_: CalculationLimitExceededException) {
+                threwPrecisionLimit = true
+            }
+            assertTrue(threwPrecisionLimit)
+
+            val tooSmallScale: UnifiedValue = UnifiedValue.fromExactValue(
+                ("0." + "0".repeat(Constraints.MAX_DECIMAL_SCALE / 2) + "1").toBigDecimal(),
+            )
+            var threwScaleLimit = false
+            try {
+                tooSmallScale.multiply(tooSmallScale, mc8)
+            } catch (_: CalculationLimitExceededException) {
+                threwScaleLimit = true
+            }
+            assertTrue(threwScaleLimit)
+        }
+
+    @Test
+    fun divide_handlesRationalPiAndDivisionByZero() =
+        runTest {
+            val pi: UnifiedValue = UnifiedValue.pi()
+
+            assertBigDecimalEquals(
+                expected = "0",
+                actual = UnifiedValue.ZERO
+                    .divide(pi, mc8)
+                    .toBigDecimal(mc8),
+            )
+            assertBigDecimalEquals(
+                expected = "2",
+                actual = UnifiedValue.fromPiCoefficient(2.toRational())
+                    .divide(pi, mc8)
+                    .toBigDecimal(mc8),
+            )
+
+            assertEquals(
+                Rational.HALF,
+                pi.divide(UnifiedValue.fromExactValue(2.toBigDecimal()), mc8).toPiMultipleOrNull(),
+            )
+
+            var threwOnZero = false
+            try {
+                UnifiedValue.ONE.divide(UnifiedValue.ZERO, mc8)
+            } catch (_: DivisionByZeroException) {
+                threwOnZero = true
+            }
+            assertTrue(threwOnZero)
+
+            val cancelledToZero: UnifiedValue = UnifiedValue.ONE.add(
+                UnifiedValue.fromApproximateValue((-1).toRational()),
+            )
+            var threwOnCancelledZero = false
+            try {
+                UnifiedValue.ONE.divide(cancelledToZero, mc8)
+            } catch (_: DivisionByZeroException) {
+                threwOnCancelledZero = true
+            }
+            assertTrue(threwOnCancelledZero)
+        }
+
+    @Test
+    fun queryMethods_detectZeroRationalAndPiMultipleCorrectly() =
+        runTest {
+            val cancelledRational: UnifiedValue = UnifiedValue.fromExactValue(5.toBigDecimal())
+                .add(UnifiedValue.fromApproximateValue((-5).toRational()))
+
+            assertTrue(UnifiedValue.ZERO.isExactZero())
+            assertTrue(cancelledRational.isExactZero())
+            assertEquals(Rational.ZERO, cancelledRational.toRationalOrNull())
+            assertEquals(BigInteger.ZERO, cancelledRational.toBigIntegerExactOrNull())
+            assertNull(cancelledRational.toPiMultipleOrNull())
+
+            val cancelledPlusTwoPi: UnifiedValue = cancelledRational
+                .add(UnifiedValue.fromPiCoefficient(2.toRational()))
+
+            assertFalse(cancelledPlusTwoPi.isExactZero())
+            assertNull(cancelledPlusTwoPi.toRationalOrNull())
+            assertNull(cancelledPlusTwoPi.toBigIntegerExactOrNull())
+            assertEquals(2.toRational(), cancelledPlusTwoPi.toPiMultipleOrNull())
+
+            val exactPlusPi: UnifiedValue = UnifiedValue.ONE.add(UnifiedValue.pi())
+            assertNull(exactPlusPi.toPiMultipleOrNull())
         }
 
     private fun assertBigDecimalEquals(
