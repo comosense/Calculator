@@ -227,46 +227,42 @@ internal class AppViewModel(
         val job: Job = viewModelScope.launch(
             start = CoroutineStart.LAZY,
         ) {
-            try {
-                val calculatedResult: Result<List<Symbol>, CalculatorError> =
-                    withContext(Dispatchers.Default) {
-                        calculate(
-                            expression = expression,
-                            isRadians = isRadians,
-                            precision = settings.precision,
-                        )
-                    }
-
-                currentCoroutineContext().ensureActive()
-
-                val result: List<Symbol> = when (calculatedResult) {
-                    is Result.Ok -> {
-                        calculatedResult.value
-                    }
-
-                    is Result.Err -> {
-                        _appEvents.trySend(AppEvent.Error.Calculator(calculatedResult.error))
-                        return@launch
-                    }
-                }
-
-                updateAppState { state ->
-                    resolveAppStateUpdate(
-                        state = state,
-                        appStateUpdateResult = state.applyResult(result),
-                    )
-                }
-
-                launchHistoryRepositoryAction(
-                    successEvent = AppEvent.HistoryEntryAdded,
-                ) {
-                    historyRepository.addHistoryEntry(
+            val calculatedResult: Result<List<Symbol>, CalculatorError> =
+                withContext(Dispatchers.Default) {
+                    calculate(
                         expression = expression,
-                        result = result,
+                        isRadians = isRadians,
+                        precision = settings.precision,
                     )
                 }
-            } finally {
-                finishCalculation(coroutineContext[Job])
+
+            currentCoroutineContext().ensureActive()
+
+            val result: List<Symbol> = when (calculatedResult) {
+                is Result.Ok -> {
+                    calculatedResult.value
+                }
+
+                is Result.Err -> {
+                    _appEvents.trySend(AppEvent.Error.Calculator(calculatedResult.error))
+                    return@launch
+                }
+            }
+
+            updateAppState { state ->
+                resolveAppStateUpdate(
+                    state = state,
+                    appStateUpdateResult = state.applyResult(result),
+                )
+            }
+
+            launchHistoryRepositoryAction(
+                successEvent = AppEvent.HistoryEntryAdded,
+            ) {
+                historyRepository.addHistoryEntry(
+                    expression = expression,
+                    result = result,
+                )
             }
         }
 

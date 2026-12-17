@@ -3036,7 +3036,7 @@ class CalculatorTest {
         }
 
     @Test
-    fun calculate_trigonometricsArgumentLimits() =
+    fun calculate_trigonometricArgumentLimits() =
         runTest {
             assertCalculates(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",

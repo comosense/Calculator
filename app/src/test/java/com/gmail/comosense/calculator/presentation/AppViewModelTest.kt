@@ -126,35 +126,6 @@ class AppViewModelTest {
         }
 
     @Test
-    fun actions_areIgnoredWhileCalculating() =
-        runTest {
-            val appViewModel: AppViewModel = createTestModel(
-                testDispatcher = StandardTestDispatcher(testScheduler),
-            ).appViewModel
-            testScheduler.runCurrent()
-
-            appViewModel.onAppAction(AppAction.AppendExpressionSymbol(Symbol.Numeric.Digit(1)))
-            appViewModel.onAppAction(AppAction.Calculate)
-            appViewModel.appState.value.assertState(
-                input = "1",
-                isCalculating = true,
-            )
-
-            appViewModel.onAppAction(AppAction.AppendExpressionSymbol(Symbol.Numeric.Digit(2)))
-            appViewModel.onAppAction(AppAction.ToggleAngleMode)
-            appViewModel.onAppAction(AppAction.ClearExpression)
-
-            appViewModel.appState.value.assertState(
-                input = "1",
-                isRadians = true,
-                isCalculating = true,
-            )
-
-            testScheduler.advanceUntilIdle()
-            appViewModel.appState.first { state -> !state.isCalculating }
-        }
-
-    @Test
     fun calculate_autoClosesOpenParenthesesWhenSavingHistory() =
         runTest {
             val appViewModel: AppViewModel = createTestModel().appViewModel
@@ -199,30 +170,87 @@ class AppViewModelTest {
         }
 
     @Test
+    fun settingsAndAngleModeActions_updateAppState() =
+        runTest {
+            val appViewModel: AppViewModel = createTestModel().appViewModel
+
+            appViewModel.onAppAction(AppAction.SetPrecision(32))
+            appViewModel.onAppAction(AppAction.ToggleAngleMode)
+            appViewModel.appState.value.assertState(
+                isRadians = false,
+                precision = 32,
+            )
+        }
+
+    @Test
     fun historyActions_applyDeleteAndClearEntries() =
         runTest {
             val appViewModel: AppViewModel = createTestModel().appViewModel
 
             appViewModel.append("1+2")
-            val state1: AppState = appViewModel.calculateAndAwaitHistory(expectedCount = 1)
-            val entryId1: String = state1.historyEntries.first().id
+            val stateAfterCalc1: AppState = appViewModel.calculateAndAwaitHistory(
+                expectedCount = 1,
+            )
+            val entryId1: String = stateAfterCalc1.historyEntries.first().id
 
+            appViewModel.onAppAction(AppAction.ClearExpression)
+            appViewModel.appState.value.assertState()
             appViewModel.onAppAction(AppAction.ApplyHistoryEntry(entryId1))
             appViewModel.appState.value.assertState(
                 result = "3",
             )
 
-            appViewModel.append("4*5")
-            appViewModel.calculateAndAwaitHistory(expectedCount = 2)
+            appViewModel.append("1*2")
+            val stateAfterCalc2: AppState = appViewModel.calculateAndAwaitHistory(
+                expectedCount = 2,
+            )
+            val entryId2: String = stateAfterCalc2.historyEntries.first().id
+
+            appViewModel.onAppAction(AppAction.ClearExpression)
+            appViewModel.onAppAction(AppAction.ApplyHistoryEntry(entryId2))
+            appViewModel.appState.value.assertState(
+                result = "2",
+            )
 
             appViewModel.onAppAction(AppAction.DeleteHistoryEntry(entryId1))
             assertEquals(
-                1,
-                appViewModel.appState.value.historyEntries.size,
+                listOf(entryId2),
+                appViewModel.appState.value.historyEntries.map { entry -> entry.id },
             )
 
             appViewModel.onAppAction(AppAction.ClearHistory)
-            assertTrue(appViewModel.appState.value.historyEntries.isEmpty())
+            assertTrue(
+                appViewModel.appState.value.historyEntries.isEmpty(),
+            )
+        }
+
+    @Test
+    fun appActions_areIgnoredWhileCalculating() =
+        runTest {
+            val appViewModel: AppViewModel = createTestModel(
+                testDispatcher = StandardTestDispatcher(testScheduler),
+            ).appViewModel
+            testScheduler.runCurrent()
+
+            appViewModel.onAppAction(AppAction.AppendExpressionSymbol(Symbol.Numeric.Digit(1)))
+            appViewModel.onAppAction(AppAction.Calculate)
+            appViewModel.appState.value.assertState(
+                input = "1",
+                isCalculating = true,
+            )
+
+            appViewModel.onAppAction(AppAction.AppendExpressionSymbol(Symbol.Numeric.Digit(2)))
+            appViewModel.onAppAction(AppAction.ToggleAngleMode)
+            appViewModel.onAppAction(AppAction.ClearExpression)
+
+            appViewModel.appState.value.assertState(
+                input = "1",
+                isRadians = true,
+                isCalculating = true,
+            )
+
+            testScheduler.advanceUntilIdle()
+            appViewModel.appState.first { state -> !state.isCalculating }
         }
 
     @Test
@@ -260,56 +288,6 @@ class AppViewModelTest {
             assertEquals(
                 AppEvent.Error.HistoryRepository(HistoryRepositoryError.ClearHistoryFailed),
                 viewModel.appEvents.first(),
-            )
-        }
-
-    @Test
-    fun historyAndSettingsActions_updateAppState() =
-        runTest {
-            val appViewModel: AppViewModel = createTestModel().appViewModel
-
-            appViewModel.onAppAction(AppAction.SetPrecision(32))
-            appViewModel.onAppAction(AppAction.ToggleAngleMode)
-            appViewModel.appState.value.assertState(
-                isRadians = false,
-                precision = 32,
-            )
-
-            appViewModel.append("1+2")
-            val stateAfterCalc1: AppState = appViewModel.calculateAndAwaitHistory(
-                expectedCount = 1,
-            )
-            val entryId1: String = stateAfterCalc1.historyEntries.first().id
-
-            appViewModel.onAppAction(AppAction.ClearExpression)
-            appViewModel.onAppAction(AppAction.ApplyHistoryEntry(entryId1))
-            appViewModel.appState.value.assertState(
-                result = "3",
-                isRadians = false,
-                precision = 32,
-            )
-
-            appViewModel.append("1*2")
-            val stateAfterCalc2: AppState = appViewModel.calculateAndAwaitHistory(
-                expectedCount = 2,
-            )
-            val entryId2: String = stateAfterCalc2.historyEntries.first().id
-
-            appViewModel.onAppAction(AppAction.ClearExpression)
-            appViewModel.onAppAction(AppAction.ApplyHistoryEntry(entryId2))
-            appViewModel.appState.value.assertState(
-                result = "2",
-                isRadians = false,
-                precision = 32,
-            )
-
-            appViewModel.onAppAction(AppAction.DeleteHistoryEntry(entryId1))
-            assertTrue(
-                appViewModel.appState.value.historyEntries.size == 1,
-            )
-            appViewModel.onAppAction(AppAction.DeleteHistoryEntry(entryId2))
-            assertTrue(
-                appViewModel.appState.value.historyEntries.isEmpty(),
             )
         }
 

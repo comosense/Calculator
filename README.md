@@ -125,7 +125,7 @@ Tap the expression display at the top of the calculator to open calculation hist
 From the history screen, you can:
 
 * **Reuse result:** Tap a history item to paste its result into the current input.
-* **Deletion mode:** Long-press any item to enter deletion mode. Tap individual items to delete them, or tap Delete all at the bottom.
+* **Deletion mode:** Long-press any item to enter deletion mode. Tap individual items to delete them, or tap Delete all at the top.
 * **Return:** Swipe from the left edge, or press the back button.
 
 The history is stored locally on the watch using Jetpack DataStore and is limited to 50 entries.
