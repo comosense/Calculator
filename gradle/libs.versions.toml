@@ -8,7 +8,7 @@ ktlingRradle = "15.0.1"
 composeBom = "2026.12.00"
 
 # AndroidX
-activityCompose = "1.13.0"
+activityCompose = "1.13.1"
 coreSplashscreen = "1.2.0"
 
 # Wear Compose
