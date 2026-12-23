@@ -11,8 +11,11 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 internal class SqrtInvalidArgumentException : ArithmeticException()
+
 internal class LogInvalidArgumentException : ArithmeticException()
+
 internal class ArcsinInvalidArgumentException : ArithmeticException()
+
 internal class ArccosInvalidArgumentException : ArithmeticException()
 
 internal object BigDecimalMath {

@@ -9,8 +9,11 @@ internal sealed interface AppStateUpdateResult {
     ) : AppStateUpdateResult
 
     data object HistoryEntryNotFound : AppStateUpdateResult
+
     data object HistoryEntryNotAppendable : AppStateUpdateResult
+
     data object ExpressionTooLarge : AppStateUpdateResult
+
     data object InvalidInput : AppStateUpdateResult
 }
 

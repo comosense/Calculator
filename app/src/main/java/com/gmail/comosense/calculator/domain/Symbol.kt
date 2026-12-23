@@ -3,6 +3,7 @@ package com.gmail.comosense.calculator.domain
 internal sealed interface Symbol {
     sealed interface Sign : Symbol {
         data object Positive : Sign
+
         data object Negative : Sign
     }
 
@@ -20,6 +21,7 @@ internal sealed interface Symbol {
 
     sealed interface Constant : Symbol {
         data object Euler : Constant
+
         data object Pi : Constant
     }
 
@@ -29,15 +31,24 @@ internal sealed interface Symbol {
 
     sealed interface GroupStart : Symbol {
         data object OpeningParenthesis : GroupStart
+
         sealed interface Function : GroupStart {
             data object Exp : Function
+
             data object Ln : Function
+
             data object Log : Function
+
             data object Sin : Function
+
             data object Cos : Function
+
             data object Tan : Function
+
             data object Arcsin : Function
+
             data object Arccos : Function
+
             data object Arctan : Function
         }
     }
@@ -48,9 +59,13 @@ internal sealed interface Symbol {
 
     sealed interface Operator : Symbol {
         data object Add : Operator
+
         data object Subtract : Operator
+
         data object Multiply : Operator
+
         data object Divide : Operator
+
         data object Power : Operator
     }
 

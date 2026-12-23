@@ -52,8 +52,11 @@ internal sealed interface AppAction {
     ) : AppAction
 
     data object ClearHistory : AppAction
+
     data object Calculate : AppAction
+
     data object CancelCalculation : AppAction
+
     data class AppendExpressionSymbol(
         val symbol: Symbol,
     ) : AppAction
@@ -63,7 +66,9 @@ internal sealed interface AppAction {
     ) : AppAction
 
     data object ClearExpression : AppAction
+
     data object RemoveLastExpressionSymbol : AppAction
+
     data object ToggleAngleMode : AppAction
 }
 
@@ -363,29 +368,39 @@ internal class AppViewModel(
         appStateUpdateResult: AppStateUpdateResult,
     ): AppStateTransition =
         when (appStateUpdateResult) {
-            is AppStateUpdateResult.Success -> AppStateTransition(
-                state = appStateUpdateResult.state,
-            )
+            is AppStateUpdateResult.Success -> {
+                AppStateTransition(
+                    state = appStateUpdateResult.state,
+                )
+            }
 
-            is AppStateUpdateResult.HistoryEntryNotFound -> AppStateTransition(
-                state = state,
-                event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotFound),
-            )
+            is AppStateUpdateResult.HistoryEntryNotFound -> {
+                AppStateTransition(
+                    state = state,
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotFound),
+                )
+            }
 
-            is AppStateUpdateResult.HistoryEntryNotAppendable -> AppStateTransition(
-                state = state,
-                event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotAppendable),
-            )
+            is AppStateUpdateResult.HistoryEntryNotAppendable -> {
+                AppStateTransition(
+                    state = state,
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotAppendable),
+                )
+            }
 
-            is AppStateUpdateResult.ExpressionTooLarge -> AppStateTransition(
-                state = state,
-                event = AppEvent.Error.AppViewModel(AppViewModelError.ExpressionTooLarge),
-            )
+            is AppStateUpdateResult.ExpressionTooLarge -> {
+                AppStateTransition(
+                    state = state,
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.ExpressionTooLarge),
+                )
+            }
 
-            is AppStateUpdateResult.InvalidInput -> AppStateTransition(
-                state = state,
-                event = AppEvent.Error.AppViewModel(AppViewModelError.InvalidInput),
-            )
+            is AppStateUpdateResult.InvalidInput -> {
+                AppStateTransition(
+                    state = state,
+                    event = AppEvent.Error.AppViewModel(AppViewModelError.InvalidInput),
+                )
+            }
         }
 
     private fun launchSettingsRepositoryAction(

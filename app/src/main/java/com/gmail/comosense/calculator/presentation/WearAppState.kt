@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 
 internal sealed interface AppScreen {
     data object Calculator : AppScreen
+
     data class History(
         val isDeleteMode: Boolean = false,
     ) : AppScreen

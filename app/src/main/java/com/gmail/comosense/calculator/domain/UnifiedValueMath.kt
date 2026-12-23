@@ -9,11 +9,17 @@ import java.math.MathContext
 import kotlin.math.abs
 
 internal class FactorialInvalidArgumentException : ArithmeticException()
+
 internal class FactorialArgumentTooLargeException : IllegalArgumentException()
+
 internal class PowInvalidArgumentException : ArithmeticException()
+
 internal class PowExponentTooLargeException : IllegalArgumentException()
+
 internal class ExpArgumentTooLargeException : IllegalArgumentException()
+
 internal class TanInvalidArgumentException : ArithmeticException()
+
 internal class TrigonometricArgumentTooLargeException : IllegalArgumentException()
 
 private const val EXTRA_PRECISION_FOR_WORKING: Int =

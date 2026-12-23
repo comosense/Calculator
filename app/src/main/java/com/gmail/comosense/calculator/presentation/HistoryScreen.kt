@@ -51,7 +51,9 @@ import com.gmail.comosense.calculator.presentation.theme.AppTheme
 
 private sealed interface HistoryAction {
     data object Back : HistoryAction
+
     data object ToggleDeleteMode : HistoryAction
+
     data class SelectHistoryEntry(
         val id: String,
     ) : HistoryAction

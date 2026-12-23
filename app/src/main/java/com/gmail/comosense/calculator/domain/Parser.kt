@@ -8,7 +8,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 internal class IllegalFactorException : IllegalArgumentException()
+
 internal class InvalidNumericFormatException : IllegalArgumentException()
+
 internal class MissingFactorException : IllegalArgumentException()
 
 internal class Parser(

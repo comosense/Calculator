@@ -8,6 +8,7 @@ import java.math.MathContext
 import kotlin.math.abs
 
 internal class DivisionByZeroException : ArithmeticException()
+
 internal class CalculationLimitExceededException : ArithmeticException()
 
 internal class UnifiedValue private constructor(
