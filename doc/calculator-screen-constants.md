@@ -15,20 +15,26 @@ This document explains the derivation of the following constants defined in `Cal
 * Quadrilateral $EFGH$ has vertices $E$ and $H$ on the circumference of the display circle.
 * Sides $GF$ and $BC$ lie on the same line.
 * The ratio of the side length of square $ABCD$ to $EF$ (or $GH$) is $5:4$.
-* Point $P$ is the foot of the perpendicular from $E$ to the horizontal line passing through the center $O$.
-* Quadrilateral $IJKL$ is a square and has vertices $J$ and $K$ on the circumference of the display circle.
+* Point $P$ is the foot of the perpendicular from $E$ to the horizontal line passing through the
+  center $O$.
+* Quadrilateral $IJKL$ is a square and has vertices $J$ and $K$ on the circumference of the display
+  circle.
 * Sides $IL$ and $BC$ lie on the same line.
-* Points $Q$ and $R$ are the feet of the perpendiculars from $I$ and $J$, respectively, to the vertical line passing through the center $O$.
+* Points $Q$ and $R$ are the feet of the perpendiculars from $I$ and $J$, respectively, to the
+  vertical line passing through the center $O$.
 
-`INSCRIBED_LENGTH_RATIO` is the ratio of the side length $AB$ of the inscribed square $ABCD$ to the diameter `d` of the display circle.
+`INSCRIBED_LENGTH_RATIO` is the ratio of the side length $AB$ of the inscribed square $ABCD$ to the
+diameter `d` of the display circle.
 
 `PANEL_WIDTH_RATIO` is the ratio of the side length $EH$ to the diameter `d` of the display circle.
 
-`KEY_SWITCHER_LENGTH_RATIO` is the ratio of the side length $IL$ of the square $IJKL$ to the diameter `d` of the display circle.
+`KEY_SWITCHER_LENGTH_RATIO` is the ratio of the side length $IL$ of the square $IJKL$ to the
+diameter `d` of the display circle.
 
 ## Quadrilateral $ABCD$
 
-$ABCD$ is a square inscribed in the display circle, so its diagonal $BD$ is equal to the diameter `d` of the display circle.
+$ABCD$ is a square inscribed in the display circle, so its diagonal $BD$ is equal to the diameter
+`d` of the display circle.
 
 For a square, the diagonal is $\sqrt{2}$ times the side length:
 
@@ -78,7 +84,7 @@ From the geometry shown in the diagram,
 
 $$
 \begin{aligned}
-EP = \frac{ 1 }{ 2 } AB - ( AB - EF )\\
+EP = \frac{ 1 }{ 2 } AB - (AB - EF )\\
 \end{aligned}
 $$
 
@@ -107,7 +113,7 @@ Triangle $OPE$ is a right triangle. Applying the Pythagorean theorem,
 $$
 \begin{aligned}
 OP &= \sqrt{ OE^2 - EP^2 }\\
-&= \sqrt{ ( \frac{ 1 }{ 2 } d )^2 - ( \frac{ 3 }{ 10 \sqrt{ 2 } } d )^2 }\\
+&= \sqrt{ (\frac{ 1 }{ 2 } d )^2 - (\frac{ 3 }{ 10 \sqrt{ 2 } } d )^2 }\\
 &= \sqrt{ \frac{ 1 }{ 4 } d^2 - \frac{ 9 }{ 200 } d^2 }\\
 &= \sqrt{ \frac{ 41 }{ 200 } } d\\
 \end{aligned}
@@ -144,8 +150,7 @@ Triangle $ORJ$ is a right triangle. Applying the Pythagorean theorem,
 
 $$
 \begin{aligned}
-OR^2 + JR^2 &= OJ^2\\
-(OQ + QR)^2 + JR^2 &= OJ^2\\
+OR^2 + JR^2 &= OJ^2\\ (OQ + QR)^2 + JR^2 &= OJ^2\\
 \end{aligned}
 $$
 
@@ -162,15 +167,17 @@ From the calculation above, $OQ$ is given by
 $$
 \begin{aligned}
 OQ &= \frac{ 1 }{ 2 } AB\\
- &= \frac{ 1 } { 2 \sqrt{ 2 } } d\\
+&= \frac{ 1 } { 2 \sqrt{ 2 } } d\\
 \end{aligned}
 $$
 
-Since $IJKL$ is a square, $IJ = JK$. Because $R$ is the projection of $J$ onto the center line and $Q$ is the projection of $I$, the vertical distance $QR$ equals $IJ$, while $JR$ is half of $IJ$.
+Since $IJKL$ is a square, $IJ = JK$. Because $R$ is the projection of $J$ onto the center line
+and $Q$ is the projection of $I$, the vertical distance $QR$ equals $IJ$, while $JR$ is half
+of $IJ$.
 
 $$
 \begin{aligned}
-\left( \frac{ 1 } { 2 \sqrt{ 2 } } d + QR \right)^2 + \left( \frac{ 1 }{ 2 } QR \right)^2 &= \left( \frac{ 1 }{ 2 } d \right)^2\\
+\left (\frac{ 1 } { 2 \sqrt{ 2 } } d + QR \right)^2 + \left (\frac{ 1 }{ 2 } QR \right)^2 &= \left (\frac{ 1 }{ 2 } d \right)^2\\
 10 \cdot QR^2 + 4 \sqrt{ 2 } \cdot d \cdot QR - d^2 &= 0\\
 \end{aligned}
 $$
@@ -179,9 +186,9 @@ Solving this equation for $QR$ gives
 
 $$
 \begin{aligned}
-QR &= \frac{ -4 \sqrt{ 2 } \cdot d \pm \sqrt{ ( 4 \sqrt{ 2 } \cdot d )^2 - 4 \cdot 10 (-d^2) }}{ 2 \cdot 10}\\
- &= \frac{ -4 \sqrt{ 2 } \pm \sqrt{ 72 }}{ 2 \cdot 10} d\\
- &= \frac{ -2 \sqrt{ 2 } \pm 3 \sqrt{ 2 } }{ 10 } d\\
+QR &= \frac{ -4 \sqrt{ 2 } \cdot d \pm \sqrt{ (4 \sqrt{ 2 } \cdot d )^2 - 4 \cdot 10 (-d^2) }}{ 2 \cdot 10}\\
+&= \frac{ -4 \sqrt{ 2 } \pm \sqrt{ 72 }}{ 2 \cdot 10} d\\
+&= \frac{ -2 \sqrt{ 2 } \pm 3 \sqrt{ 2 } }{ 10 } d\\
 \end{aligned}
 $$
 
@@ -190,7 +197,7 @@ Since $QR$ is a length, we take the positive root:
 $$
 \begin{aligned}
 QR &= \frac{ -2 \sqrt{ 2 } + 3 \sqrt{ 2 } }{ 10 } d\\
- &= \frac{ \sqrt{ 2 } }{ 10 } d\\
+&= \frac{ \sqrt{ 2 } }{ 10 } d\\
 \end{aligned}
 $$
 
@@ -224,7 +231,8 @@ KEY\\_SWITCHER\\_LENGTH\\_RATIO &= \frac{ \sqrt{ 2 } }{ 10 } \approx 0.141421356
 \end{aligned}
 $$
 
-The application stores these values as `Float`, so the values are rounded to `Float` precision in the source code:
+The application stores these values as `Float`, so the values are rounded to `Float` precision in
+the source code:
 
 ```kotlin
 private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f

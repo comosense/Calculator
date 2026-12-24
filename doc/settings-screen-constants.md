@@ -12,17 +12,24 @@ This document explains the derivation of the following constants defined in `Set
 
 * The display area is a circle with diameter `d` and center $O$.
 * Quadrilateral $ABCD$ is a square inscribed in the display circle.
-* Rectangle $EFGH$ represents the label area and has vertices $E$ and $H$ on the circumference of the display circle.
-* Sides $EH$ and $AD$ are parallel, and the angle between the horizontal line passing through $O$ and the radii $OE$ and $OH$ is $60^\circ$ (equivalently, $\triangle OEH$ is an equilateral triangle with $\angle EOH = 60^\circ$).
+* Rectangle $EFGH$ represents the label area and has vertices $E$ and $H$ on the circumference of
+  the display circle.
+* Sides $EH$ and $AD$ are parallel, and the angle between the horizontal line passing through $O$
+  and the radii $OE$ and $OH$ is $60^\circ$ (equivalently, $\triangle OEH$ is an equilateral
+  triangle with $\angle EOH = 60^\circ$).
 * The ratio of the side length $EH$ to $EF$ (or $GH$) is $5:1$.
-* Point $P$ is the foot of the perpendicular from $O$ to $EH$, and point $Q$ is the topmost point of the display circle (lying on the extension of $OP$).
-* Rectangle $IJKL$ represents the sub-label area, with its top side $IL$ lying on the same line as $FG$, $IL = AD$, and $IJ = EF$.
+* Point $P$ is the foot of the perpendicular from $O$ to $EH$, and point $Q$ is the topmost point of
+  the display circle (lying on the extension of $OP$).
+* Rectangle $IJKL$ represents the sub-label area, with its top side $IL$ lying on the same line
+  as $FG$, $IL = AD$, and $IJ = EF$.
 
 `LABEL_WIDTH_RATIO` is the ratio of the side length $EH$ to the diameter `d` of the display circle.
 
-`LABEL_TOP_MARGIN_RATIO` is the ratio of the top margin $PQ$ to the diameter `d` of the display circle.
+`LABEL_TOP_MARGIN_RATIO` is the ratio of the top margin $PQ$ to the diameter `d` of the display
+circle.
 
-`INSCRIBED_LENGTH_RATIO` is the ratio of the side length $AB$ of the inscribed square $ABCD$ to the diameter `d` of the display circle.
+`INSCRIBED_LENGTH_RATIO` is the ratio of the side length $AB$ of the inscribed square $ABCD$ to the
+diameter `d` of the display circle.
 
 ## Rectangle $EFGH$
 
@@ -101,7 +108,8 @@ $$
 
 ## Quadrilateral $ABCD$
 
-$ABCD$ is a square inscribed in the display circle, so its diagonal $BD$ is equal to the diameter `d` of the display circle.
+$ABCD$ is a square inscribed in the display circle, so its diagonal $BD$ is equal to the diameter
+`d` of the display circle.
 
 For a square, the diagonal is $\sqrt{2}$ times the side length:
 
@@ -149,7 +157,7 @@ Because $IL$ lies on the same line as $FG$, the vertical distance from the cente
 
 $$
 \begin{aligned}
-OP - EF = \left( \frac{ \sqrt{ 3 } }{ 4 } - \frac{ 1 }{ 10 } \right) d \approx 0.33301270...\, d\\
+OP - EF = \left (\frac{ \sqrt{ 3 } }{ 4 } - \frac{ 1 }{ 10 } \right) d \approx 0.33301270...\, d\\
 \end{aligned}
 $$
 
@@ -161,7 +169,9 @@ $$
 \end{aligned}
 $$
 
-Since $\frac{ \sqrt{ 3 } }{ 4 } - \frac{ 1 }{ 10 } < \frac{ 1 }{ 2\sqrt{ 2 } }$, side $IL$ lies inside the inscribed square $ABCD$, ensuring that rectangle $IJKL$ fits completely within the display circle even with width $IL = AB$.
+Since $\frac{ \sqrt{ 3 } }{ 4 } - \frac{ 1 }{ 10 } < \frac{ 1 }{ 2\sqrt{ 2 } }$, side $IL$ lies
+inside the inscribed square $ABCD$, ensuring that rectangle $IJKL$ fits completely within the
+display circle even with width $IL = AB$.
 
 ## Summary
 
@@ -175,7 +185,8 @@ INSCRIBED\\_LENGTH\\_RATIO &= \frac{ 1 }{ \sqrt{ 2 } } \approx 0.707106781186547
 \end{aligned}
 $$
 
-The application stores these values as `Float`, so the values are rounded to `Float` precision in the source code:
+The application stores these values as `Float`, so the values are rounded to `Float` precision in
+the source code:
 
 ```kotlin
 private const val LABEL_WIDTH_RATIO: Float = 0.5f
