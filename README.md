@@ -1,13 +1,49 @@
-# [Calculator](https://github.com/comosense/Calculator/)
+<!--suppress CheckImageSize, HtmlDeprecatedAttribute, HtmlUnknownAnchorTarget -->
+<h1 align="center">
+  <br>
+  <a href="https://play.google.com/store/apps/details?id=com.gmail.comosense.calculator">
+    <img src="pic/icon.png" alt="Calculator" width="160">
+  </a>
+  <br>
+  <a href="https://github.com/comosense/Calculator/">Calculator</a>
+  <br>
+</h1>
 
-A scientific calculator designed specifically for Wear OS smartwatches.
+<h3 align="center">
+  A scientific calculator designed specifically for Wear OS smartwatches.
+  <br>
+</h3>
 
-Designed for small, round watch displays, with large, easy-to-tap keys and a compact operator
-overlay.
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.gmail.comosense.calculator">
+    <img src="https://img.shields.io/badge/Google_Play-Download-414141?style=for-the-badge&logo=google-play&logoColor=white" alt="Get it on Google Play">
+  </a>
+</p>
 
-[![Get it on Google Play](https://img.shields.io/badge/Google_Play-Download-414141?style=for-the-badge&logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=com.gmail.comosense.calculator)
+<p align="center">
+  Designed for small, round watch displays, with large, easy-to-tap keys and a compact operator overlay.
+  <br>
+  <img src="pic/screenshots.png" alt="screenshots" width="640">
+  <br>
+</p>
 
-![screenshots](pic/screenshots.png)
+<p align="center">
+  <a href="#features">Features</a>
+  ・
+  <a href="#usage">Usage</a>
+  ・
+  <a href="#supported-devices">Supported devices</a>
+  ・
+  <a href="#technology-stack">Technology stack</a>
+  ・
+  <a href="#calculation-engine">Calculation engine</a>
+  ・
+  <a href="#privacy">Privacy</a>
+  ・
+  <a href="#license">License</a>
+  ・
+  <a href="#disclaimer">Disclaimer</a>
+</p>
 
 ## Features
 
