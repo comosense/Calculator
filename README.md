@@ -5,14 +5,10 @@
     <img src="pic/icon.png" alt="Calculator" width="160">
   </a>
   <br>
-  <a href="https://github.com/comosense/Calculator/">Calculator</a>
-  <br>
+  <a href="https://github.com/comosense/Calculator/">
+    Calculator
+  </a>
 </h1>
-
-<h3 align="center">
-  A scientific calculator designed specifically for Wear OS smartwatches.
-  <br>
-</h3>
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.gmail.comosense.calculator">
@@ -21,10 +17,15 @@
 </p>
 
 <p align="center">
+  A scientific calculator designed specifically for Wear OS smartwatches.
+</p>
+
+<p align="center">
   Designed for small, round watch displays, with large, easy-to-tap keys and a compact operator overlay.
-  <br>
+</p>
+
+<p align="center">
   <img src="pic/screenshots.png" alt="screenshots" width="640">
-  <br>
 </p>
 
 <p align="center">
