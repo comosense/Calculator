@@ -1,6 +1,6 @@
 # [Calculator](https://github.com/comosense/Calculator/)
 
-A simple calculator app designed specifically for Wear OS smartwatches.
+A scientific calculator designed specifically for Wear OS smartwatches.
 
 Designed for small, round watch displays, with large, easy-to-tap keys and a compact operator overlay.
 
