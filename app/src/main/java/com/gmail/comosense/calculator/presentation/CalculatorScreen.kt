@@ -212,10 +212,11 @@ private fun MainPanel(
                         targetOffsetY = { height -> height },
                     )
                 },
-                modifier = Modifier.size(
-                    width = panelWidth,
-                    height = panelHeight,
-                ),
+                modifier = Modifier
+                    .size(
+                        width = panelWidth,
+                        height = panelHeight,
+                    ),
             ) { showFunctionKeypad ->
                 Keypad(
                     keypad = if (showFunctionKeypad) {
@@ -394,8 +395,9 @@ private fun ExpressionBox(
         if (shouldScroll) {
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .horizontalScroll(scrollState),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 BasicText(
                     text = expression,

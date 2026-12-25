@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  A scientific calculator designed specifically for Wear OS smartwatches.
+   A simple Wear OS calculator for everything from everyday arithmetic to scientific functions.
 </p>
 
 <p align="center">
-  Designed for small, round watch displays, with large, easy-to-tap keys and a compact operator overlay.
+  Built for circular watch displays with a switchable keypad layout, calculation history, and adjustable precision.
 </p>
 
 <p align="center">

@@ -143,7 +143,6 @@ internal class AppViewModel(
     val appEvents: Flow<AppEvent> = _appEvents.receiveAsFlow()
 
     override fun onCleared() {
-        super.onCleared()
         _appEvents.close()
     }
 
@@ -186,12 +185,7 @@ internal class AppViewModel(
     private fun applyHistoryEntry(
         id: String,
     ) {
-        updateAppState { state ->
-            resolveAppStateUpdate(
-                state = state,
-                appStateUpdateResult = state.applyHistoryEntry(id),
-            )
-        }
+        updateAppState { state -> state.applyHistoryEntry(id) }
     }
 
     private fun deleteHistoryEntry(
@@ -254,48 +248,52 @@ internal class AppViewModel(
                 }
             }
 
-            updateAppState { state ->
-                resolveAppStateUpdate(
-                    state = state,
-                    appStateUpdateResult = state.applyResult(result),
-                )
+            val updateResult: AppStateUpdateResult = updateAppState { state ->
+                when (val applied: AppStateUpdateResult = state.applyResult(result)) {
+                    is AppStateUpdateResult.Success -> {
+                        AppStateUpdateResult.Success(
+                            state = applied.state.copy(
+                                isCalculating = false,
+                            ),
+                        )
+                    }
+
+                    else -> {
+                        applied
+                    }
+                }
             }
 
-            launchHistoryRepositoryAction(
-                successEvent = AppEvent.HistoryEntryAdded,
-            ) {
-                historyRepository.addHistoryEntry(
-                    expression = expression,
-                    result = result,
-                )
+            if (updateResult is AppStateUpdateResult.Success) {
+                launchHistoryRepositoryAction(
+                    successEvent = AppEvent.HistoryEntryAdded,
+                ) {
+                    historyRepository.addHistoryEntry(
+                        expression = expression,
+                        result = result,
+                    )
+                }
             }
         }
 
         calculateJob = job
         job.invokeOnCompletion {
-            finishCalculation(job)
+            if (calculateJob === job) {
+                calculateJob = null
+
+                _appState.update { state ->
+                    state.copy(
+                        isCalculating = false,
+                    )
+                }
+            }
         }
+
         job.start()
     }
 
     private fun cancelCalculation() {
         calculateJob?.cancel()
-    }
-
-    private fun finishCalculation(
-        job: Job?,
-    ) {
-        if (calculateJob !== job) {
-            return
-        }
-
-        calculateJob = null
-
-        _appState.update { state ->
-            state.copy(
-                isCalculating = false,
-            )
-        }
     }
 
     private fun appendExpression(
@@ -307,47 +305,31 @@ internal class AppViewModel(
     private fun appendExpression(
         symbols: List<Symbol>,
     ) {
-        updateAppState { state ->
-            resolveAppStateUpdate(
-                state = state,
-                appStateUpdateResult = state.appendExpression(symbols),
-            )
-        }
+        updateAppState { state -> state.appendExpression(symbols) }
     }
 
     private fun clearExpression() {
-        updateAppState { state ->
-            resolveAppStateUpdate(
-                state = state,
-                appStateUpdateResult = state.clearExpression(),
-            )
-        }
+        updateAppState { state -> state.clearExpression() }
     }
 
     private fun removeLastExpressionSymbol() {
-        updateAppState { state ->
-            resolveAppStateUpdate(
-                state = state,
-                appStateUpdateResult = state.removeLastExpressionSymbol(),
-            )
-        }
+        updateAppState { state -> state.removeLastExpressionSymbol() }
     }
 
     private fun toggleAngleMode() {
-        updateAppState { state ->
-            resolveAppStateUpdate(
-                state = state,
-                appStateUpdateResult = state.toggleAngleMode(),
-            )
-        }
+        updateAppState { state -> state.toggleAngleMode() }
     }
 
     private inline fun updateAppState(
-        crossinline transition: (AppState) -> AppStateTransition,
-    ) {
+        crossinline update: (AppState) -> AppStateUpdateResult,
+    ): AppStateUpdateResult {
         while (true) {
             val state: AppState = _appState.value
-            val nextTransition: AppStateTransition = transition(state)
+            val result: AppStateUpdateResult = update(state)
+            val nextTransition: AppStateTransition = resolveAppStateUpdate(
+                state = state,
+                appStateUpdateResult = result,
+            )
 
             if (_appState.compareAndSet(
                     expect = state,
@@ -358,7 +340,7 @@ internal class AppViewModel(
                     _appEvents.trySend(event)
                 }
 
-                return
+                return result
             }
         }
     }
@@ -377,28 +359,36 @@ internal class AppViewModel(
             is AppStateUpdateResult.HistoryEntryNotFound -> {
                 AppStateTransition(
                     state = state,
-                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotFound),
+                    event = AppEvent.Error.AppViewModel(
+                        error = AppViewModelError.HistoryEntryNotFound,
+                    ),
                 )
             }
 
             is AppStateUpdateResult.HistoryEntryNotAppendable -> {
                 AppStateTransition(
                     state = state,
-                    event = AppEvent.Error.AppViewModel(AppViewModelError.HistoryEntryNotAppendable),
+                    event = AppEvent.Error.AppViewModel(
+                        error = AppViewModelError.HistoryEntryNotAppendable,
+                    ),
                 )
             }
 
             is AppStateUpdateResult.ExpressionTooLarge -> {
                 AppStateTransition(
                     state = state,
-                    event = AppEvent.Error.AppViewModel(AppViewModelError.ExpressionTooLarge),
+                    event = AppEvent.Error.AppViewModel(
+                        error = AppViewModelError.ExpressionTooLarge,
+                    ),
                 )
             }
 
             is AppStateUpdateResult.InvalidInput -> {
                 AppStateTransition(
                     state = state,
-                    event = AppEvent.Error.AppViewModel(AppViewModelError.InvalidInput),
+                    event = AppEvent.Error.AppViewModel(
+                        error = AppViewModelError.InvalidInput,
+                    ),
                 )
             }
         }

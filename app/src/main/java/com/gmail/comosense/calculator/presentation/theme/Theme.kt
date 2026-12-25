@@ -123,7 +123,8 @@ internal fun AppTheme(
             textFontSize = 18.sp,
             expressionFontSize = 16.sp,
             resultFontSize = 18.sp,
-            buttonFontSize = 18.sp,
+            buttonMinFontSize = 8.sp,
+            buttonMaxFontSize = 18.sp,
         )
         val calculatorScreenDimensions = CalculatorScreenDimensions(
             expressionMinFontSize = 16.sp,

@@ -201,7 +201,7 @@ QR &= \frac{ -2 \sqrt{ 2 } + 3 \sqrt{ 2 } }{ 10 } d\\
 \end{aligned}
 $$
 
-$QR$ has the same length as $IJ$, and all sides of $IJKL$ have the same length,
+$QR$ has the same length as $IJ$, and all sides of $IJKL$ have the same length.
 
 Therefore,
 

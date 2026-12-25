@@ -18,7 +18,8 @@ internal data class HistoryScreenDimensions(
     val textFontSize: TextUnit,
     val expressionFontSize: TextUnit,
     val resultFontSize: TextUnit,
-    val buttonFontSize: TextUnit,
+    val buttonMinFontSize: TextUnit,
+    val buttonMaxFontSize: TextUnit,
 )
 
 @Immutable

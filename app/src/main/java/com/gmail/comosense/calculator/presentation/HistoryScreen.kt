@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +30,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
@@ -39,6 +43,7 @@ import androidx.wear.compose.material3.ButtonColors
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.LocalTextStyle
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
@@ -164,6 +169,9 @@ private fun EmptyHistoryScreen(
                     color = AppTheme.historyScreenColors.emptyState,
                     fontSize = AppTheme.historyScreenDimensions.textFontSize,
                     textAlign = TextAlign.Center,
+                    style = LocalTextStyle.current.copy(
+                        textDirection = TextDirection.Content,
+                    ),
                 )
             }
 
@@ -274,12 +282,23 @@ private fun TransformingLazyColumnItemScope.ClearButton(
         ),
         transformationSpec = transformationSpec,
     ) {
-        Text(
+        BasicText(
             text = stringResource(R.string.history_screen_clear),
             modifier = Modifier.fillMaxWidth(),
-            fontSize = AppTheme.historyScreenDimensions.buttonFontSize,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
+            style = LocalTextStyle.current.copy(
+                color = AppTheme.historyScreenColors.clearButtonContent,
+                fontSize = TextUnit.Unspecified,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                textDirection = TextDirection.Content,
+                lineHeight = TextUnit.Unspecified,
+            ),
+            softWrap = false,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = AppTheme.historyScreenDimensions.buttonMinFontSize,
+                maxFontSize = AppTheme.historyScreenDimensions.buttonMaxFontSize,
+            ),
         )
     }
 }
@@ -435,6 +454,9 @@ private fun ClearDialog(
         title = {
             Text(
                 text = stringResource(R.string.history_screen_clear_dialog_title),
+                style = LocalTextStyle.current.copy(
+                    textDirection = TextDirection.Content,
+                ),
             )
         },
         dismissButton = {
@@ -452,6 +474,9 @@ private fun ClearDialog(
         text = {
             Text(
                 text = stringResource(R.string.history_screen_clear_dialog_text),
+                style = LocalTextStyle.current.copy(
+                    textDirection = TextDirection.Content,
+                ),
             )
         },
     )

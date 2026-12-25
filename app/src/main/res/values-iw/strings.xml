@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">מחשבון</string>
+    <string name="settings_screen_label_precision">דיוק</string>
+    <string name="settings_screen_sub_label_precision">לחילוק ולחישובי\nפונקציות</string>
+    <string name="history_screen_no_history">אין היסטוריה עדיין</string>
+    <string name="history_screen_clear">מחק הכול</string>
+    <string name="history_screen_clear_dialog_title">למחוק את כל ההיסטוריה?</string>
+    <string name="history_screen_clear_dialog_text">כל החישובים השמורים יימחקו.</string>
+    <string name="calculator_screen_open_history">פתיחת היסטוריה</string>
+    <string name="calculator_screen_open_settings">פתיחת הגדרות</string>
+    <string name="app_view_model_error_history_entry_not_found">ההיסטוריה לא נמצאה</string>
+    <string name="app_view_model_error_history_entry_not_appendable">לא ניתן להוסיף כאן</string>
+    <string name="app_view_model_error_expression_too_large">הביטוי ארוך מדי</string>
+    <string name="settings_repository_error_precision_update_failed">שמירת ההגדרה נכשלה</string>
+    <string name="history_repository_error_add_history_entry_failed">שמירת ההיסטוריה נכשלה</string>
+    <string name="history_repository_error_delete_history_entry_failed">מחיקת הפריט נכשלה</string>
+    <string name="history_repository_error_clear_history_failed">ניקוי ההיסטוריה נכשל</string>
+    <string name="history_repository_error_too_large">ההיסטוריה גדולה מדי</string>
+    <string name="history_repository_error_invalid_history_entry">רשומה לא תקינה</string>
+    <string name="calculator_error_unsupported">פורמט לא נתמך</string>
+    <string name="calculator_error_result_too_large">התוצאה גדולה מדי</string>
+    <string name="calculator_error_invalid_expression">ביטוי לא תקין</string>
+    <string name="calculator_error_division_by_zero">לא ניתן לחלק ב-\u20660\u2069</string>
+    <string name="calculator_error_factorial_invalid_argument">\u2066n!\u2069: שלם \u2066≥ 0\u2069 בלבד</string>
+    <string name="calculator_error_factorial_argument_too_large">\u2066n!\u2069: ערך גדול מדי</string>
+    <string name="calculator_error_sqrt_invalid_argument">\u2066√\u2069: \u20660\u2069 ומעלה בלבד</string>
+    <string name="calculator_error_exp_argument_too_large">\u2066exp\u2069: ערך גדול מדי</string>
+    <string name="calculator_error_pow_invalid_argument">\u2066^\u2069: ערך לא תקין</string>
+    <string name="calculator_error_pow_exponent_too_large">\u2066^\u2069: מעריך גדול מדי</string>
+    <string name="calculator_error_trigonometric_argument_too_large">\u2066sin/cos/tan\u2069: זווית גדולה מדי</string>
+    <string name="calculator_error_log_invalid_argument">\u2066log/ln\u2069: חיובי בלבד</string>
+    <string name="calculator_error_tan_invalid_argument">\u2066tan\u2069: לא מוגדר</string>
+    <string name="calculator_error_arcsin_invalid_argument" tools:ignore="TypographyDashes">\u2066asin\u2069: מ-\u2066-1\u2069 עד \u20661\u2069 בלבד</string>
+    <string name="calculator_error_arccos_invalid_argument" tools:ignore="TypographyDashes">\u2066acos\u2069: מ-\u2066-1\u2069 עד \u20661\u2069 בלבד</string>
+    <string name="calculator_error_calculation_limit_exceeded">חריגה ממגבלת החישוב</string>
+    <string name="calculator_error_arithmetic">שגיאה מתמטית</string>
+    <string name="content_description_back">חזרה</string>
+    <string name="content_description_cancel">ביטול</string>
+    <string name="content_description_positive">סימן חיובי</string>
+    <string name="content_description_negative">סימן שלילי</string>
+    <string name="content_description_opening_parenthesis">סוגר פותח</string>
+    <string name="content_description_closing_parenthesis">סוגר סוגר</string>
+    <string name="content_description_add">פלוס</string>
+    <string name="content_description_subtract">מינוס</string>
+    <string name="content_description_multiply">כפל</string>
+    <string name="content_description_divide">חילוק</string>
+    <string name="content_description_equal">שווה</string>
+    <string name="content_description_clear">נקה</string>
+    <string name="content_description_backspace">מחק תו</string>
+    <string name="content_description_function_mode_standard">מצב פונקציות: רגיל</string>
+    <string name="content_description_function_mode_inverse">מצב פונקציות: הפוך</string>
+    <string name="content_description_angle_mode_radians">מצב זווית: רדיאנים</string>
+    <string name="content_description_angle_mode_degrees">מצב זווית: מעלות</string>
+    <string name="content_description_key_switcher">החלף מקלדת</string>
+</resources>

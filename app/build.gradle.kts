@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ktlint)
-    id("com.google.protobuf") version "0.10.1"
+    alias(libs.plugins.protobuf)
 }
 
 android {
@@ -86,7 +86,7 @@ protobuf {
 }
 
 ktlint {
-    version.set("1.8.0")
+    version.set(libs.versions.ktlintEngine)
     filter {
         exclude { element ->
             element.file.invariantSeparatorsPath.contains("/build/generated/")

@@ -34,6 +34,7 @@ internal class HistoryRepository(
             store.historyEntriesList
                 .take(HistoryConstraints.MAX_HISTORY_ENTRY_COUNT)
                 .mapNotNull { protoHistoryEntry -> protoHistoryEntry.toHistoryEntryOrNull() }
+                .distinctBy { entry -> entry.id }
         }
 
     suspend fun addHistoryEntry(
