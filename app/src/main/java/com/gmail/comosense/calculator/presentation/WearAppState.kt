@@ -47,20 +47,28 @@ internal class WearAppState(
     var keyState: KeyState by mutableStateOf(initialKeyState)
         private set
 
-    val isCalculator: Boolean
-        get() = currentScreen is AppScreen.Calculator
-    val isSwipeDismissEnabled: Boolean
+    val backgroundScreen: AppScreen?
         get() = when (val screen: AppScreen = currentScreen) {
-            is AppScreen.Settings -> true
-            is AppScreen.History -> !screen.isDeleteMode
-            is AppScreen.Calculator -> false
+            is AppScreen.Settings -> {
+                AppScreen.Calculator
+            }
+
+            is AppScreen.History -> {
+                if (screen.isDeleteMode) {
+                    AppScreen.History(isDeleteMode = false)
+                } else {
+                    AppScreen.Calculator
+                }
+            }
+
+            is AppScreen.Calculator -> {
+                null
+            }
         }
+    val isSwipeDismissEnabled: Boolean
+        get() = backgroundScreen != null
     val backgroundKey: Any
-        get() = if (isCalculator) {
-            ScreenKey.Background
-        } else {
-            ScreenKey.Calculator
-        }
+        get() = backgroundScreen ?: ScreenKey.Background
     val contentKey: Any
         get() = when (currentScreen) {
             is AppScreen.Settings -> ScreenKey.Settings
@@ -81,7 +89,9 @@ internal class WearAppState(
     }
 
     suspend fun onSwipeDismissed() {
-        changeScreen(AppScreen.Calculator)
+        backgroundScreen?.let { screen ->
+            changeScreen(screen)
+        }
     }
 
     fun updateHistoryDeleteMode(

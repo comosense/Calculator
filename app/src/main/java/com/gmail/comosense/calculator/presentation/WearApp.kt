@@ -4,6 +4,9 @@ import android.content.Context
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -11,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -95,31 +99,29 @@ internal fun WearApp(
                 backgroundKey = wearAppState.backgroundKey,
                 contentKey = wearAppState.contentKey,
             ) { isBackground ->
-                if (isBackground || wearAppState.isCalculator) {
-                    CalculatorScreen(
-                        appState = appState,
-                        keyState = wearAppState.keyState,
-                        calculatorEvents = if (wearAppState.isCalculator && !isBackground) {
-                            calculatorEvents
-                        } else {
-                            emptyFlow()
-                        },
-                        onAppAction = onAppAction,
-                        onKeyStateChange = wearAppState::updateKeyState,
-                        onNavigate = wearAppState::navigateTo,
-                        symbolFormatter = symbolFormatter,
-                    )
+                val screen: AppScreen? = if (isBackground) {
+                    wearAppState.backgroundScreen
                 } else {
-                    when (val screen: AppScreen = wearAppState.currentScreen) {
-                        is AppScreen.Settings -> {
-                            SettingsScreen(
-                                settings = appState.settings,
-                                onAppAction = onAppAction,
-                                onBack = wearAppState::navigateBack,
-                            )
-                        }
+                    wearAppState.currentScreen
+                }
 
-                        is AppScreen.History -> {
+                when (screen) {
+                    is AppScreen.Settings -> {
+                        SettingsScreen(
+                            settings = appState.settings,
+                            onAppAction = onAppAction,
+                            onBack = wearAppState::navigateBack,
+                        )
+                    }
+
+                    is AppScreen.History -> {
+                        if (isBackground) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(AppTheme.historyScreenColors.background),
+                            )
+                        } else {
                             HistoryScreen(
                                 historyEntries = appState.historyEntries,
                                 isDeleteMode = screen.isDeleteMode,
@@ -129,9 +131,25 @@ internal fun WearApp(
                                 symbolFormatter = symbolFormatter,
                             )
                         }
-
-                        is AppScreen.Calculator -> {}
                     }
+
+                    is AppScreen.Calculator -> {
+                        CalculatorScreen(
+                            appState = appState,
+                            keyState = wearAppState.keyState,
+                            calculatorEvents = if (!isBackground) {
+                                calculatorEvents
+                            } else {
+                                emptyFlow()
+                            },
+                            onAppAction = onAppAction,
+                            onKeyStateChange = wearAppState::updateKeyState,
+                            onNavigate = wearAppState::navigateTo,
+                            symbolFormatter = symbolFormatter,
+                        )
+                    }
+
+                    null -> {}
                 }
             }
         }
