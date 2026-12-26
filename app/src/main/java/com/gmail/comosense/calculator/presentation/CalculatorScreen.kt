@@ -112,10 +112,10 @@ private data class KeyAppearance(
 @Composable
 internal fun CalculatorScreen(
     appState: AppState,
-    keyState: KeyState,
+    calculatorState: CalculatorState,
     calculatorEvents: Flow<CalculatorEvent>,
     onAppAction: (AppAction) -> Unit,
-    onKeyStateChange: ((KeyState) -> KeyState) -> Unit,
+    onCalculatorStateChange: ((CalculatorState) -> CalculatorState) -> Unit,
     onNavigate: (AppScreen) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
@@ -130,15 +130,22 @@ internal fun CalculatorScreen(
             }
 
             is CalculatorAction.Ui -> {
-                onKeyStateChange { state ->
+                onCalculatorStateChange { state ->
                     when (calculatorAction.action) {
                         UiAction.ToggleKeypad -> {
                             state.copy(
-                                showFunctionKeypad = !state.showFunctionKeypad,
+                                keypad = when (state.keypad) {
+                                    CalculatorKeypad.Standard -> CalculatorKeypad.Function
+                                    CalculatorKeypad.Function -> CalculatorKeypad.Standard
+                                },
                             )
                         }
 
                         UiAction.ToggleFunctionMode -> {
+                            if (state.keypad != CalculatorKeypad.Function) {
+                                return@onCalculatorStateChange state
+                            }
+
                             state.copy(
                                 isInverse = !state.isInverse,
                             )
@@ -154,7 +161,7 @@ internal fun CalculatorScreen(
             modifier = Modifier.fillMaxSize(),
             onCalculatorAction = onCalculatorAction,
             appState = appState,
-            keyState = keyState,
+            calculatorState = calculatorState,
             calculatorEvents = calculatorEvents,
             symbolFormatter = symbolFormatter,
         )
@@ -166,7 +173,7 @@ private fun MainPanel(
     modifier: Modifier,
     onCalculatorAction: (CalculatorAction) -> Unit,
     appState: AppState,
-    keyState: KeyState,
+    calculatorState: CalculatorState,
     calculatorEvents: Flow<CalculatorEvent>,
     symbolFormatter: SymbolFormatter,
 ) {
@@ -202,7 +209,12 @@ private fun MainPanel(
             )
 
             AnimatedContent(
-                targetState = keyState.showFunctionKeypad,
+                targetState = calculatorState.keypad,
+                modifier = Modifier
+                    .size(
+                        width = panelWidth,
+                        height = panelHeight,
+                    ),
                 transitionSpec = {
                     slideInVertically(
                         animationSpec = tween(250),
@@ -212,16 +224,11 @@ private fun MainPanel(
                         targetOffsetY = { height -> height },
                     )
                 },
-                modifier = Modifier
-                    .size(
-                        width = panelWidth,
-                        height = panelHeight,
-                    ),
-            ) { showFunctionKeypad ->
+            ) { keypad ->
                 Keypad(
-                    keypad = if (showFunctionKeypad) {
+                    keypad = if (keypad == CalculatorKeypad.Function) {
                         functionKeypad(
-                            isInverse = keyState.isInverse,
+                            isInverse = calculatorState.isInverse,
                             appState = appState,
                         )
                     } else {

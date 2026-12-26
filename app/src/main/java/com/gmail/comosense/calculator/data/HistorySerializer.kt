@@ -9,8 +9,7 @@ import java.io.OutputStream
 import kotlin.coroutines.cancellation.CancellationException
 
 internal object HistorySerializer : Serializer<HistoryStore> {
-    override val defaultValue: HistoryStore =
-        HistoryStore.getDefaultInstance()
+    override val defaultValue: HistoryStore = HistoryStore.getDefaultInstance()
 
     override suspend fun readFrom(
         input: InputStream,

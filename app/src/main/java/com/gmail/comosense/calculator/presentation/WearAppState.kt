@@ -14,17 +14,22 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 internal sealed interface AppScreen {
-    data object Calculator : AppScreen
+    data object Settings : AppScreen
 
     data class History(
         val isDeleteMode: Boolean = false,
     ) : AppScreen
 
-    data object Settings : AppScreen
+    data object Calculator : AppScreen
 }
 
-internal data class KeyState(
-    val showFunctionKeypad: Boolean = false,
+internal enum class CalculatorKeypad {
+    Standard,
+    Function,
+}
+
+internal data class CalculatorState(
+    val keypad: CalculatorKeypad = CalculatorKeypad.Standard,
     val isInverse: Boolean = false,
 )
 
@@ -33,7 +38,7 @@ internal class WearAppState(
     val swipeToDismissBoxState: SwipeToDismissBoxState,
     private val coroutineScope: CoroutineScope,
     initialScreen: AppScreen = AppScreen.Calculator,
-    initialKeyState: KeyState = KeyState(),
+    initialCalculatorState: CalculatorState = CalculatorState(),
 ) {
     private enum class ScreenKey {
         Settings,
@@ -44,10 +49,10 @@ internal class WearAppState(
 
     var currentScreen: AppScreen by mutableStateOf(initialScreen)
         private set
-    var keyState: KeyState by mutableStateOf(initialKeyState)
+    var calculatorState: CalculatorState by mutableStateOf(initialCalculatorState)
         private set
 
-    val backgroundScreen: AppScreen?
+    val previousScreen: AppScreen?
         get() = when (val screen: AppScreen = currentScreen) {
             is AppScreen.Settings -> {
                 AppScreen.Calculator
@@ -66,9 +71,12 @@ internal class WearAppState(
             }
         }
     val isSwipeDismissEnabled: Boolean
-        get() = backgroundScreen != null
+        get() = previousScreen != null
     val backgroundKey: Any
-        get() = backgroundScreen ?: ScreenKey.Background
+        get() = when (previousScreen) {
+            is AppScreen.Calculator -> ScreenKey.Calculator
+            else -> ScreenKey.Background
+        }
     val contentKey: Any
         get() = when (currentScreen) {
             is AppScreen.Settings -> ScreenKey.Settings
@@ -89,7 +97,7 @@ internal class WearAppState(
     }
 
     suspend fun onSwipeDismissed() {
-        backgroundScreen?.let { screen ->
+        previousScreen?.let { screen ->
             changeScreen(screen)
         }
     }
@@ -115,10 +123,10 @@ internal class WearAppState(
         }
     }
 
-    fun updateKeyState(
-        transform: (KeyState) -> KeyState,
+    fun updateCalculatorState(
+        transform: (CalculatorState) -> CalculatorState,
     ) {
-        keyState = transform(keyState)
+        calculatorState = transform(calculatorState)
     }
 
     private suspend fun changeScreen(

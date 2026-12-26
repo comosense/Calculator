@@ -4,9 +4,6 @@ import android.content.Context
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.Toast
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -14,7 +11,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -99,29 +95,29 @@ internal fun WearApp(
                 backgroundKey = wearAppState.backgroundKey,
                 contentKey = wearAppState.contentKey,
             ) { isBackground ->
-                val screen: AppScreen? = if (isBackground) {
-                    wearAppState.backgroundScreen
-                } else {
-                    wearAppState.currentScreen
-                }
-
-                when (screen) {
-                    is AppScreen.Settings -> {
-                        SettingsScreen(
-                            settings = appState.settings,
+                if (isBackground) {
+                    if (wearAppState.previousScreen is AppScreen.Calculator) {
+                        CalculatorScreen(
+                            appState = appState,
+                            calculatorState = wearAppState.calculatorState,
+                            calculatorEvents = emptyFlow(),
                             onAppAction = onAppAction,
-                            onBack = wearAppState::navigateBack,
+                            onCalculatorStateChange = wearAppState::updateCalculatorState,
+                            onNavigate = wearAppState::navigateTo,
+                            symbolFormatter = symbolFormatter,
                         )
                     }
-
-                    is AppScreen.History -> {
-                        if (isBackground) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(AppTheme.historyScreenColors.background),
+                } else {
+                    when (val screen: AppScreen = wearAppState.currentScreen) {
+                        is AppScreen.Settings -> {
+                            SettingsScreen(
+                                settings = appState.settings,
+                                onAppAction = onAppAction,
+                                onBack = wearAppState::navigateBack,
                             )
-                        } else {
+                        }
+
+                        is AppScreen.History -> {
                             HistoryScreen(
                                 historyEntries = appState.historyEntries,
                                 isDeleteMode = screen.isDeleteMode,
@@ -131,25 +127,19 @@ internal fun WearApp(
                                 symbolFormatter = symbolFormatter,
                             )
                         }
-                    }
 
-                    is AppScreen.Calculator -> {
-                        CalculatorScreen(
-                            appState = appState,
-                            keyState = wearAppState.keyState,
-                            calculatorEvents = if (!isBackground) {
-                                calculatorEvents
-                            } else {
-                                emptyFlow()
-                            },
-                            onAppAction = onAppAction,
-                            onKeyStateChange = wearAppState::updateKeyState,
-                            onNavigate = wearAppState::navigateTo,
-                            symbolFormatter = symbolFormatter,
-                        )
+                        is AppScreen.Calculator -> {
+                            CalculatorScreen(
+                                appState = appState,
+                                calculatorState = wearAppState.calculatorState,
+                                calculatorEvents = calculatorEvents,
+                                onAppAction = onAppAction,
+                                onCalculatorStateChange = wearAppState::updateCalculatorState,
+                                onNavigate = wearAppState::navigateTo,
+                                symbolFormatter = symbolFormatter,
+                            )
+                        }
                     }
-
-                    null -> {}
                 }
             }
         }
