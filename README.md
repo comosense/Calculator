@@ -168,6 +168,10 @@ trigonometric functions.
   result may display slight discrepancies (such as `0.99999999` instead of an exact `1`, or a small
   residual instead of `0`).
 
+<p align="center">
+  <img src="pic/tutorial1.png" alt="tutorial1" width="640">
+</p>
+
 ### Deleting and clearing
 
 * While entering an expression, the delete key works as Backspace.
@@ -187,9 +191,20 @@ From the history screen, you can:
 
 The history is stored locally on the watch using Jetpack DataStore and is limited to 50 entries.
 
+<p align="center">
+  <img src="pic/tutorial2.png" alt="tutorial2" width="640">
+</p>
+<p align="center">
+  <img src="pic/tutorial3.png" alt="tutorial3" width="640">
+</p>
+
 ### Changing settings
 
 Long-press the expression display at the top of the calculator to open settings.
+
+<p align="center">
+  <img src="pic/tutorial4.png" alt="tutorial4" width="640">
+</p>
 
 ## Supported devices
 
