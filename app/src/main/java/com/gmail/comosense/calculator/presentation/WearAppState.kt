@@ -13,14 +13,10 @@ import androidx.wear.compose.foundation.rememberSwipeToDismissBoxState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-internal sealed interface AppScreen {
-    data object Settings : AppScreen
-
-    data class History(
-        val isDeleteMode: Boolean = false,
-    ) : AppScreen
-
-    data object Calculator : AppScreen
+internal enum class AppScreen {
+    Settings,
+    History,
+    Calculator,
 }
 
 internal enum class CalculatorKeypad {
@@ -38,51 +34,47 @@ internal class WearAppState(
     val swipeToDismissBoxState: SwipeToDismissBoxState,
     private val coroutineScope: CoroutineScope,
     initialScreen: AppScreen = AppScreen.Calculator,
+    initialHistoryDeleteMode: Boolean = false,
     initialCalculatorState: CalculatorState = CalculatorState(),
 ) {
-    private enum class ScreenKey {
-        Settings,
-        History,
-        Calculator,
-        Background,
-    }
+    private data object EmptyBackgroundKey
 
     var currentScreen: AppScreen by mutableStateOf(initialScreen)
+        private set
+    var isHistoryDeleteMode: Boolean by mutableStateOf(
+        initialScreen == AppScreen.History && initialHistoryDeleteMode,
+    )
         private set
     var calculatorState: CalculatorState by mutableStateOf(initialCalculatorState)
         private set
 
     val previousScreen: AppScreen?
-        get() = when (val screen: AppScreen = currentScreen) {
-            is AppScreen.Settings -> {
+        get() = when (currentScreen) {
+            AppScreen.Settings -> {
                 AppScreen.Calculator
             }
 
-            is AppScreen.History -> {
-                if (screen.isDeleteMode) {
-                    AppScreen.History(isDeleteMode = false)
+            AppScreen.History -> {
+                if (isHistoryDeleteMode) {
+                    AppScreen.History
                 } else {
                     AppScreen.Calculator
                 }
             }
 
-            is AppScreen.Calculator -> {
+            AppScreen.Calculator -> {
                 null
             }
         }
     val isSwipeDismissEnabled: Boolean
-        get() = previousScreen != null
+        get() = currentScreen != AppScreen.Calculator
     val backgroundKey: Any
         get() = when (previousScreen) {
-            is AppScreen.Calculator -> ScreenKey.Calculator
-            else -> ScreenKey.Background
+            AppScreen.Calculator -> AppScreen.Calculator
+            else -> EmptyBackgroundKey
         }
     val contentKey: Any
-        get() = when (currentScreen) {
-            is AppScreen.Settings -> ScreenKey.Settings
-            is AppScreen.History -> ScreenKey.History
-            is AppScreen.Calculator -> ScreenKey.Calculator
-        }
+        get() = currentScreen
 
     fun navigateTo(
         screen: AppScreen,
@@ -105,21 +97,19 @@ internal class WearAppState(
     fun updateHistoryDeleteMode(
         isDeleteMode: Boolean,
     ) {
-        if (currentScreen is AppScreen.History) {
-            currentScreen = AppScreen.History(
-                isDeleteMode = isDeleteMode,
-            )
+        if (currentScreen == AppScreen.History) {
+            isHistoryDeleteMode = isDeleteMode
         }
     }
 
     fun onHistoryEmptyChanged(
         isEmpty: Boolean,
     ) {
-        val historyScreen: AppScreen.History = currentScreen as? AppScreen.History ?: return
-        if (isEmpty && historyScreen.isDeleteMode) {
-            currentScreen = historyScreen.copy(
-                isDeleteMode = false,
-            )
+        if (currentScreen == AppScreen.History &&
+            isEmpty &&
+            isHistoryDeleteMode
+        ) {
+            isHistoryDeleteMode = false
         }
     }
 
@@ -136,6 +126,7 @@ internal class WearAppState(
             targetValue = SwipeToDismissValue.Default,
         )
         currentScreen = screen
+        isHistoryDeleteMode = false
     }
 }
 

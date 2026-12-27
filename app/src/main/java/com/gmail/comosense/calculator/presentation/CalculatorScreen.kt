@@ -308,7 +308,7 @@ private fun ExpressionBox(
                 enabled = !appState.isCalculating,
                 onClickLabel = stringResource(R.string.calculator_screen_open_history),
                 onClick = {
-                    onCalculatorAction(CalculatorAction.Navigate(AppScreen.History()))
+                    onCalculatorAction(CalculatorAction.Navigate(AppScreen.History))
                 },
                 onLongClickLabel = stringResource(R.string.calculator_screen_open_settings),
                 onLongClick = {

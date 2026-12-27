@@ -96,7 +96,7 @@ internal fun WearApp(
                 contentKey = wearAppState.contentKey,
             ) { isBackground ->
                 if (isBackground) {
-                    if (wearAppState.previousScreen is AppScreen.Calculator) {
+                    if (wearAppState.previousScreen == AppScreen.Calculator) {
                         CalculatorScreen(
                             appState = appState,
                             calculatorState = wearAppState.calculatorState,
@@ -108,8 +108,8 @@ internal fun WearApp(
                         )
                     }
                 } else {
-                    when (val screen: AppScreen = wearAppState.currentScreen) {
-                        is AppScreen.Settings -> {
+                    when (wearAppState.currentScreen) {
+                        AppScreen.Settings -> {
                             SettingsScreen(
                                 settings = appState.settings,
                                 onAppAction = onAppAction,
@@ -117,10 +117,10 @@ internal fun WearApp(
                             )
                         }
 
-                        is AppScreen.History -> {
+                        AppScreen.History -> {
                             HistoryScreen(
                                 historyEntries = appState.historyEntries,
-                                isDeleteMode = screen.isDeleteMode,
+                                isDeleteMode = wearAppState.isHistoryDeleteMode,
                                 onAppAction = onAppAction,
                                 onDeleteModeChange = wearAppState::updateHistoryDeleteMode,
                                 onBack = wearAppState::navigateBack,
@@ -128,7 +128,7 @@ internal fun WearApp(
                             )
                         }
 
-                        is AppScreen.Calculator -> {
+                        AppScreen.Calculator -> {
                             CalculatorScreen(
                                 appState = appState,
                                 calculatorState = wearAppState.calculatorState,
