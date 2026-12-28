@@ -29,13 +29,17 @@ internal class WearAppState(
 ) {
     private data object EmptyBackgroundKey
 
-    var currentScreen: AppScreen by mutableStateOf(initialScreen)
+    var currentScreen: AppScreen by mutableStateOf(
+        initialScreen,
+    )
         private set
     var isHistoryDeleteMode: Boolean by mutableStateOf(
         initialScreen == AppScreen.History && initialHistoryDeleteMode,
     )
         private set
-    var calculatorKeypadState: CalculatorKeypadState by mutableStateOf(initialCalculatorKeypadState)
+    var calculatorKeypadState: CalculatorKeypadState by mutableStateOf(
+        initialCalculatorKeypadState,
+    )
         private set
 
     val previousScreen: AppScreen?
