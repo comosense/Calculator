@@ -10,6 +10,14 @@ internal enum class KeyStyle {
     Mode,
 }
 
+internal sealed interface KeyAction {
+    data class App(
+        val action: AppAction,
+    ) : KeyAction
+
+    data object ToggleFunctionMode : KeyAction
+}
+
 internal sealed interface KeyDisplay {
     data class Text(
         val text: String,
@@ -31,140 +39,130 @@ private val POWER_OF_TEN_SYMBOLS: List<Symbol> = listOf(
     Symbol.Operator.Power,
 )
 
-internal val Key.calculatorAction: CalculatorAction
+internal val Key.action: KeyAction
     get() = when (this) {
         is Key.Positive -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Sign.Positive))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Sign.Positive))
         }
 
         is Key.Negative -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Sign.Negative))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Sign.Negative))
         }
 
         is Key.Digit -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Numeric.Digit(value)))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Numeric.Digit(value)))
         }
 
         is Key.Point -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Numeric.Point))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Numeric.Point))
         }
 
         is Key.OpeningParenthesis -> {
-            CalculatorAction.App(
-                AppAction.AppendExpressionSymbol(Symbol.GroupStart.OpeningParenthesis),
-            )
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.OpeningParenthesis))
         }
 
         is Key.ClosingParenthesis -> {
-            CalculatorAction.App(
-                AppAction.AppendExpressionSymbol(Symbol.GroupEnd.ClosingParenthesis),
-            )
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupEnd.ClosingParenthesis))
         }
 
         is Key.Add -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Add))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Add))
         }
 
         is Key.Subtract -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Subtract))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Subtract))
         }
 
         is Key.Multiply -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Multiply))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Multiply))
         }
 
         is Key.Divide -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Divide))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Divide))
         }
 
         is Key.Equal -> {
-            CalculatorAction.App(AppAction.Calculate)
+            KeyAction.App(AppAction.Calculate)
         }
 
         is Key.Clear -> {
-            CalculatorAction.App(AppAction.ClearExpression)
+            KeyAction.App(AppAction.ClearExpression)
         }
 
         is Key.Backspace -> {
-            CalculatorAction.App(AppAction.RemoveLastExpressionSymbol)
+            KeyAction.App(AppAction.RemoveLastExpressionSymbol)
         }
 
         is Key.Euler -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Constant.Euler))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Constant.Euler))
         }
 
         is Key.Pi -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Constant.Pi))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Constant.Pi))
         }
 
         is Key.Sqrt -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.PrefixFunction.Sqrt))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.PrefixFunction.Sqrt))
         }
 
         is Key.Power -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Power))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.Operator.Power))
         }
 
         is Key.Factorial -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.PostfixOperator.Factorial))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.PostfixOperator.Factorial))
         }
 
         is Key.Log -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Log))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Log))
         }
 
         is Key.Ln -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Ln))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Ln))
         }
 
         is Key.Sin -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Sin))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Sin))
         }
 
         is Key.Cos -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Cos))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Cos))
         }
 
         is Key.Tan -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Tan))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Tan))
         }
 
         is Key.Square -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbols(SQUARE_SYMBOLS))
+            KeyAction.App(AppAction.AppendExpressionSymbols(SQUARE_SYMBOLS))
         }
 
         is Key.PowerOfTen -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbols(POWER_OF_TEN_SYMBOLS))
+            KeyAction.App(AppAction.AppendExpressionSymbols(POWER_OF_TEN_SYMBOLS))
         }
 
         is Key.Exp -> {
-            CalculatorAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Exp))
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Exp))
         }
 
         is Key.Arcsin -> {
-            CalculatorAction.App(
-                AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arcsin),
-            )
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arcsin))
         }
 
         is Key.Arccos -> {
-            CalculatorAction.App(
-                AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arccos),
-            )
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arccos))
         }
 
         is Key.Arctan -> {
-            CalculatorAction.App(
-                AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arctan),
-            )
+            KeyAction.App(AppAction.AppendExpressionSymbol(Symbol.GroupStart.Function.Arctan))
         }
 
         is Key.FunctionMode -> {
-            CalculatorAction.Ui(UiAction.ToggleFunctionMode)
+            KeyAction.ToggleFunctionMode
         }
 
         is Key.AngleMode -> {
-            CalculatorAction.App(AppAction.ToggleAngleMode)
+            KeyAction.App(AppAction.ToggleAngleMode)
         }
     }
 

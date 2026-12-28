@@ -25,7 +25,6 @@ internal class WearAppState(
     private val coroutineScope: CoroutineScope,
     initialScreen: AppScreen = AppScreen.Calculator,
     initialHistoryDeleteMode: Boolean = false,
-    initialCalculatorKeypadState: CalculatorKeypadState = CalculatorKeypadState(),
 ) {
     private data object EmptyBackgroundKey
 
@@ -35,10 +34,6 @@ internal class WearAppState(
         private set
     var isHistoryDeleteMode: Boolean by mutableStateOf(
         initialScreen == AppScreen.History && initialHistoryDeleteMode,
-    )
-        private set
-    var calculatorKeypadState: CalculatorKeypadState by mutableStateOf(
-        initialCalculatorKeypadState,
     )
         private set
 
@@ -105,12 +100,6 @@ internal class WearAppState(
         ) {
             isHistoryDeleteMode = false
         }
-    }
-
-    fun updateCalculatorKeypadState(
-        transform: (CalculatorKeypadState) -> CalculatorKeypadState,
-    ) {
-        calculatorKeypadState = transform(calculatorKeypadState)
     }
 
     private suspend fun changeScreen(
