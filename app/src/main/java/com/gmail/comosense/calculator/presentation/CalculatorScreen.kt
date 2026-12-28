@@ -78,23 +78,18 @@ private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
 private const val PANEL_WIDTH_RATIO: Float = 0.9055385f
 private const val KEY_SWITCHER_LENGTH_RATIO: Float = 0.14142136f
 
-internal enum class CalculatorKeypad {
-    Standard,
-    Function,
-}
-
-internal data class CalculatorKeypadState(
-    val keypad: CalculatorKeypad = CalculatorKeypad.Standard,
-    val isInverse: Boolean = false,
-)
-
 internal sealed interface CalculatorEvent {
     data object HistoryEntryAdded : CalculatorEvent
 }
 
-private enum class CalculatorAction {
-    CancelCalculation,
-    ToggleKeypad,
+private sealed interface CalculatorAction {
+    data class Key(
+        val keyAction: KeyAction,
+    ) : CalculatorAction
+
+    data object CancelCalculation : CalculatorAction
+
+    data object ToggleKeypad : CalculatorAction
 }
 
 private data class KeyAppearance(
@@ -108,47 +103,27 @@ private data class KeyAppearance(
 @Composable
 internal fun CalculatorScreen(
     appState: AppState,
-    calculatorKeypadState: CalculatorKeypadState,
+    calculatorScreenState: CalculatorScreenState,
     calculatorEvents: Flow<CalculatorEvent>,
     onAppAction: (AppAction) -> Unit,
-    onCalculatorKeypadStateChange: ((CalculatorKeypadState) -> CalculatorKeypadState) -> Unit,
     onNavigate: (AppScreen) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
     val onCalculatorAction: (CalculatorAction) -> Unit = { calculatorAction ->
         when (calculatorAction) {
-            CalculatorAction.CancelCalculation -> {
+            is CalculatorAction.Key -> {
+                when (calculatorAction.keyAction) {
+                    is KeyAction.App -> onAppAction(calculatorAction.keyAction.appAction)
+                    is KeyAction.ToggleFunctionMode -> calculatorScreenState.toggleInverseMode()
+                }
+            }
+
+            is CalculatorAction.CancelCalculation -> {
                 onAppAction(AppAction.CancelCalculation)
             }
 
-            CalculatorAction.ToggleKeypad -> {
-                onCalculatorKeypadStateChange { state ->
-                    state.copy(
-                        keypad = when (state.keypad) {
-                            CalculatorKeypad.Standard -> CalculatorKeypad.Function
-                            CalculatorKeypad.Function -> CalculatorKeypad.Standard
-                        },
-                    )
-                }
-            }
-        }
-    }
-    val onKeyAction: (KeyAction) -> Unit = { keyAction ->
-        when (keyAction) {
-            is KeyAction.App -> {
-                onAppAction(keyAction.action)
-            }
-
-            is KeyAction.ToggleFunctionMode -> {
-                onCalculatorKeypadStateChange { state ->
-                    if (state.keypad != CalculatorKeypad.Function) {
-                        return@onCalculatorKeypadStateChange state
-                    }
-
-                    state.copy(
-                        isInverse = !state.isInverse,
-                    )
-                }
+            is CalculatorAction.ToggleKeypad -> {
+                calculatorScreenState.toggleKeypad()
             }
         }
     }
@@ -157,9 +132,8 @@ internal fun CalculatorScreen(
         MainPanel(
             modifier = Modifier.fillMaxSize(),
             onCalculatorAction = onCalculatorAction,
-            onKeyAction = onKeyAction,
+            calculatorKeypadState = calculatorScreenState.keypadState,
             appState = appState,
-            calculatorKeypadState = calculatorKeypadState,
             calculatorEvents = calculatorEvents,
             onNavigate = onNavigate,
             symbolFormatter = symbolFormatter,
@@ -171,9 +145,8 @@ internal fun CalculatorScreen(
 private fun MainPanel(
     modifier: Modifier,
     onCalculatorAction: (CalculatorAction) -> Unit,
-    onKeyAction: (KeyAction) -> Unit,
-    appState: AppState,
     calculatorKeypadState: CalculatorKeypadState,
+    appState: AppState,
     calculatorEvents: Flow<CalculatorEvent>,
     onNavigate: (AppScreen) -> Unit,
     symbolFormatter: SymbolFormatter,
@@ -240,7 +213,7 @@ private fun MainPanel(
                     },
                     itemSpacing = AppTheme.calculatorScreenDimensions.keySpacing,
                     modifier = Modifier.fillMaxSize(),
-                    onKeyAction = onKeyAction,
+                    onCalculatorAction = onCalculatorAction,
                     symbolFormatter = symbolFormatter,
                 )
             }
@@ -459,7 +432,7 @@ private fun Keypad(
     keypad: List<List<Key?>>,
     itemSpacing: Dp,
     modifier: Modifier,
-    onKeyAction: (KeyAction) -> Unit,
+    onCalculatorAction: (CalculatorAction) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
     Column(
@@ -473,7 +446,7 @@ private fun Keypad(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                onKeyAction = onKeyAction,
+                onCalculatorAction = onCalculatorAction,
                 symbolFormatter = symbolFormatter,
             )
         }
@@ -485,7 +458,7 @@ private fun KeysRow(
     keys: List<Key?>,
     itemSpacing: Dp,
     modifier: Modifier,
-    onKeyAction: (KeyAction) -> Unit,
+    onCalculatorAction: (CalculatorAction) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
     Row(
@@ -500,7 +473,7 @@ private fun KeysRow(
                     modifier = Modifier
                         .fillMaxHeight()
                         .weight(1f),
-                    onKeyAction = onKeyAction,
+                    onCalculatorAction = onCalculatorAction,
                     symbolFormatter = symbolFormatter,
                 )
             } else {
@@ -518,15 +491,15 @@ private fun KeysRow(
 private fun KeyButton(
     key: Key,
     modifier: Modifier,
-    onKeyAction: (KeyAction) -> Unit,
+    onCalculatorAction: (CalculatorAction) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
     val keyAppearance: KeyAppearance = key.toAppearance()
 
     Button(
-        onClick = { onKeyAction(key.action) },
+        onClick = { onCalculatorAction(CalculatorAction.Key(key.action)) },
         onLongClick = key.alternateKeyOrNull?.let { alternateKey ->
-            { onKeyAction(alternateKey.action) }
+            { onCalculatorAction(CalculatorAction.Key(alternateKey.action)) }
         },
         modifier = modifier,
         colors = ButtonDefaults.buttonColors(

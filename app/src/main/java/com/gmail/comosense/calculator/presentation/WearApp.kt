@@ -9,10 +9,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -55,14 +53,11 @@ internal fun WearApp(
     val calculatorEvents: Flow<CalculatorEvent> = remember(calculatorEventChannel) {
         calculatorEventChannel.receiveAsFlow()
     }
+    val calculatorScreenState: CalculatorScreenState = rememberCalculatorScreenState()
     val symbolFormatter: SymbolFormatter = remember(locale) {
         SymbolFormatter(
             locale = locale,
         )
-    }
-
-    var calculatorKeypadState: CalculatorKeypadState by remember {
-        mutableStateOf(CalculatorKeypadState())
     }
 
     HandleEvent(
@@ -105,12 +100,9 @@ internal fun WearApp(
                     if (wearAppState.previousScreen == AppScreen.Calculator) {
                         CalculatorScreen(
                             appState = appState,
-                            calculatorKeypadState = calculatorKeypadState,
+                            calculatorScreenState = calculatorScreenState,
                             calculatorEvents = emptyFlow(),
                             onAppAction = onAppAction,
-                            onCalculatorKeypadStateChange = { transform ->
-                                calculatorKeypadState = transform(calculatorKeypadState)
-                            },
                             onNavigate = wearAppState::navigateTo,
                             symbolFormatter = symbolFormatter,
                         )
@@ -139,12 +131,9 @@ internal fun WearApp(
                         AppScreen.Calculator -> {
                             CalculatorScreen(
                                 appState = appState,
-                                calculatorKeypadState = calculatorKeypadState,
+                                calculatorScreenState = calculatorScreenState,
                                 calculatorEvents = calculatorEvents,
                                 onAppAction = onAppAction,
-                                onCalculatorKeypadStateChange = { transform ->
-                                    calculatorKeypadState = transform(calculatorKeypadState)
-                                },
                                 onNavigate = wearAppState::navigateTo,
                                 symbolFormatter = symbolFormatter,
                             )

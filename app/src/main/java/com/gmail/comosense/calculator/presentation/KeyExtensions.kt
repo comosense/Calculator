@@ -12,7 +12,7 @@ internal enum class KeyStyle {
 
 internal sealed interface KeyAction {
     data class App(
-        val action: AppAction,
+        val appAction: AppAction,
     ) : KeyAction
 
     data object ToggleFunctionMode : KeyAction
