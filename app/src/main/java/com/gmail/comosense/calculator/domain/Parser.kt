@@ -15,7 +15,7 @@ internal class MissingFactorException : IllegalArgumentException()
 
 internal class Parser(
     private val expression: List<Symbol>,
-    private val isRadians: Boolean,
+    private val angleUnit: AngleUnit,
 ) {
     companion object {
         private const val EXTRA_PRECISION_FOR_WORKING: Int =
@@ -417,42 +417,42 @@ internal class Parser(
 
             Symbol.GroupStart.Function.Sin -> {
                 value.sin(
-                    isRadians = isRadians,
+                    angleUnit = angleUnit,
                     mc = mc,
                 )
             }
 
             Symbol.GroupStart.Function.Cos -> {
                 value.cos(
-                    isRadians = isRadians,
+                    angleUnit = angleUnit,
                     mc = mc,
                 )
             }
 
             Symbol.GroupStart.Function.Tan -> {
                 value.tan(
-                    isRadians = isRadians,
+                    angleUnit = angleUnit,
                     mc = mc,
                 )
             }
 
             Symbol.GroupStart.Function.Arcsin -> {
                 value.arcsin(
-                    isRadians = isRadians,
+                    angleUnit = angleUnit,
                     mc = mc,
                 )
             }
 
             Symbol.GroupStart.Function.Arccos -> {
                 value.arccos(
-                    isRadians = isRadians,
+                    angleUnit = angleUnit,
                     mc = mc,
                 )
             }
 
             Symbol.GroupStart.Function.Arctan -> {
                 value.arctan(
-                    isRadians = isRadians,
+                    angleUnit = angleUnit,
                     mc = mc,
                 )
             }

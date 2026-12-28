@@ -12,6 +12,7 @@ import com.gmail.comosense.calculator.data.SettingsRepository
 import com.gmail.comosense.calculator.data.SettingsRepositoryError
 import com.gmail.comosense.calculator.data.historyDataStore
 import com.gmail.comosense.calculator.data.settingsDataStore
+import com.gmail.comosense.calculator.domain.AngleUnit
 import com.gmail.comosense.calculator.domain.CalculatorError
 import com.gmail.comosense.calculator.domain.Symbol
 import com.gmail.comosense.calculator.domain.calculate
@@ -30,47 +31,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-internal enum class AppViewModelError {
-    HistoryEntryNotFound,
-    HistoryEntryNotAppendable,
-    ExpressionTooLarge,
-    InvalidInput,
-}
-
-internal sealed interface AppAction {
-    data class SetPrecision(
-        val value: Int,
-    ) : AppAction
-
-    data class ApplyHistoryEntry(
-        val id: String,
-    ) : AppAction
-
-    data class DeleteHistoryEntry(
-        val id: String,
-    ) : AppAction
-
-    data object ClearHistory : AppAction
-
-    data object Calculate : AppAction
-
-    data object CancelCalculation : AppAction
-
-    data class AppendExpressionSymbol(
-        val symbol: Symbol,
-    ) : AppAction
-
-    data class AppendExpressionSymbols(
-        val symbols: List<Symbol>,
-    ) : AppAction
-
-    data object ClearExpression : AppAction
-
-    data object RemoveLastExpressionSymbol : AppAction
-
-    data object ToggleAngleMode : AppAction
-}
 
 internal class AppViewModel(
     private val settingsRepository: SettingsRepository,
@@ -211,7 +171,11 @@ internal class AppViewModel(
 
         val settings: Settings = currentState.settings
         val expression: List<Symbol> = currentState.expression
-        val isRadians: Boolean = currentState.isRadians
+        val angleUnit: AngleUnit = if (currentState.isRadians) {
+            AngleUnit.RADIANS
+        } else {
+            AngleUnit.DEGREES
+        }
 
         if (!_appState.compareAndSet(
                 expect = currentState,
@@ -230,7 +194,7 @@ internal class AppViewModel(
                 withContext(Dispatchers.Default) {
                     calculate(
                         expression = expression,
-                        isRadians = isRadians,
+                        angleUnit = angleUnit,
                         precision = settings.precision,
                     )
                 }

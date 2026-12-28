@@ -14,14 +14,14 @@ private const val EXTRA_PRECISION_FOR_PARSE: Int =
 
 internal suspend fun calculate(
     expression: List<Symbol>,
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     precision: Int,
 ): Result<List<Symbol>, CalculatorError> {
     require(precision > 0)
 
     val calculatedResult: Result<BigDecimal, CalculatorError> = parse(
         expression = expression,
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         precision = precision,
     )
 
@@ -42,7 +42,7 @@ internal suspend fun calculate(
 
 private suspend fun parse(
     expression: List<Symbol>,
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     precision: Int,
 ): Result<BigDecimal, CalculatorError> {
     require(precision > 0)
@@ -53,7 +53,7 @@ private suspend fun parse(
 
     val parser = Parser(
         expression = expression,
-        isRadians = isRadians,
+        angleUnit = angleUnit,
     )
     val mc = MathContext(
         precision,

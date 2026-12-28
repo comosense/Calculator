@@ -272,7 +272,7 @@ class CalculatorTest {
             for (precision in listOf(8, 64)) {
                 val result: Result<List<Symbol>, CalculatorError> = calculate(
                     expression = deepSinExpr.toSymbols(),
-                    isRadians = true,
+                    angleUnit = AngleUnit.RADIANS,
                     precision = precision,
                 )
                 assertTrue("Expected Ok at precision $precision", result is Result.Ok)
@@ -284,7 +284,7 @@ class CalculatorTest {
             assertTrue(
                 calculate(
                     expression = cacheRebuildExpr.toSymbols(),
-                    isRadians = true,
+                    angleUnit = AngleUnit.RADIANS,
                     precision = 64,
                 ) is Result.Ok,
             )
@@ -348,7 +348,7 @@ class CalculatorTest {
             assertTrue(
                 calculate(
                     expression = samePrimeSumExpr.toSymbols(),
-                    isRadians = true,
+                    angleUnit = AngleUnit.RADIANS,
                     precision = 64,
                 ) is Result.Ok,
             )
@@ -509,7 +509,7 @@ class CalculatorTest {
                 cancel()
                 calculate(
                     expression = "258!".toSymbols(),
-                    isRadians = true,
+                    angleUnit = AngleUnit.RADIANS,
                     precision = 64,
                 )
                 completedWithResult = true
@@ -552,7 +552,7 @@ class CalculatorTest {
                 Result.Ok(listOf(Symbol.Numeric.Digit(1))),
                 calculate(
                     expression = listOf(Symbol.Sign.Positive, Symbol.Numeric.Digit(1)),
-                    isRadians = true,
+                    angleUnit = AngleUnit.RADIANS,
                     precision = 16,
                 ),
             )
@@ -560,7 +560,7 @@ class CalculatorTest {
                 Result.Err(CalculatorError.InvalidExpression),
                 calculate(
                     expression = listOf(Symbol.Operator.Add, Symbol.Numeric.Digit(1)),
-                    isRadians = true,
+                    angleUnit = AngleUnit.RADIANS,
                     precision = 16,
                 ),
             )
@@ -988,390 +988,390 @@ class CalculatorTest {
             assertCalculates(
                 expression = "sin(0)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(0)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(pi / 2)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(pi / 2)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(pi)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(pi)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(3 * pi / 2)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(3 * pi / 2)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(2 * pi)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(2 * pi)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(-pi / 2)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(-pi / 2)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(5 * pi / 2)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(5 * pi / 2)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "sin(0)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(0)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(90)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(90)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(180)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(180)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(270)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(270)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(360)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(360)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(-90)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(-90)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(450)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(450)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "sin(pi / 6)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(pi / 6)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(pi / 4)",
                 expected = sin45P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(pi / 4)",
                 expected = sin45P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(pi / 3)",
                 expected = sin60P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(pi / 3)",
                 expected = sin60P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(5 * pi / 6)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(5 * pi / 6)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(7 * pi / 6)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(7 * pi / 6)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(11 * pi / 6)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(11 * pi / 6)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(-pi / 6)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(-pi / 6)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "sin(30)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(30)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(45)",
                 expected = sin45P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(45)",
                 expected = sin45P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(60)",
                 expected = sin60P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(60)",
                 expected = sin60P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(150)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(150)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(210)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(210)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(330)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(330)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(-30)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(-30)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "sin(1)",
                 expected = sin1P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(1)",
                 expected = sin1P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(-1)",
                 expected = "-$sin1P8",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(-1)",
                 expected = "-$sin1P64",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "sin(180 / pi)",
                 expected = sin1P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(180 / pi)",
                 expected = sin1P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(-180 / pi)",
                 expected = "-$sin1P8",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(-180 / pi)",
                 expected = "-$sin1P64",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
         }
@@ -1389,377 +1389,377 @@ class CalculatorTest {
             assertCalculates(
                 expression = "cos(0)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(0)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(pi / 2)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(pi / 2)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(pi)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(pi)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(3 * pi / 2)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(3 * pi / 2)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(2 * pi)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(2 * pi)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(-pi / 2)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(-pi / 2)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(3 * pi)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(3 * pi)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "cos(0)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(0)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(90)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(90)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(180)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(180)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(270)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(270)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(360)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(360)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(-90)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(-90)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(540)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(540)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "cos(pi / 6)",
                 expected = cos30P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(pi / 6)",
                 expected = cos30P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(pi / 4)",
                 expected = cos45P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(pi / 4)",
                 expected = cos45P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(pi / 3)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(pi / 3)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(2 * pi / 3)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(2 * pi / 3)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(4 * pi / 3)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(4 * pi / 3)",
                 expected = "-0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(5 * pi / 3)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(5 * pi / 3)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(-pi / 3)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(-pi / 3)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "cos(30)",
                 expected = cos30P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(30)",
                 expected = cos30P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(45)",
                 expected = cos45P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(45)",
                 expected = cos45P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(60)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(60)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(120)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(120)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(240)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(240)",
                 expected = "-0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(300)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(300)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(-60)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(-60)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "cos(1)",
                 expected = cos1P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(1)",
                 expected = cos1P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(-1)",
                 expected = cos1P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(-1)",
                 expected = cos1P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(180 / pi)",
                 expected = cos1P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(180 / pi)",
                 expected = cos1P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
         }
@@ -1777,255 +1777,255 @@ class CalculatorTest {
             assertCalculates(
                 expression = "tan(0)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(0)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(pi / 6)",
                 expected = tan30P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(pi / 6)",
                 expected = tan30P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(pi / 4)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(pi / 4)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(pi / 3)",
                 expected = tan60P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(pi / 3)",
                 expected = tan60P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(3 * pi / 4)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(3 * pi / 4)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(pi)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(pi)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(5 * pi / 4)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(5 * pi / 4)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(7 * pi / 4)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(7 * pi / 4)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(-pi / 4)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(-pi / 4)",
                 expected = "-1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "tan(0)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(0)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(30)",
                 expected = tan30P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(30)",
                 expected = tan30P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(45)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(45)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(60)",
                 expected = tan60P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(60)",
                 expected = tan60P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(135)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(135)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(180)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(180)",
                 expected = "0",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(225)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(225)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(315)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(315)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(405)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(405)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(-45)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(-45)",
                 expected = "-1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "tan(1)",
                 expected = tan1P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(1)",
                 expected = tan1P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(180 / pi)",
                 expected = tan1P8,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(180 / pi)",
                 expected = tan1P64,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
@@ -2038,7 +2038,7 @@ class CalculatorTest {
                 assertCalculatorError(
                     expression = expr,
                     expected = CalculatorError.TanInvalidArgument,
-                    isRadians = true,
+                    angleUnit = AngleUnit.RADIANS,
                 )
             }
             for (expr in listOf(
@@ -2050,7 +2050,7 @@ class CalculatorTest {
                 assertCalculatorError(
                     expression = expr,
                     expected = CalculatorError.TanInvalidArgument,
-                    isRadians = false,
+                    angleUnit = AngleUnit.DEGREES,
                 )
             }
         }
@@ -2068,184 +2068,184 @@ class CalculatorTest {
             assertCalculates(
                 expression = "asin(0)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(0)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(1)",
                 expected = halfPiP8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(1)",
                 expected = halfPiP64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(-1)",
                 expected = "-$halfPiP8",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(-1)",
                 expected = "-$halfPiP64",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(0.5)",
                 expected = piDiv6P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(0.5)",
                 expected = piDiv6P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(-0.5)",
                 expected = "-$piDiv6P8",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(-0.5)",
                 expected = "-$piDiv6P64",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(0.8)",
                 expected = asin08P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(0.8)",
                 expected = asin08P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(-0.8)",
                 expected = "-$asin08P8",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(-0.8)",
                 expected = "-$asin08P64",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "sin(asin(0.4))",
                 expected = "0.4",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(asin(0.4))",
                 expected = "0.4",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "asin(1)",
                 expected = "90",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(1)",
                 expected = "90",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(-1)",
                 expected = "-90",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(-1)",
                 expected = "-90",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(0.5)",
                 expected = "30",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(0.5)",
                 expected = "30",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(-0.5)",
                 expected = "-30",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(-0.5)",
                 expected = "-30",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(√2 / 2)",
                 expected = "45",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(√2 / 2)",
                 expected = "45",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "asin(√3 / 2)",
                 expected = "60",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "asin(√3 / 2)",
                 expected = "60",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "sin(asin(0.4))",
                 expected = "0.4",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(asin(0.4))",
                 expected = "0.4",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
@@ -2278,160 +2278,160 @@ class CalculatorTest {
             assertCalculates(
                 expression = "acos(1)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(1)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(0)",
                 expected = halfPiP8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(0)",
                 expected = halfPiP64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(-1)",
                 expected = piP8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(-1)",
                 expected = piP64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(0.5)",
                 expected = piDiv3P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(0.5)",
                 expected = piDiv3P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(0.8)",
                 expected = acos08P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(0.8)",
                 expected = acos08P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(-0.5)",
                 expected = twoPiDiv3P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(-0.5)",
                 expected = twoPiDiv3P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(-0.8)",
                 expected = acosNeg08P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(-0.8)",
                 expected = acosNeg08P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "cos(acos(0.4))",
                 expected = "0.4",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(acos(0.4))",
                 expected = "0.4",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "acos(0)",
                 expected = "90",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(0)",
                 expected = "90",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(-1)",
                 expected = "180",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(-1)",
                 expected = "180",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(0.5)",
                 expected = "60",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(0.5)",
                 expected = "60",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "acos(-0.5)",
                 expected = "120",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "acos(-0.5)",
                 expected = "120",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "cos(acos(0.4))",
                 expected = "0.4",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(acos(0.4))",
                 expected = "0.4",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
@@ -2460,172 +2460,172 @@ class CalculatorTest {
             assertCalculates(
                 expression = "atan(0)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(0)",
                 expected = "0",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(0.5)",
                 expected = atan05P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(0.5)",
                 expected = atan05P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(1)",
                 expected = piDiv4P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(1)",
                 expected = piDiv4P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(2)",
                 expected = atan2P8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(2)",
                 expected = atan2P64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(-0.5)",
                 expected = "-$atan05P8",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(-0.5)",
                 expected = "-$atan05P64",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(-1)",
                 expected = "-$piDiv4P8",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(-1)",
                 expected = "-$piDiv4P64",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(10 ^ 100)",
                 expected = halfPiP8,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(10 ^ 100)",
                 expected = halfPiP64,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "tan(atan(0.8))",
                 expected = "0.8",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(atan(0.8))",
                 expected = "0.8",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "atan(1 / √3)",
                 expected = "30",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(1 / √3)",
                 expected = "30",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(1)",
                 expected = "45",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(1)",
                 expected = "45",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(√3)",
                 expected = "60",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(√3)",
                 expected = "60",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(-1)",
                 expected = "-45",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(-1)",
                 expected = "-45",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "atan(10 ^ 100)",
                 expected = "90",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "atan(10 ^ 100)",
                 expected = "90",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "tan(atan(0.8))",
                 expected = "0.8",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(atan(0.8))",
                 expected = "0.8",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
         }
@@ -3025,7 +3025,7 @@ class CalculatorTest {
             assertTrue(
                 calculate(
                     expression = "((2 ^ 10) / (2 ^ 10 + 1)) ^ 1000".toSymbols(),
-                    isRadians = true,
+                    angleUnit = AngleUnit.RADIANS,
                     precision = 64,
                 ) is Result.Ok,
             )
@@ -3041,218 +3041,218 @@ class CalculatorTest {
             assertCalculates(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
                 expected = "0.93163903",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
                 expected = "0.9316390271097260080275166536120429704729018385275364343082838951",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
                 expected = "-0.36338509",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
                 expected = "-0.3633850893556905538723753525471001109242591608743450338614273002",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
                 expected = "-2.5637789",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + ")",
                 expected = "-2.563778906728377257898403196030834707297088596676808058286790708",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculatorError(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculatorError(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculatorError(
                 expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculatorError(
                 expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculatorError(
                 expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculatorError(
                 expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+0.1)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin((100000000 + 1 / 6) * pi)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin((100000000 + 1 / 6) * pi)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos((100000000 + 1 / 3) * pi)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos((100000000 + 1 / 3) * pi)",
                 expected = "0.5",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan((100000000 + 1 / 4) * pi)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan((100000000 + 1 / 4) * pi)",
                 expected = "1",
-                isRadians = true,
+                angleUnit = AngleUnit.RADIANS,
                 precision = 64,
             )
 
             assertCalculates(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
                 expected = "-0.99284429",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
                 expected = "-0.9928442911290816736952424219158622000969930157410906923187482982",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
                 expected = "0.11941614",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
                 expected = "0.1194161361474709303920938343079993822469109586859818647358364436",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
                 expected = "-8.3141552",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "-pi)",
                 expected = "-8.314155215196256799717345583720540484572434719209006659220626721",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculatorError(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculatorError(
                 expression = "sin(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculatorError(
                 expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculatorError(
                 expression = "cos(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculatorError(
                 expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculatorError(
                 expression = "tan(" + Constraints.MAX_TRIGONOMETRIC_ARGUMENT.toString() + "+pi)",
                 expected = CalculatorError.TrigonometricArgumentTooLarge,
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "sin(360000000 + 30)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "sin(360000000 + 30)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "cos(360000000 + 60)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "cos(360000000 + 60)",
                 expected = "0.5",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
             assertCalculates(
                 expression = "tan(360000000 + 45)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 8,
             )
             assertCalculates(
                 expression = "tan(360000000 + 45)",
                 expected = "1",
-                isRadians = false,
+                angleUnit = AngleUnit.DEGREES,
                 precision = 64,
             )
         }
@@ -3366,12 +3366,12 @@ class CalculatorTest {
     private suspend fun assertCalculates(
         expression: String,
         expected: String,
-        isRadians: Boolean = true,
+        angleUnit: AngleUnit = AngleUnit.RADIANS,
         precision: Int = 16,
     ) {
         val result: Result<List<Symbol>, CalculatorError> = calculate(
             expression = expression.toSymbols(),
-            isRadians = isRadians,
+            angleUnit = angleUnit,
             precision = precision,
         )
 
@@ -3383,12 +3383,12 @@ class CalculatorTest {
     private suspend fun assertCalculatorError(
         expression: String,
         expected: CalculatorError,
-        isRadians: Boolean = true,
+        angleUnit: AngleUnit = AngleUnit.RADIANS,
         precision: Int = 16,
     ) {
         val result: Result<List<Symbol>, CalculatorError> = calculate(
             expression = expression.toSymbols(),
-            isRadians = isRadians,
+            angleUnit = angleUnit,
             precision = precision,
         )
 

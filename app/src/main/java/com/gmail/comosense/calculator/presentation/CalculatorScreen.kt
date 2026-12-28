@@ -78,6 +78,16 @@ private const val INSCRIBED_LENGTH_RATIO: Float = 0.70710677f
 private const val PANEL_WIDTH_RATIO: Float = 0.9055385f
 private const val KEY_SWITCHER_LENGTH_RATIO: Float = 0.14142136f
 
+internal enum class CalculatorKeypad {
+    Standard,
+    Function,
+}
+
+internal data class CalculatorKeypadState(
+    val keypad: CalculatorKeypad = CalculatorKeypad.Standard,
+    val isInverse: Boolean = false,
+)
+
 internal enum class UiAction {
     ToggleKeypad,
     ToggleFunctionMode,
@@ -112,10 +122,10 @@ private data class KeyAppearance(
 @Composable
 internal fun CalculatorScreen(
     appState: AppState,
-    calculatorState: CalculatorState,
+    calculatorKeypadState: CalculatorKeypadState,
     calculatorEvents: Flow<CalculatorEvent>,
     onAppAction: (AppAction) -> Unit,
-    onCalculatorStateChange: ((CalculatorState) -> CalculatorState) -> Unit,
+    onCalculatorKeypadStateChange: ((CalculatorKeypadState) -> CalculatorKeypadState) -> Unit,
     onNavigate: (AppScreen) -> Unit,
     symbolFormatter: SymbolFormatter,
 ) {
@@ -130,7 +140,7 @@ internal fun CalculatorScreen(
             }
 
             is CalculatorAction.Ui -> {
-                onCalculatorStateChange { state ->
+                onCalculatorKeypadStateChange { state ->
                     when (calculatorAction.action) {
                         UiAction.ToggleKeypad -> {
                             state.copy(
@@ -143,7 +153,7 @@ internal fun CalculatorScreen(
 
                         UiAction.ToggleFunctionMode -> {
                             if (state.keypad != CalculatorKeypad.Function) {
-                                return@onCalculatorStateChange state
+                                return@onCalculatorKeypadStateChange state
                             }
 
                             state.copy(
@@ -161,7 +171,7 @@ internal fun CalculatorScreen(
             modifier = Modifier.fillMaxSize(),
             onCalculatorAction = onCalculatorAction,
             appState = appState,
-            calculatorState = calculatorState,
+            calculatorKeypadState = calculatorKeypadState,
             calculatorEvents = calculatorEvents,
             symbolFormatter = symbolFormatter,
         )
@@ -173,7 +183,7 @@ private fun MainPanel(
     modifier: Modifier,
     onCalculatorAction: (CalculatorAction) -> Unit,
     appState: AppState,
-    calculatorState: CalculatorState,
+    calculatorKeypadState: CalculatorKeypadState,
     calculatorEvents: Flow<CalculatorEvent>,
     symbolFormatter: SymbolFormatter,
 ) {
@@ -209,7 +219,7 @@ private fun MainPanel(
             )
 
             AnimatedContent(
-                targetState = calculatorState.keypad,
+                targetState = calculatorKeypadState.keypad,
                 modifier = Modifier
                     .size(
                         width = panelWidth,
@@ -228,7 +238,7 @@ private fun MainPanel(
                 Keypad(
                     keypad = if (keypad == CalculatorKeypad.Function) {
                         functionKeypad(
-                            isInverse = calculatorState.isInverse,
+                            isInverse = calculatorKeypadState.isInverse,
                             appState = appState,
                         )
                     } else {

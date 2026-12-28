@@ -19,23 +19,13 @@ internal enum class AppScreen {
     Calculator,
 }
 
-internal enum class CalculatorKeypad {
-    Standard,
-    Function,
-}
-
-internal data class CalculatorState(
-    val keypad: CalculatorKeypad = CalculatorKeypad.Standard,
-    val isInverse: Boolean = false,
-)
-
 @Stable
 internal class WearAppState(
     val swipeToDismissBoxState: SwipeToDismissBoxState,
     private val coroutineScope: CoroutineScope,
     initialScreen: AppScreen = AppScreen.Calculator,
     initialHistoryDeleteMode: Boolean = false,
-    initialCalculatorState: CalculatorState = CalculatorState(),
+    initialCalculatorKeypadState: CalculatorKeypadState = CalculatorKeypadState(),
 ) {
     private data object EmptyBackgroundKey
 
@@ -45,7 +35,7 @@ internal class WearAppState(
         initialScreen == AppScreen.History && initialHistoryDeleteMode,
     )
         private set
-    var calculatorState: CalculatorState by mutableStateOf(initialCalculatorState)
+    var calculatorKeypadState: CalculatorKeypadState by mutableStateOf(initialCalculatorKeypadState)
         private set
 
     val previousScreen: AppScreen?
@@ -113,10 +103,10 @@ internal class WearAppState(
         }
     }
 
-    fun updateCalculatorState(
-        transform: (CalculatorState) -> CalculatorState,
+    fun updateCalculatorKeypadState(
+        transform: (CalculatorKeypadState) -> CalculatorKeypadState,
     ) {
-        calculatorState = transform(calculatorState)
+        calculatorKeypadState = transform(calculatorKeypadState)
     }
 
     private suspend fun changeScreen(

@@ -99,10 +99,10 @@ internal fun WearApp(
                     if (wearAppState.previousScreen == AppScreen.Calculator) {
                         CalculatorScreen(
                             appState = appState,
-                            calculatorState = wearAppState.calculatorState,
+                            calculatorKeypadState = wearAppState.calculatorKeypadState,
                             calculatorEvents = emptyFlow(),
                             onAppAction = onAppAction,
-                            onCalculatorStateChange = wearAppState::updateCalculatorState,
+                            onCalculatorKeypadStateChange = wearAppState::updateCalculatorKeypadState,
                             onNavigate = wearAppState::navigateTo,
                             symbolFormatter = symbolFormatter,
                         )
@@ -131,10 +131,10 @@ internal fun WearApp(
                         AppScreen.Calculator -> {
                             CalculatorScreen(
                                 appState = appState,
-                                calculatorState = wearAppState.calculatorState,
+                                calculatorKeypadState = wearAppState.calculatorKeypadState,
                                 calculatorEvents = calculatorEvents,
                                 onAppAction = onAppAction,
-                                onCalculatorStateChange = wearAppState::updateCalculatorState,
+                                onCalculatorKeypadStateChange = wearAppState::updateCalculatorKeypadState,
                                 onNavigate = wearAppState::navigateTo,
                                 symbolFormatter = symbolFormatter,
                             )

@@ -172,34 +172,34 @@ internal suspend fun UnifiedValue.log(
     )
 
 internal suspend fun UnifiedValue.sin(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     mc: MathContext,
 ): UnifiedValue =
     trigonometricFunction(
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         mc = mc,
         specialAngles = SIN_SPECIAL_ANGLES,
         calculate = BigDecimalMath::sin,
     )
 
 internal suspend fun UnifiedValue.cos(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     mc: MathContext,
 ): UnifiedValue =
     trigonometricFunction(
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         mc = mc,
         specialAngles = COS_SPECIAL_ANGLES,
         calculate = BigDecimalMath::cos,
     )
 
 private suspend fun UnifiedValue.trigonometricFunction(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     mc: MathContext,
     specialAngles: Map<Rational, UnifiedValue>,
     calculate: suspend (BigDecimal, MathContext) -> BigDecimal,
 ): UnifiedValue {
-    val normalizedPiMultiple: Rational? = toNormalizedPiMultipleOrNull(isRadians)
+    val normalizedPiMultiple: Rational? = toNormalizedPiMultipleOrNull(angleUnit)
 
     if (normalizedPiMultiple != null) {
         specialAngles[normalizedPiMultiple]?.let { value ->
@@ -230,13 +230,17 @@ private suspend fun UnifiedValue.trigonometricFunction(
         throw TrigonometricArgumentTooLargeException()
     }
 
-    val radians: BigDecimal = if (isRadians) {
-        value
-    } else {
-        value
-            .remainder(BIG_DECIMAL_THREE_HUNDRED_SIXTY)
-            .multiply(BigDecimalMath.pi(workingMc))
-            .divide(BIG_DECIMAL_ONE_HUNDRED_EIGHTY, workingMc)
+    val radians: BigDecimal = when (angleUnit) {
+        AngleUnit.RADIANS -> {
+            value
+        }
+
+        AngleUnit.DEGREES -> {
+            value
+                .remainder(BIG_DECIMAL_THREE_HUNDRED_SIXTY)
+                .multiply(BigDecimalMath.pi(workingMc))
+                .divide(BIG_DECIMAL_ONE_HUNDRED_EIGHTY, workingMc)
+        }
     }
 
     return UnifiedValue.fromApproximateValue(
@@ -245,13 +249,13 @@ private suspend fun UnifiedValue.trigonometricFunction(
 }
 
 internal suspend fun UnifiedValue.tan(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     mc: MathContext,
 ): UnifiedValue {
     val workingMc: MathContext = mc.withExtraPrecision(EXTRA_PRECISION_FOR_WORKING)
 
     val cos: UnifiedValue = cos(
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         mc = workingMc,
     )
 
@@ -260,7 +264,7 @@ internal suspend fun UnifiedValue.tan(
     }
 
     val sin: UnifiedValue = sin(
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         mc = workingMc,
     )
 
@@ -272,40 +276,40 @@ internal suspend fun UnifiedValue.tan(
 }
 
 internal suspend fun UnifiedValue.arcsin(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     mc: MathContext,
 ): UnifiedValue =
     inverseTrigonometricFunction(
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         mc = mc,
         specialValues = ARCSIN_SPECIAL_VALUES,
         calculate = BigDecimalMath::arcsin,
     )
 
 internal suspend fun UnifiedValue.arccos(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     mc: MathContext,
 ): UnifiedValue =
     inverseTrigonometricFunction(
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         mc = mc,
         specialValues = ARCCOS_SPECIAL_VALUES,
         calculate = BigDecimalMath::arccos,
     )
 
 internal suspend fun UnifiedValue.arctan(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     mc: MathContext,
 ): UnifiedValue =
     inverseTrigonometricFunction(
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         mc = mc,
         specialValues = ARCTAN_SPECIAL_VALUES,
         calculate = BigDecimalMath::arctan,
     )
 
 private suspend fun UnifiedValue.inverseTrigonometricFunction(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     mc: MathContext,
     specialValues: List<Pair<BigDecimal, Rational>>,
     calculate: suspend (BigDecimal, MathContext) -> BigDecimal,
@@ -314,18 +318,22 @@ private suspend fun UnifiedValue.inverseTrigonometricFunction(
     val value: BigDecimal = toBigDecimal(workingMc)
 
     value.toSpecialAngleOrNull(
-        isRadians = isRadians,
+        angleUnit = angleUnit,
         specialValues = specialValues,
     )?.let { angle ->
         return angle
     }
 
     return UnifiedValue.fromApproximateValue(
-        approximateValue = if (isRadians) {
-            calculate(value, mc)
-        } else {
-            calculate(value, workingMc).multiply(BIG_DECIMAL_ONE_HUNDRED_EIGHTY)
-                .divide(BigDecimalMath.pi(workingMc), mc)
+        approximateValue = when (angleUnit) {
+            AngleUnit.RADIANS -> {
+                calculate(value, mc)
+            }
+
+            AngleUnit.DEGREES -> {
+                calculate(value, workingMc).multiply(BIG_DECIMAL_ONE_HUNDRED_EIGHTY)
+                    .divide(BigDecimalMath.pi(workingMc), mc)
+            }
         },
     )
 }
@@ -465,14 +473,18 @@ private suspend fun BigDecimal.powIntegerExponentOrNull(
 }
 
 private fun UnifiedValue.toNormalizedPiMultipleOrNull(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
 ): Rational? {
-    val piMultiple: Rational = if (isRadians) {
-        toPiMultipleOrNull() ?: return null
-    } else {
-        toRationalOrNull()?.let { rational ->
-            UnifiedValue.withRational { rational / RATIONAL_ONE_HUNDRED_EIGHTY }
-        } ?: return null
+    val piMultiple: Rational = when (angleUnit) {
+        AngleUnit.RADIANS -> {
+            toPiMultipleOrNull() ?: return null
+        }
+
+        AngleUnit.DEGREES -> {
+            toRationalOrNull()?.let { rational ->
+                UnifiedValue.withRational { rational / RATIONAL_ONE_HUNDRED_EIGHTY }
+            } ?: return null
+        }
     }
 
     return UnifiedValue.withRational {
@@ -481,7 +493,7 @@ private fun UnifiedValue.toNormalizedPiMultipleOrNull(
 }
 
 private fun BigDecimal.toSpecialAngleOrNull(
-    isRadians: Boolean,
+    angleUnit: AngleUnit,
     specialValues: List<Pair<BigDecimal, Rational>>,
 ): UnifiedValue? {
     val piMultiple: Rational = specialValues
@@ -489,15 +501,19 @@ private fun BigDecimal.toSpecialAngleOrNull(
         ?.second
         ?: return null
 
-    return if (isRadians) {
-        UnifiedValue.fromPiCoefficient(
-            piCoefficient = piMultiple,
-        )
-    } else {
-        UnifiedValue.fromApproximateValue(
-            approximateValue = UnifiedValue.withRational {
-                piMultiple * RATIONAL_ONE_HUNDRED_EIGHTY
-            },
-        )
+    return when (angleUnit) {
+        AngleUnit.RADIANS -> {
+            UnifiedValue.fromPiCoefficient(
+                piCoefficient = piMultiple,
+            )
+        }
+
+        AngleUnit.DEGREES -> {
+            UnifiedValue.fromApproximateValue(
+                approximateValue = UnifiedValue.withRational {
+                    piMultiple * RATIONAL_ONE_HUNDRED_EIGHTY
+                },
+            )
+        }
     }
 }
