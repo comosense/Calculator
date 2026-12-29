@@ -43,6 +43,8 @@
   ・
   <a href="#calculation-engine">Calculation engine</a>
   ・
+  <a href="#screen-layout">Screen layout</a>
+  ・
   <a href="#privacy">Privacy</a>
   ・
   <a href="#license">License</a>
@@ -256,6 +258,15 @@ To keep calculations and displayed results within defined limits:
 
 Invalid operations (such as division by zero or negative arguments for square roots/logarithms) are
 gracefully handled and reported via subtle tactile and visual error messages.
+
+## Screen layout
+
+To fit circular watch displays cleanly without clipping, the layout ratios used in the screen composables are derived from circular geometry.
+
+The derivations and assumptions for the layout constants are documented in the following files:
+
+* [Constants in `CalculatorScreen.kt`](doc/calculator-screen-constants.md) (`INSCRIBED_LENGTH_RATIO`, `PANEL_WIDTH_RATIO`, `KEY_SWITCHER_LENGTH_RATIO`)
+* [Constants in `SettingsScreen.kt`](doc/settings-screen-constants.md) (`LABEL_WIDTH_RATIO`, `LABEL_TOP_MARGIN_RATIO`, `INSCRIBED_LENGTH_RATIO`)
 
 ## Privacy
 
