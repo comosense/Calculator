@@ -89,55 +89,53 @@ internal fun WearApp(
         LocalLayoutDirection provides LayoutDirection.Ltr,
     ) {
         AppScaffold {
+            val settingsScreen: @Composable () -> Unit = {
+                SettingsScreen(
+                    settings = appState.settings,
+                    onAppAction = onAppAction,
+                    onBack = wearAppState::navigateBack,
+                )
+            }
+            val historyScreen: @Composable () -> Unit = {
+                HistoryScreen(
+                    historyEntries = appState.historyEntries,
+                    isDeleteMode = wearAppState.isHistoryDeleteMode,
+                    onAppAction = onAppAction,
+                    onDeleteModeChange = wearAppState::updateHistoryDeleteMode,
+                    onBack = wearAppState::navigateBack,
+                    symbolFormatter = symbolFormatter,
+                )
+            }
+            val calculatorScreen: @Composable (Flow<CalculatorEvent>) -> Unit = { events ->
+                CalculatorScreen(
+                    appState = appState,
+                    calculatorScreenState = calculatorScreenState,
+                    calculatorEvents = events,
+                    onAppAction = onAppAction,
+                    onNavigate = wearAppState::navigateTo,
+                    symbolFormatter = symbolFormatter,
+                )
+            }
+
             SwipeToDismissBox(
                 state = wearAppState.swipeToDismissBoxState,
-                userSwipeEnabled = wearAppState.isSwipeDismissEnabled,
+                userSwipeEnabled = wearAppState.currentScreen != AppScreen.Calculator,
                 backgroundScrimColor = AppTheme.calculatorScreenColors.background,
                 backgroundKey = wearAppState.backgroundKey,
                 contentKey = wearAppState.contentKey,
             ) { isBackground ->
                 if (isBackground) {
-                    if (wearAppState.previousScreen == AppScreen.Calculator) {
-                        CalculatorScreen(
-                            appState = appState,
-                            calculatorScreenState = calculatorScreenState,
-                            calculatorEvents = emptyFlow(),
-                            onAppAction = onAppAction,
-                            onNavigate = wearAppState::navigateTo,
-                            symbolFormatter = symbolFormatter,
-                        )
+                    when (wearAppState.backgroundScreen) {
+                        AppScreen.Calculator -> calculatorScreen(emptyFlow())
+                        AppScreen.Settings -> Unit
+                        AppScreen.History -> Unit
+                        null -> Unit
                     }
                 } else {
                     when (wearAppState.currentScreen) {
-                        AppScreen.Settings -> {
-                            SettingsScreen(
-                                settings = appState.settings,
-                                onAppAction = onAppAction,
-                                onBack = wearAppState::navigateBack,
-                            )
-                        }
-
-                        AppScreen.History -> {
-                            HistoryScreen(
-                                historyEntries = appState.historyEntries,
-                                isDeleteMode = wearAppState.isHistoryDeleteMode,
-                                onAppAction = onAppAction,
-                                onDeleteModeChange = wearAppState::updateHistoryDeleteMode,
-                                onBack = wearAppState::navigateBack,
-                                symbolFormatter = symbolFormatter,
-                            )
-                        }
-
-                        AppScreen.Calculator -> {
-                            CalculatorScreen(
-                                appState = appState,
-                                calculatorScreenState = calculatorScreenState,
-                                calculatorEvents = calculatorEvents,
-                                onAppAction = onAppAction,
-                                onNavigate = wearAppState::navigateTo,
-                                symbolFormatter = symbolFormatter,
-                            )
-                        }
+                        AppScreen.Settings -> settingsScreen()
+                        AppScreen.History -> historyScreen()
+                        AppScreen.Calculator -> calculatorScreen(calculatorEvents)
                     }
                 }
             }

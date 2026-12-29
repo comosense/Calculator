@@ -37,7 +37,7 @@ internal class WearAppState(
     )
         private set
 
-    val previousScreen: AppScreen?
+    val backgroundScreen: AppScreen?
         get() = when (currentScreen) {
             AppScreen.Settings -> {
                 AppScreen.Calculator
@@ -55,10 +55,8 @@ internal class WearAppState(
                 null
             }
         }
-    val isSwipeDismissEnabled: Boolean
-        get() = currentScreen != AppScreen.Calculator
     val backgroundKey: Any
-        get() = when (previousScreen) {
+        get() = when (backgroundScreen) {
             AppScreen.Calculator -> AppScreen.Calculator
             else -> EmptyBackgroundKey
         }
@@ -78,7 +76,7 @@ internal class WearAppState(
     }
 
     suspend fun onSwipeDismissed() {
-        previousScreen?.let { screen ->
+        backgroundScreen?.let { screen ->
             changeScreen(screen)
         }
     }
