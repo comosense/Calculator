@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-   A simple Wear OS calculator for everything from everyday arithmetic to scientific functions.
+  A Simple Wear OS Calculator for Everyday Math and Scientific Functions.
 </p>
 
 <p align="center">
