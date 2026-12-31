@@ -60,11 +60,11 @@ AB = BC = CD = AD = \frac{ 1 } { \sqrt{ 2 } } d\\
 \end{aligned}
 $$
 
-Thus,
+Thus, `INSCRIBED_LENGTH_RATIO` is given by
 
 $$
 \begin{aligned}
-INSCRIBED\\_LENGTH\\_RATIO = \frac{ 1 } { \sqrt{ 2 } } \approx 0.7071067811865475...\\
+\frac{ 1 } { \sqrt{ 2 } } \approx 0.7071067811865475...\\
 \end{aligned}
 $$
 
@@ -136,11 +136,11 @@ EH &= 2\sqrt{ \frac{ 41 }{ 200 } } d\\
 \end{aligned}
 $$
 
-Thus,
+Thus, `PANEL_WIDTH_RATIO` is given by
 
 $$
 \begin{aligned}
-PANEL\\_WIDTH\\_RATIO = \sqrt{ \frac{ 41 }{ 50 } } \approx 0.9055385138137416...\\
+\sqrt{ \frac{ 41 }{ 50 } } \approx 0.9055385138137416...\\
 \end{aligned}
 $$
 
@@ -211,11 +211,11 @@ QR = IJ = JK = KL = IL = \frac{ \sqrt{ 2 } }{ 10 }d\\
 \end{aligned}
 $$
 
-Thus,
+Thus, `KEY_SWITCHER_LENGTH_RATIO` is given by
 
 $$
 \begin{aligned}
-KEY\\_SWITCHER\\_LENGTH\\_RATIO = \frac{ \sqrt{ 2 } }{ 10 } \approx 0.1414213562373095...\\
+\frac{ \sqrt{ 2 } }{ 10 } \approx 0.1414213562373095...\\
 \end{aligned}
 $$
 
@@ -223,11 +223,27 @@ $$
 
 The mathematical values of the ratios are:
 
+* `INSCRIBED_LENGTH_RATIO`:
+
 $$
 \begin{aligned}
-INSCRIBED\\_LENGTH\\_RATIO &= \frac{ 1 } { \sqrt{ 2 } } \approx 0.7071067811865475...\\
-PANEL\\_WIDTH\\_RATIO &= \sqrt{ \frac{ 41 }{ 50 } } \approx 0.9055385138137416...\\
-KEY\\_SWITCHER\\_LENGTH\\_RATIO &= \frac{ \sqrt{ 2 } }{ 10 } \approx 0.1414213562373095...\\
+\frac{ 1 } { \sqrt{ 2 } } \approx 0.7071067811865475...\\
+\end{aligned}
+$$
+
+* `PANEL_WIDTH_RATIO`:
+
+$$
+\begin{aligned}
+\sqrt{ \frac{ 41 }{ 50 } } \approx 0.9055385138137416...\\
+\end{aligned}
+$$
+
+* `KEY_SWITCHER_LENGTH_RATIO`:
+
+$$
+\begin{aligned}
+\frac{ \sqrt{ 2 } }{ 10 } \approx 0.1414213562373095...\\
 \end{aligned}
 $$
 

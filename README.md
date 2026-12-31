@@ -261,12 +261,15 @@ gracefully handled and reported via subtle tactile and visual error messages.
 
 ## Screen layout
 
-To fit circular watch displays cleanly without clipping, the layout ratios used in the screen composables are derived from circular geometry.
+To fit circular watch displays cleanly without clipping, the layout ratios used in the screen
+composables are derived from circular geometry.
 
 The derivations and assumptions for the layout constants are documented in the following files:
 
-* [Constants in `CalculatorScreen.kt`](doc/calculator-screen-constants.md) (`INSCRIBED_LENGTH_RATIO`, `PANEL_WIDTH_RATIO`, `KEY_SWITCHER_LENGTH_RATIO`)
-* [Constants in `SettingsScreen.kt`](doc/settings-screen-constants.md) (`LABEL_WIDTH_RATIO`, `LABEL_TOP_MARGIN_RATIO`, `INSCRIBED_LENGTH_RATIO`)
+* [Constants in `CalculatorScreen.kt`](doc/calculator-screen-constants.md)
+  (`INSCRIBED_LENGTH_RATIO`, `PANEL_WIDTH_RATIO`, `KEY_SWITCHER_LENGTH_RATIO`)
+* [Constants in `SettingsScreen.kt`](doc/settings-screen-constants.md) (`LABEL_WIDTH_RATIO`,
+  `LABEL_TOP_MARGIN_RATIO`, `INSCRIBED_LENGTH_RATIO`)
 
 ## Privacy
 

@@ -62,11 +62,11 @@ EH &= 2 \cdot PE\\
 \end{aligned}
 $$
 
-Thus,
+Thus, `LABEL_WIDTH_RATIO` is given by
 
 $$
 \begin{aligned}
-LABEL\\_WIDTH\\_RATIO = \frac{ 1 }{ 2 } = 0.5\\
+\frac{ 1 }{ 2 } = 0.5\\
 \end{aligned}
 $$
 
@@ -98,11 +98,11 @@ PQ &= OQ - OP\\
 \end{aligned}
 $$
 
-Thus,
+Thus, `LABEL_TOP_MARGIN_RATIO` is given by
 
 $$
 \begin{aligned}
-LABEL\\_TOP\\_MARGIN\\_RATIO = \frac{ 2 - \sqrt{ 3 } }{ 4 } \approx 0.0669872981077806...\\
+\frac{ 2 - \sqrt{ 3 } }{ 4 } \approx 0.0669872981077806...\\
 \end{aligned}
 $$
 
@@ -135,11 +135,11 @@ AB = BC = CD = AD = \frac{ 1 }{ \sqrt{ 2 } } d\\
 \end{aligned}
 $$
 
-Thus,
+Thus, `INSCRIBED_LENGTH_RATIO` is given by
 
 $$
 \begin{aligned}
-INSCRIBED\\_LENGTH\\_RATIO = \frac{ 1 }{ \sqrt{ 2 } } \approx 0.7071067811865475...\\
+\frac{ 1 }{ \sqrt{ 2 } } \approx 0.7071067811865475...\\
 \end{aligned}
 $$
 
@@ -177,11 +177,27 @@ display circle even with width $IL = AB$.
 
 The mathematical values of the ratios are:
 
+* `LABEL_WIDTH_RATIO`:
+
 $$
 \begin{aligned}
-LABEL\\_WIDTH\\_RATIO &= \frac{ 1 }{ 2 } = 0.5\\
-LABEL\\_TOP\\_MARGIN\\_RATIO &= \frac{ 2 - \sqrt{ 3 } }{ 4 } \approx 0.0669872981077806...\\
-INSCRIBED\\_LENGTH\\_RATIO &= \frac{ 1 }{ \sqrt{ 2 } } \approx 0.7071067811865475...\\
+\frac{ 1 }{ 2 } = 0.5\\
+\end{aligned}
+$$
+
+* `LABEL_TOP_MARGIN_RATIO`:
+
+$$
+\begin{aligned}
+\frac{ 2 - \sqrt{ 3 } }{ 4 } \approx 0.0669872981077806...\\
+\end{aligned}
+$$
+
+* `INSCRIBED_LENGTH_RATIO`:
+
+$$
+\begin{aligned}
+\frac{ 1 }{ \sqrt{ 2 } } \approx 0.7071067811865475...\\
 \end{aligned}
 $$
 
